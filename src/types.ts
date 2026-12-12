@@ -1,0 +1,183 @@
+export type PropertyType =
+  | 'Residential Lot'
+  | 'Farm Lot'
+  | 'Beachfront'
+  | 'Commercial Lot'
+  | 'Hillside Lot'
+  | 'Agricultural Land';
+
+export interface Agent {
+  name: string;
+  role: string;
+  phone: string;
+  email: string;
+  avatar: string;
+  license: string;
+  responseTime: string;
+}
+
+export interface Listing {
+  id: string;
+  slug: string;
+  title: string;
+  city: string;
+  barangay: string;
+  province: string;
+  price: number;
+  areaSqm: number;
+  propertyType: PropertyType;
+  description: string;
+  features: string[];
+  images: string[];
+  agent: Agent;
+  featured: boolean;
+  isNew: boolean;
+  titleStatus: string;
+  zoning: string;
+  terrain: string;
+  roadAccess: string;
+  utilities: string;
+  view: string;
+  listedAt: string;
+}
+
+export interface Location {
+  city: string;
+  province: string;
+  tagline: string;
+  description: string;
+  image: string;
+  coordinates: { x: number; y: number };
+  heroImage?: string;
+}
+
+export interface Filters {
+  query: string;
+  cities: string[];
+  types: PropertyType[];
+  maxPrice: number;
+  minArea: number;
+}
+
+export type ViewingStatus = 'requested' | 'confirmed' | 'completed' | 'cancelled';
+
+export interface Viewing {
+  id: string;
+  reference: string;
+  listingId: string;
+  dateKey: string;
+  time: string;
+  status: ViewingStatus;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  note: string;
+  createdAt: string;
+}
+
+export type MessageAuthor = 'buyer' | 'advisor';
+
+export interface InquiryMessage {
+  id: string;
+  author: MessageAuthor;
+  body: string;
+  sentAt: string;
+}
+
+export interface InquiryThread {
+  id: string;
+  listingId: string;
+  createdAt: string;
+  messages: InquiryMessage[];
+  unread: number;
+}
+
+export type NotificationType = 'listing' | 'visit' | 'message' | 'system';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  href?: string;
+}
+
+export type ReservationStatus =
+  | 'reserved'
+  | 'due-diligence'
+  | 'payments'
+  | 'completed'
+  | 'cancelled';
+
+export type PaymentMethod = 'bank' | 'gcash' | 'card';
+
+export interface Reservation {
+  id: string;
+  reference: string;
+  listingId: string;
+  fee: number;
+  method: PaymentMethod;
+  status: ReservationStatus;
+  reservedAt: string;
+  buyer: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+}
+
+export type AccountIntent = 'home' | 'investment' | 'farm' | 'browsing';
+
+export type AvatarTone = 'forest' | 'clay' | 'sun' | 'moss' | 'sage';
+
+export type ContactPreference = 'email' | 'phone' | 'either';
+
+export interface UserPreferences {
+  propertyTypes: PropertyType[];
+  minBudget: number;
+  maxBudget: number;
+  contactPreference: ContactPreference;
+  viewingReminders: boolean;
+  newListings: boolean;
+  priceDrops: boolean;
+  advisorNotes: boolean;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  bio: string;
+  avatarTone: AvatarTone;
+  memberSince: string;
+  verified: boolean;
+  intent: AccountIntent;
+  preferences: UserPreferences;
+}
+
+export type AgentListingStatus = 'active' | 'draft' | 'paused' | 'sold';
+
+export interface AgentListing {
+  id: string;
+  title: string;
+  city: string;
+  barangay: string;
+  province: string;
+  propertyType: PropertyType;
+  price: number;
+  areaSqm: number;
+  status: AgentListingStatus;
+  views: number;
+  inquiries: number;
+  viewings: number;
+  listedAt: string;
+  updatedAt: string;
+  image: string;
+  description: string;
+  titleStatus: string;
+  publicSlug?: string;
+}

@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-w-[320px] bg-canvas font-sans text-ink antialiased dark:bg-night dark:text-canvas;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    @apply bg-clay/20 text-forest dark:text-canvas;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-canvas dark:bg-night;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full border-[3px] border-solid border-canvas bg-ink/20 dark:border-night dark:bg-white/15;
+  }
+}
+
+@layer components {
+  .container-wide {
+    @apply mx-auto w-full max-w-[1360px] px-4 sm:px-8 lg:px-12;
+  }
+
+  .eyebrow {
+    @apply text-[10.5px] font-bold uppercase leading-none tracking-[0.2em];
+  }
+
+  .surface {
+    @apply border border-ink/[0.07] bg-white shadow-soft dark:border-white/[0.07] dark:bg-night-card;
+  }
+
+  .range-slider {
+    --range-progress: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    background: linear-gradient(
+        to right,
+        #1d4634 0,
+        #1d4634 var(--range-progress),
+        #e4daca var(--range-progress),
+        #e4daca 100%
+      )
+      center / 100% 4px no-repeat;
+    border-radius: 9999px;
+    cursor: pointer;
+    height: 28px;
+    width: 100%;
+  }
+
+  .dark .range-slider {
+    background: linear-gradient(
+        to right,
+        #dfb35f 0,
+        #dfb35f var(--range-progress),
+        #2a3a2f var(--range-progress),
+        #2a3a2f 100%
+      )
+      center / 100% 4px no-repeat;
+  }
+
+  .range-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+
+  .range-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: transparent;
+  }
+
+  .range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    background: #f7f3ea;
+    border: 3px solid #1d4634;
+    border-radius: 9999px;
+    box-shadow: 0 2px 8px rgba(24, 34, 27, 0.2);
+    height: 19px;
+    margin-top: -7.5px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    width: 19px;
+  }
+
+  .dark .range-slider::-webkit-slider-thumb {
+    background: #dfb35f;
+    border-color: #0e1c16;
+  }
+
+  .range-slider::-moz-range-thumb {
+    background: #f7f3ea;
+    border: 3px solid #1d4634;
+    border-radius: 9999px;
+    box-shadow: 0 2px 8px rgba(24, 34, 27, 0.2);
+    height: 13px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    width: 13px;
+  }
+
+  .dark .range-slider::-moz-range-thumb {
+    background: #dfb35f;
+    border-color: #0e1c16;
+  }
+
+  .range-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+
+  .range-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px rgba(29, 70, 52, 0.15);
+  }
+
+  .dark .range-slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px rgba(223, 179, 95, 0.15);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mask-fade-right {
+    mask-image: linear-gradient(to right, black 82%, transparent 100%);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

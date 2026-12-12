@@ -9,6 +9,12 @@ export const PROPERTY_DOT: Record<PropertyType, string> = {
   'Agricultural Land': 'bg-lime-600',
 };
 
+export function titleStatusShort(status: string): string {
+  const [base, detail] = status.split('·').map((part) => part.trim());
+  if (!detail) return status;
+  return `${base === 'Clean title' ? 'Clean' : base} ${detail}`;
+}
+
 export const PROPERTY_BLURB: Record<PropertyType, string> = {
   'Residential Lot': 'Ready-to-build homesites',
   'Farm Lot': 'Productive country parcels',

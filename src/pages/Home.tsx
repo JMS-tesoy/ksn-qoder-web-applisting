@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import type { PropertyType } from '../types';
 import {
   averagePricePerSqm,
   cityCounts,
@@ -23,7 +24,7 @@ import {
   locations,
   totalListedHectares,
 } from '../data';
-import { formatArea, formatNumber, formatPeso } from '../lib/utils';
+import { cn, formatArea, formatNumber, formatPeso } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { buttonStyles } from '../components/Button';
 import { ListingCard } from '../components/ListingCard';
@@ -31,6 +32,8 @@ import { PropertyImage } from '../components/PropertyImage';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { TopographicLines } from '../components/TopographicLines';
+import { HomeFeaturedCard } from '../components/mobile/HomeFeaturedCard';
+import { HomeLocationPill } from '../components/mobile/HomeLocationPill';
 import { useSellerModal } from '../context/SellerModalContext';
 
 const MARKET_STATS: Array<{
@@ -83,6 +86,14 @@ const STANDARDS = [
   },
 ];
 
+const HOME_CATEGORIES: Array<{ id: string; label: string; types: PropertyType[] }> = [
+  { id: 'all', label: 'All lots', types: [] },
+  { id: 'residential', label: 'Residential', types: ['Residential Lot', 'Hillside Lot'] },
+  { id: 'farm', label: 'Farm', types: ['Farm Lot', 'Agricultural Land'] },
+  { id: 'beachfront', label: 'Beachfront', types: ['Beachfront'] },
+  { id: 'commercial', label: 'Commercial', types: ['Commercial Lot'] },
+];
+
 export function Home() {
   usePageTitle('Land for sale on Negros Island');
   const navigate = useNavigate();
@@ -90,8 +101,43 @@ export function Home() {
   const [city, setCity] = useState('');
   const [type, setType] = useState('');
   const [budget, setBudget] = useState('');
+  const [homeCategory, setHomeCategory] = useState('all');
 
   const showcase = useMemo(() => listings.find((listing) => listing.id === 'ISL-1034')!, []);
+
+  const activeCategory = HOME_CATEGORIES.find((category) => category.id === homeCategory) ?? HOME_CATEGORIES[0];
+  const shortCity = city ? city.replace(' City', '') : '';
+
+  const mobileListings = useMemo(
+    () =>
+      listings
+        .filter(
+          (listing) =>
+            (!city || listing.city === city) &&
+            (!activeCategory.types.length || activeCategory.types.includes(listing.propertyType)),
+        )
+        .sort(
+          (a, b) =>
+            Number(b.featured) - Number(a.featured) || Number(b.isNew) - Number(a.isNew),
+        )
+        .slice(0, 8),
+    [activeCategory, city],
+  );
+
+  const mobileHeading = activeCategory.types.length
+    ? shortCity
+      ? `${activeCategory.label} in ${shortCity}`
+      : `${activeCategory.label} lots`
+    : shortCity
+      ? `Lots in ${shortCity}`
+      : 'Featured lots';
+
+  const seeAllHref = useMemo(() => {
+    const params = new URLSearchParams();
+    if (city) params.set('city', city);
+    if (activeCategory.types.length) params.set('type', activeCategory.types.join(','));
+    return `/listings${params.size ? `?${params.toString()}` : ''}`;
+  }, [activeCategory, city]);
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -118,7 +164,7 @@ export function Home() {
         <div className="container-wide relative pb-8 pt-6 sm:pt-16 lg:pb-20 lg:pt-20">
           <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 xl:gap-20">
             <div className="animate-fade-up">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-white/55 py-2 pl-3 pr-3.5 text-[10.5px] font-semibold text-ink/60 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:text-canvas/55">
+              <div className="hidden items-center gap-2.5 rounded-full border border-ink/10 bg-white/55 py-2 pl-3 pr-3.5 text-[10.5px] font-semibold text-ink/60 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.04] dark:text-canvas/55 lg:inline-flex">
                 <span className="relative flex size-2">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-forest/40 dark:bg-sun/40" />
                   <span className="relative inline-flex size-2 rounded-full bg-forest dark:bg-sun" />
@@ -126,6 +172,10 @@ export function Home() {
                 Negros Island
                 <span className="h-3 w-px bg-ink/10 dark:bg-white/10" />
                 <span className="font-medium text-forest dark:text-sage">8 cities · 28 parcels</span>
+              </div>
+
+              <div className="lg:hidden">
+                <HomeLocationPill city={city} onChange={setCity} />
               </div>
 
               <h1 className="mt-5 font-display text-[2.6rem] font-normal leading-[0.93] tracking-[-0.055em] text-ink dark:text-canvas sm:mt-6 sm:text-[clamp(3.35rem,7.8vw,6.1rem)] sm:leading-[0.91]">
@@ -216,7 +266,7 @@ export function Home() {
                 </div>
               </form>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-ink/45 dark:text-canvas/40">
+              <div className="mt-4 hidden flex-wrap items-center gap-2 text-[11px] text-ink/45 dark:text-canvas/40 lg:flex">
                 <span className="font-medium">Popular:</span>
                 {['Beachfront', 'Farm Lot', 'Hillside Lot'].map((item) => (
                   <button
@@ -363,28 +413,104 @@ export function Home() {
 
       <section className="py-10 sm:py-20 lg:py-24">
         <div className="container-wide">
-          <SectionHeading
-            action={
-              <Link className={buttonStyles('outline', 'md')} to="/listings">
-                Browse all {listings.length} parcels
-                <ArrowUpRight className="size-4" strokeWidth={1.8} />
-              </Link>
-            }
-            description="A few parcels our advisors would happily drive you out to see this weekend."
-            eyebrow="The shortlist"
-            title={
-              <>
-                Land worth <span className="italic">waking up</span> to.
-              </>
-            }
-          />
+          <div className="lg:hidden">
+            <div
+              aria-label="Browse land by category"
+              className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 no-scrollbar"
+              role="tablist"
+            >
+              {HOME_CATEGORIES.map((category) => (
+                <button
+                  aria-selected={homeCategory === category.id}
+                  className={cn(
+                    'shrink-0 rounded-full px-3.5 py-2 text-[11.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-sun',
+                    homeCategory === category.id
+                      ? 'bg-forest text-canvas shadow-sm dark:bg-sun dark:text-forest-950'
+                      : 'border border-ink/10 bg-white/60 text-ink/55 hover:text-ink dark:border-white/10 dark:bg-white/[0.04] dark:text-canvas/55 dark:hover:text-canvas',
+                  )}
+                  key={category.id}
+                  onClick={() => setHomeCategory(category.id)}
+                  role="tab"
+                  type="button"
+                >
+                  {category.label}
+                </button>
+              ))}
+            </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-            {featuredListings.slice(0, 6).map((listing, index) => (
-              <Reveal delay={(index % 3) * 70} key={listing.id}>
-                <ListingCard listing={listing} priority={index < 3} />
-              </Reveal>
-            ))}
+            <div className="mt-5 flex items-end justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-moss dark:text-sage">
+                  The shortlist
+                </p>
+                <h2 className="mt-1 truncate font-display text-[1.65rem] leading-none tracking-[-0.035em] text-ink dark:text-canvas">
+                  {mobileHeading}
+                </h2>
+              </div>
+              <Link
+                className="inline-flex shrink-0 items-center gap-1 pb-0.5 text-[11.5px] font-semibold text-forest dark:text-sun"
+                to={seeAllHref}
+              >
+                See all
+                <ArrowUpRight className="size-3.5" strokeWidth={2} />
+              </Link>
+            </div>
+
+            {mobileListings.length ? (
+              <div
+                aria-label="Featured lots"
+                className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar"
+                role="list"
+              >
+                {mobileListings.map((listing) => (
+                  <div key={listing.id} role="listitem">
+                    <HomeFeaturedCard listing={listing} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-4 rounded-[1.4rem] border border-dashed border-ink/15 px-5 py-8 text-center dark:border-white/15">
+                <p className="text-[13px] font-semibold text-ink dark:text-canvas">
+                  No parcels match this combination yet.
+                </p>
+                <p className="mt-1 text-[11.5px] leading-relaxed text-ink/50 dark:text-canvas/45">
+                  Try another category, or browse every {shortCity ? `${shortCity} ` : ''}listing.
+                </p>
+                <Link
+                  className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-forest dark:text-sun"
+                  to={seeAllHref}
+                >
+                  Browse all listings
+                  <ArrowUpRight className="size-3.5" strokeWidth={2} />
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div className="hidden lg:block">
+            <SectionHeading
+              action={
+                <Link className={buttonStyles('outline', 'md')} to="/listings">
+                  Browse all {listings.length} parcels
+                  <ArrowUpRight className="size-4" strokeWidth={1.8} />
+                </Link>
+              }
+              description="A few parcels our advisors would happily drive you out to see this weekend."
+              eyebrow="The shortlist"
+              title={
+                <>
+                  Land worth <span className="italic">waking up</span> to.
+                </>
+              }
+            />
+
+            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+              {featuredListings.slice(0, 6).map((listing, index) => (
+                <Reveal delay={(index % 3) * 70} key={listing.id}>
+                  <ListingCard listing={listing} priority={index < 3} />
+                </Reveal>
+              ))}
+            </div>
           </div>
         </div>
       </section>

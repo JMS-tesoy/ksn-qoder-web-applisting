@@ -47,7 +47,7 @@ export function MobileAccountMenu() {
     { label: 'Agent workspace', to: '/agent', icon: Briefcase },
     { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
     { label: 'Compare lots', to: '/compare', icon: Scale },
-    { label: 'Saved parcels', to: '/favorites', icon: Heart, count },
+    { label: 'Saved', to: '/favorites', icon: Heart, count },
     { label: 'Buying guide', to: '/guide', icon: BookOpen },
     { label: 'Preferences', to: '/account?tab=preferences', icon: Settings2 },
   ];

@@ -6,7 +6,6 @@ import {
   Bell,
   BookOpen,
   Briefcase,
-  CalendarDays,
   ChevronDown,
   FileCheck2,
   Handshake,
@@ -15,7 +14,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageCircle,
   Moon,
   Plus,
   Settings2,
@@ -46,7 +44,7 @@ const NAV_LINKS: Array<{ label: string; to: string; end: boolean; xlOnly?: boole
   { label: 'Listings', to: '/listings', end: false },
   { label: 'My visits', to: '/visits', end: false },
   { label: 'Reservations', to: '/reservations', end: false, xlOnly: true },
-  { label: 'Favorites', to: '/favorites', end: false },
+  { label: 'Saved', to: '/favorites', end: false },
   { label: 'Messages', to: '/messages', end: false },
 ];
 
@@ -108,16 +106,25 @@ export function Navbar() {
   };
 
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
-  const accountLinks: Array<{ label: string; to: string; icon: LucideIcon; count?: number }> = [
+  const accountLinks: Array<{
+    label: string;
+    to: string;
+    icon: LucideIcon;
+    count?: number;
+    hiddenBelowXl?: boolean;
+  }> = [
     { label: 'Account overview', to: '/account', icon: LayoutDashboard },
     { label: 'Agent workspace', to: '/agent', icon: Briefcase },
     { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
-    { label: 'My visits', to: '/visits', icon: CalendarDays, count: activeCount },
-    { label: 'Reservations', to: '/reservations', icon: FileCheck2, count: reservationCount },
+    {
+      label: 'Reservations',
+      to: '/reservations',
+      icon: FileCheck2,
+      count: reservationCount,
+      hiddenBelowXl: true,
+    },
     { label: 'Offers', to: '/offers', icon: Handshake, count: offerCount },
-    { label: 'Messages', to: '/messages', icon: MessageCircle, count: unreadCount },
     { label: 'Notifications', to: '/notifications', icon: Bell, count: notificationCount },
-    { label: 'Saved parcels', to: '/favorites', icon: Heart, count },
     { label: 'Buying guide', to: '/guide', icon: BookOpen },
     { label: 'Preferences', to: '/account?tab=preferences', icon: Settings2 },
   ];
@@ -259,7 +266,7 @@ export function Navbar() {
             </Link>
             {themeToggle}
             <Link
-              aria-label={`Favorites (${count})`}
+              aria-label={`Saved parcels (${count})`}
               className="relative grid size-10 place-items-center rounded-full border border-ink/10 text-ink/65 transition-colors hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/60 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-canvas lg:hidden dark:focus-visible:ring-sun"
               to="/favorites"
             >
@@ -311,9 +318,12 @@ export function Navbar() {
                         </div>
                       </div>
                       <div className="p-1.5">
-                        {accountLinks.map(({ label, to, icon: Icon, count: badgeCount }) => (
+                        {accountLinks.map(({ label, to, icon: Icon, count: badgeCount, hiddenBelowXl }) => (
                           <Link
-                            className="group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold text-ink/60 transition-colors hover:bg-canvas hover:text-ink dark:text-canvas/55 dark:hover:bg-white/[0.05] dark:hover:text-canvas"
+                            className={cn(
+                              'group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold text-ink/60 transition-colors hover:bg-canvas hover:text-ink dark:text-canvas/55 dark:hover:bg-white/[0.05] dark:hover:text-canvas',
+                              hiddenBelowXl && 'xl:hidden',
+                            )}
                             key={label}
                             onClick={() => setAccountOpen(false)}
                             role="menuitem"

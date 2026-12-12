@@ -3,8 +3,10 @@ import { AgentListingsProvider } from './context/AgentListingsContext';
 import { AuthProvider } from './context/AuthContext';
 import { CompareProvider } from './context/CompareContext';
 import { FavoritesProvider } from './context/FavoritesContext';
+import { LeadsProvider } from './context/LeadsContext';
 import { MessagesProvider } from './context/MessagesContext';
 import { NotificationsProvider } from './context/NotificationsContext';
+import { OffersProvider } from './context/OffersContext';
 import { ReservationsProvider } from './context/ReservationsContext';
 import { SellerModalProvider } from './context/SellerModalContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -14,8 +16,10 @@ import { Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Account } from './pages/Account';
 import { AgentDashboard } from './pages/AgentDashboard';
+import { AgentLeads } from './pages/AgentLeads';
 import { Compare } from './pages/Compare';
 import { Favorites } from './pages/Favorites';
+import { Guide } from './pages/Guide';
 import { Home } from './pages/Home';
 import { ListingDetail } from './pages/ListingDetail';
 import { Listings } from './pages/Listings';
@@ -24,6 +28,8 @@ import { MyVisits } from './pages/MyVisits';
 import { Messages } from './pages/Messages';
 import { NotFound } from './pages/NotFound';
 import { Notifications } from './pages/Notifications';
+import { OfferDetail } from './pages/OfferDetail';
+import { Offers } from './pages/Offers';
 import { ReservationDetail } from './pages/ReservationDetail';
 import { Reservations } from './pages/Reservations';
 import { Signup } from './pages/Signup';
@@ -40,33 +46,41 @@ export function App() {
                   <MessagesProvider>
                     <NotificationsProvider>
                       <ReservationsProvider>
-                        <AgentListingsProvider>
-                          <SellerModalProvider>
-                            <ScrollToTop />
-                            <Routes>
-                              <Route element={<Layout />}>
-                                <Route element={<Home />} index />
-                                <Route element={<Listings />} path="listings" />
-                                <Route element={<ListingDetail />} path="listings/:slug" />
-                                <Route element={<Favorites />} path="favorites" />
-                                <Route element={<Compare />} path="compare" />
-                                <Route element={<MyVisits />} path="visits" />
-                                <Route element={<Reservations />} path="reservations" />
-                                <Route
-                                  element={<ReservationDetail />}
-                                  path="reservations/:reference"
-                                />
-                                <Route element={<Messages />} path="messages" />
-                                <Route element={<Notifications />} path="notifications" />
-                                <Route element={<AgentDashboard />} path="agent" />
-                                <Route element={<Login />} path="login" />
-                                <Route element={<Signup />} path="signup" />
-                                <Route element={<Account />} path="account" />
-                                <Route element={<NotFound />} path="*" />
-                              </Route>
-                            </Routes>
-                          </SellerModalProvider>
-                        </AgentListingsProvider>
+                        <OffersProvider>
+                          <LeadsProvider>
+                            <AgentListingsProvider>
+                              <SellerModalProvider>
+                                <ScrollToTop />
+                                <Routes>
+                                  <Route element={<Layout />}>
+                                    <Route element={<Home />} index />
+                                    <Route element={<Listings />} path="listings" />
+                                    <Route element={<ListingDetail />} path="listings/:slug" />
+                                    <Route element={<Favorites />} path="favorites" />
+                                    <Route element={<Compare />} path="compare" />
+                                    <Route element={<Guide />} path="guide" />
+                                    <Route element={<MyVisits />} path="visits" />
+                                    <Route element={<Reservations />} path="reservations" />
+                                    <Route
+                                      element={<ReservationDetail />}
+                                      path="reservations/:reference"
+                                    />
+                                    <Route element={<Offers />} path="offers" />
+                                    <Route element={<OfferDetail />} path="offers/:reference" />
+                                    <Route element={<Messages />} path="messages" />
+                                    <Route element={<Notifications />} path="notifications" />
+                                    <Route element={<AgentDashboard />} path="agent" />
+                                    <Route element={<AgentLeads />} path="agent/leads" />
+                                    <Route element={<Login />} path="login" />
+                                    <Route element={<Signup />} path="signup" />
+                                    <Route element={<Account />} path="account" />
+                                    <Route element={<NotFound />} path="*" />
+                                  </Route>
+                                </Routes>
+                              </SellerModalProvider>
+                            </AgentListingsProvider>
+                          </LeadsProvider>
+                        </OffersProvider>
                       </ReservationsProvider>
                     </NotificationsProvider>
                   </MessagesProvider>

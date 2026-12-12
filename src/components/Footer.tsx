@@ -134,6 +134,14 @@ export function Footer() {
                 </li>
               ))}
               <li>
+                <Link
+                  className="text-[13px] text-canvas/60 transition hover:text-canvas"
+                  to="/guide"
+                >
+                  Buying guide
+                </Link>
+              </li>
+              <li>
                 <button
                   className="flex items-center gap-1 text-[13px] text-sun/85 transition hover:text-sun"
                   onClick={openSellerModal}

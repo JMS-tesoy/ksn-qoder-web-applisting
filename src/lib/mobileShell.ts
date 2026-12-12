@@ -4,11 +4,14 @@ const SECTION_META: Record<string, { title: string; backTo?: string }> = {
   '/favorites': { title: 'Saved parcels' },
   '/visits': { title: 'My visits' },
   '/reservations': { title: 'Reservations' },
+  '/offers': { title: 'Your offers' },
   '/messages': { title: 'Messages' },
   '/notifications': { title: 'Notifications' },
   '/compare': { title: 'Compare lots' },
+  '/guide': { title: 'Buying guide' },
   '/account': { title: 'Account' },
   '/agent': { title: 'Agent workspace' },
+  '/agent/leads': { title: 'Leads inbox', backTo: '/agent' },
 };
 
 export function mobileHeaderMeta(pathname: string) {
@@ -16,6 +19,7 @@ export function mobileHeaderMeta(pathname: string) {
   if (/^\/reservations\/[^/]+$/.test(pathname)) {
     return { title: 'Reservation', backTo: '/reservations' };
   }
+  if (/^\/offers\/[^/]+$/.test(pathname)) return { title: 'Offer', backTo: '/offers' };
   return SECTION_META[pathname] ?? { title: 'KSN Land Co.' };
 }
 

@@ -32,6 +32,7 @@ import { useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
 import { ReservationCheckout } from '../components/ReservationCheckout';
+import { OfferModal } from '../components/OfferModal';
 import { ViewingSchedulerModal } from '../components/ViewingScheduler';
 import { EmptyState } from '../components/EmptyState';
 import { Gallery } from '../components/Gallery';
@@ -67,6 +68,7 @@ export function ListingDetail() {
   const [schedulerOpen, setSchedulerOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [offerOpen, setOfferOpen] = useState(false);
 
   usePageTitle(listing?.title ?? 'Listing not found');
 
@@ -334,6 +336,14 @@ export function ListingDetail() {
                       <Mail className="size-4" strokeWidth={1.9} />
                       Message your advisor
                     </Button>
+                    <button
+                      className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-[11px] font-semibold text-clay transition hover:text-clay-dark dark:text-[#E7A88D] dark:hover:text-white"
+                      onClick={() => setOfferOpen(true)}
+                      type="button"
+                    >
+                      <Handshake className="size-3.5" strokeWidth={1.9} />
+                      Make an offer instead
+                    </button>
                   </div>
                   <p className="mt-2.5 hidden text-center text-[9px] font-medium leading-relaxed text-ink/35 dark:text-canvas/30 lg:block">
                     {activeReservation
@@ -349,6 +359,15 @@ export function ListingDetail() {
                   >
                     <Mail className="size-3.5" strokeWidth={1.9} />
                     Message your advisor
+                  </Button>
+                  <Button
+                    className="mt-2 w-full lg:hidden"
+                    onClick={() => setOfferOpen(true)}
+                    size="md"
+                    variant="ghost"
+                  >
+                    <Handshake className="size-3.5" strokeWidth={1.9} />
+                    Make an offer
                   </Button>
 
                   <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -481,6 +500,7 @@ export function ListingDetail() {
         onClose={() => setCheckoutOpen(false)}
         open={checkoutOpen}
       />
+      <OfferModal listing={listing} onClose={() => setOfferOpen(false)} open={offerOpen} />
     </>
   );
 }

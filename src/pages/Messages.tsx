@@ -176,7 +176,7 @@ export function Messages() {
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-[1.7rem] border border-ink/[0.08] bg-white shadow-card dark:border-white/[0.08] dark:bg-night-card lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]">
+            <div className="overflow-hidden rounded-[1.7rem] border border-ink/[0.08] bg-white shadow-card dark:border-white/[0.08] dark:bg-night-card max-lg:flex max-lg:min-h-[calc(100dvh-5.5rem)] max-lg:flex-col lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]">
               <div
                 className={cn(
                   'border-ink/[0.07] dark:border-white/[0.07]',
@@ -249,7 +249,7 @@ export function Messages() {
                 </div>
               </div>
 
-              <div className={cn('min-w-0 flex-col', selected ? 'flex' : 'hidden lg:flex')}>
+              <div className={cn('min-w-0 flex-col max-lg:flex-1', selected ? 'flex' : 'hidden lg:flex')}>
                 {selected ? (
                   <>
                     <div className="flex items-center gap-3 border-b border-ink/[0.07] px-4 py-3.5 dark:border-white/[0.07] sm:px-5">
@@ -312,7 +312,7 @@ export function Messages() {
 
                     <div
                       aria-live="polite"
-                      className="max-h-[380px] min-h-[220px] flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-5"
+                      className="max-h-[380px] min-h-[220px] flex-1 space-y-4 overflow-y-auto px-4 py-5 max-lg:max-h-none sm:px-5"
                       ref={messagesRef}
                       role="log"
                     >
@@ -342,7 +342,7 @@ export function Messages() {
                     </div>
 
                     <form
-                      className="border-t border-ink/[0.07] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 dark:border-white/[0.07] sm:p-4"
+                      className="border-t border-ink/[0.07] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 dark:border-white/[0.07] max-lg:mt-auto sm:p-4"
                       onSubmit={handleSubmit}
                     >
                       <div className="flex items-end gap-2">

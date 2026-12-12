@@ -161,6 +161,54 @@ export interface UserProfile {
 
 export type AgentListingStatus = 'active' | 'draft' | 'paused' | 'sold';
 
+export type LeadSource = 'viewing' | 'offer' | 'inquiry' | 'direct';
+
+export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'closed';
+
+export interface Lead {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  listingId: string;
+  source: LeadSource;
+  status: LeadStatus;
+  note: string;
+  createdAt: string;
+  lastTouchAt?: string;
+  reference?: string;
+}
+
+
+export type OfferStatus = 'submitted' | 'countered' | 'accepted' | 'declined' | 'withdrawn';
+
+export type OfferTerms = 'cash' | 'bank' | 'installment';
+
+export interface OfferEvent {
+  at: string;
+  label: string;
+  note?: string;
+}
+
+export interface Offer {
+  id: string;
+  reference: string;
+  listingId: string;
+  amount: number;
+  terms: OfferTerms;
+  message: string;
+  status: OfferStatus;
+  createdAt: string;
+  respondedAt?: string;
+  counterAmount?: number;
+  history: OfferEvent[];
+  buyer: {
+    name: string;
+    email: string;
+    phone: string;
+  };
+}
+
 export interface AgentListing {
   id: string;
   title: string;

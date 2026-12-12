@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { CalendarDays, Heart, House, Search, UserRound } from 'lucide-react';
+import { CalendarDays, Compass, Heart, House, UserRound } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
@@ -8,7 +8,15 @@ import { useReservations } from '../../context/ReservationsContext';
 import { useViewings } from '../../context/ViewingsContext';
 import { UserAvatar } from '../UserAvatar';
 
-const ACCOUNT_AREA = ['/account', '/agent', '/reservations', '/messages', '/notifications', '/compare'];
+const ACCOUNT_AREA = [
+  '/account',
+  '/agent',
+  '/reservations',
+  '/offers',
+  '/messages',
+  '/notifications',
+  '/compare',
+];
 
 const tabClass = (isActive: boolean) =>
   cn(
@@ -41,8 +49,9 @@ export function MobileTabBar() {
   const { activeCount: reservationCount } = useReservations();
 
   const visitBadge = visitCount > 0 ? visitCount : reservationCount;
-  const accountActive =
-    Boolean(user) && ACCOUNT_AREA.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const accountActive = ACCOUNT_AREA.some(
+    (path) => pathname === path || pathname.startsWith(`${path}/`),
+  );
 
   return (
     <nav
@@ -61,12 +70,12 @@ export function MobileTabBar() {
         </NavLink>
 
         <NavLink
-          aria-label="Browse land"
+          aria-label="Explore land"
           className={({ isActive }) => tabClass(isActive)}
           to="/listings"
         >
-          <Search className="size-[21px]" strokeWidth={1.8} />
-          <span className="text-[9.5px] font-semibold tracking-[0.01em]">Browse</span>
+          <Compass className="size-[21px]" strokeWidth={1.8} />
+          <span className="text-[9.5px] font-semibold tracking-[0.01em]">Explore</span>
         </NavLink>
 
         <NavLink

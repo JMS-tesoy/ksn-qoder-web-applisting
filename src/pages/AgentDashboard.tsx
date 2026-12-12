@@ -7,6 +7,7 @@ import {
   Check,
   Eye,
   House,
+  Inbox,
   MessageCircle,
   Pencil,
   Pause,
@@ -21,6 +22,7 @@ import { cn, formatArea, formatNumber, formatPeso } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAuth } from '../context/AuthContext';
 import { useAgentListings } from '../context/AgentListingsContext';
+import { useLeads } from '../context/LeadsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
 import { AgentListingStatusBadge } from '../components/AgentListingStatusBadge';
@@ -53,6 +55,7 @@ export function AgentDashboard() {
   usePageTitle('Agent workspace');
   const { user } = useAuth();
   const { agentListings, setListingStatus, removeListing } = useAgentListings();
+  const { newCount: leadCount } = useLeads();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<FilterValue>('all');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -174,6 +177,18 @@ export function AgentDashboard() {
               <Plus className="size-3.5" strokeWidth={2} />
               New listing
             </Button>
+            <Link
+              className={cn(buttonStyles('outline', 'md'), 'hidden sm:inline-flex')}
+              to="/agent/leads"
+            >
+              <Inbox className="size-3.5" strokeWidth={1.9} />
+              Leads inbox
+              {leadCount > 0 && (
+                <span className="grid min-w-[16px] place-items-center rounded-full bg-clay px-1 py-0.5 text-[8px] font-bold leading-none text-white">
+                  {leadCount}
+                </span>
+              )}
+            </Link>
             <Link
               className="inline-flex items-center justify-center gap-1.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-forest/70 transition hover:text-forest dark:text-sun/70 dark:hover:text-sun sm:hidden"
               to="/listings"

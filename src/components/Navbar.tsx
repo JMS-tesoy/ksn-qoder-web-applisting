@@ -4,11 +4,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   Bell,
+  BookOpen,
   Briefcase,
   CalendarDays,
   ChevronDown,
   FileCheck2,
+  Handshake,
   Heart,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -25,8 +28,10 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
+import { useLeads } from '../context/LeadsContext';
 import { useMessages } from '../context/MessagesContext';
 import { useNotifications } from '../context/NotificationsContext';
+import { useOffers } from '../context/OffersContext';
 import { useReservations } from '../context/ReservationsContext';
 import { useSellerModal } from '../context/SellerModalContext';
 import { useTheme } from '../context/ThemeContext';
@@ -53,6 +58,8 @@ export function Navbar() {
   const { count } = useFavorites();
   const { activeCount } = useViewings();
   const { activeCount: reservationCount } = useReservations();
+  const { activeCount: offerCount } = useOffers();
+  const { newCount: leadCount } = useLeads();
   const { unreadCount } = useMessages();
   const { unreadCount: notificationCount } = useNotifications();
   const { openSellerModal } = useSellerModal();
@@ -104,11 +111,14 @@ export function Navbar() {
   const accountLinks: Array<{ label: string; to: string; icon: LucideIcon; count?: number }> = [
     { label: 'Account overview', to: '/account', icon: LayoutDashboard },
     { label: 'Agent workspace', to: '/agent', icon: Briefcase },
+    { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
     { label: 'My visits', to: '/visits', icon: CalendarDays, count: activeCount },
     { label: 'Reservations', to: '/reservations', icon: FileCheck2, count: reservationCount },
+    { label: 'Offers', to: '/offers', icon: Handshake, count: offerCount },
     { label: 'Messages', to: '/messages', icon: MessageCircle, count: unreadCount },
     { label: 'Notifications', to: '/notifications', icon: Bell, count: notificationCount },
     { label: 'Saved parcels', to: '/favorites', icon: Heart, count },
+    { label: 'Buying guide', to: '/guide', icon: BookOpen },
     { label: 'Preferences', to: '/account?tab=preferences', icon: Settings2 },
   ];
 

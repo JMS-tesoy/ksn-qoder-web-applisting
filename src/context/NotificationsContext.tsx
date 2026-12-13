@@ -59,7 +59,7 @@ function createSeedNotifications(): AppNotification[] {
     {
       id: 'note-seed-3',
       type: 'visit',
-      title: 'Viewing request received',
+      title: 'Visit request received',
       body: 'Sunrise Ridge Estate Lot — we will confirm your time slot within one business day.',
       href: '/visits',
       read: false,
@@ -87,7 +87,7 @@ function createSeedNotifications(): AppNotification[] {
       id: 'note-seed-6',
       type: 'system',
       title: 'Welcome to KSN Land Co.',
-      body: 'Your shortlist and viewing history are saved for this browser session only.',
+      body: 'Your saved lots and visit history are kept for this browser session only.',
       href: '/listings',
       read: true,
       createdAt: at(6 * 24 * 60),

@@ -104,15 +104,15 @@ export function ReservationCheckout({
     >
       <form className="p-6 sm:p-8" onSubmit={handleSubmit}>
         <div className="pr-9">
-          <p className="eyebrow flex items-center gap-1.5 text-moss dark:text-sage">
+          <p className="eyebrow flex items-center gap-1.5 text-on-surface-variant ">
             <ShieldCheck className="size-3" strokeWidth={2} />
             Reserve this parcel
           </p>
-          <h2 className="mt-3 font-display text-[1.9rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas sm:text-[2.1rem]">
+          <h2 className="mt-3 font-display text-headline-lg   text-on-surface  sm:text-headline-lg">
             Hold {listing.title}{' '}
-            <span className="italic text-forest dark:text-sun">for 30 days.</span>
+            <span className="italic text-primary ">for 30 days.</span>
           </h2>
-          <p className="mt-2 line-clamp-2 text-[11px] text-ink/45 dark:text-canvas/40">
+          <p className="mt-2 line-clamp-2 text-body-md text-on-surface-variant ">
             {listing.barangay}, {listing.city} · {formatPeso(listing.price)}
           </p>
         </div>
@@ -127,18 +127,18 @@ export function ReservationCheckout({
                 <div className="flex items-center gap-1.5">
                   <span
                     className={cn(
-                      'grid size-6 shrink-0 place-items-center rounded-full text-[9px] font-bold',
+ 'grid size-6 shrink-0 place-items-center rounded-full text-label-sm font-bold',
                       active || done
-                        ? 'bg-forest text-canvas dark:bg-sun dark:text-forest-950'
-                        : 'bg-ink/[0.06] text-ink/40 dark:bg-white/[0.06] dark:text-canvas/40',
+                        ? 'bg-primary text-on-primary '
+                        : 'bg-surface-container text-on-surface-variant ',
                     )}
                   >
                     {done ? <Check className="size-3" strokeWidth={2.4} /> : number}
                   </span>
                   <span
                     className={cn(
-                      'text-[9.5px] font-bold uppercase tracking-[0.1em]',
-                      active ? 'text-forest dark:text-sun' : 'text-ink/35 dark:text-canvas/30',
+ 'text-label-sm font-bold uppercase ',
+                      active ? 'text-primary ' : 'text-on-surface-variant ',
                     )}
                   >
                     {label}
@@ -147,10 +147,10 @@ export function ReservationCheckout({
                 {index < STEPS.length - 1 && (
                   <span
                     className={cn(
-                      'h-px flex-1',
+ 'h-px flex-1',
                       step > number
-                        ? 'bg-forest/30 dark:bg-sun/30'
-                        : 'bg-ink/[0.08] dark:bg-white/[0.08]',
+                        ? 'bg-primary/30 '
+                        : 'bg-surface-container ',
                     )}
                   />
                 )}
@@ -210,25 +210,25 @@ export function ReservationCheckout({
 
         {step === 2 && (
           <div className="mt-6">
-            <div className="rounded-2xl border border-ink/[0.07] bg-canvas/60 p-4 dark:border-white/[0.07] dark:bg-white/[0.03]">
-              <div className="flex items-center justify-between gap-3 text-[11.5px]">
-                <span className="text-ink/50 dark:text-canvas/45">Parcel price</span>
-                <span className="font-semibold text-ink dark:text-canvas">
+            <div className="rounded-2xl border border-outline-variant bg-surface-container/60 p-4 ">
+              <div className="flex items-center justify-between gap-3 text-body-md">
+                <span className="text-on-surface-variant ">Parcel price</span>
+                <span className="font-semibold text-on-surface ">
                   {formatPeso(listing.price)}
                 </span>
               </div>
-              <div className="mt-2 flex items-center justify-between gap-3 text-[11.5px]">
-                <span className="text-ink/50 dark:text-canvas/45">Reservation fee</span>
-                <span className="font-bold text-forest dark:text-sun">
+              <div className="mt-2 flex items-center justify-between gap-3 text-body-md">
+                <span className="text-on-surface-variant ">Reservation fee</span>
+                <span className="font-bold text-primary ">
                   {formatPeso(RESERVATION_FEE)}
                 </span>
               </div>
-              <p className="mt-2 text-[9px] leading-relaxed text-ink/35 dark:text-canvas/30">
+              <p className="mt-2 text-label-sm leading-relaxed text-on-surface-variant ">
                 The fee is credited toward the purchase price and refundable within 7 days.
               </p>
             </div>
 
-            <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.13em] text-ink/40 dark:text-canvas/35">
+            <p className="mt-5 text-label-md font-bold uppercase  text-on-surface-variant ">
               Payment method
             </p>
             <div className="mt-2 space-y-2">
@@ -239,10 +239,10 @@ export function ReservationCheckout({
                   <button
                     aria-pressed={selected}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition',
+ 'flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left transition',
                       selected
-                        ? 'border-forest/35 bg-forest/[0.04] dark:border-sun/35 dark:bg-sun/[0.05]'
-                        : 'border-ink/[0.09] hover:border-ink/20 dark:border-white/[0.09] dark:hover:border-white/20',
+                        ? 'border-primary/35 bg-primary-container '
+                        : 'border-outline-variant hover:border-outline-variant ',
                     )}
                     key={option.value}
                     onClick={() => setMethod(option.value)}
@@ -250,28 +250,28 @@ export function ReservationCheckout({
                   >
                     <span
                       className={cn(
-                        'grid size-9 shrink-0 place-items-center rounded-full',
+ 'grid size-9 shrink-0 place-items-center rounded-full',
                         selected
-                          ? 'bg-forest text-canvas dark:bg-sun dark:text-forest-950'
-                          : 'bg-ink/[0.05] text-ink/45 dark:bg-white/[0.06] dark:text-canvas/45',
+                          ? 'bg-primary text-on-primary '
+                          : 'bg-surface-container text-on-surface-variant ',
                       )}
                     >
                       <Icon className="size-4" strokeWidth={1.8} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[12px] font-bold text-ink dark:text-canvas">
+                      <span className="block text-body-md font-bold text-on-surface ">
                         {option.label}
                       </span>
-                      <span className="mt-0.5 block text-[9.5px] text-ink/40 dark:text-canvas/35">
+                      <span className="mt-0.5 block text-label-sm text-on-surface-variant ">
                         {option.note}
                       </span>
                     </span>
                     <span
                       className={cn(
-                        'grid size-5 shrink-0 place-items-center rounded-full border',
+ 'grid size-5 shrink-0 place-items-center rounded-full border',
                         selected
-                          ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                          : 'border-ink/20 dark:border-white/20',
+                          ? 'border-primary bg-primary text-on-primary '
+                          : 'border-outline-variant ',
                       )}
                     >
                       {selected && <Check className="size-3" strokeWidth={3} />}
@@ -285,7 +285,7 @@ export function ReservationCheckout({
 
         {step === 3 && (
           <div className="mt-6">
-            <div className="overflow-hidden rounded-2xl border border-ink/[0.07] dark:border-white/[0.07]">
+            <div className="overflow-hidden rounded-2xl border border-outline-variant ">
               {[
                 ['Parcel', listing.title],
                 ['Buyer', contact.name.trim()],
@@ -295,26 +295,26 @@ export function ReservationCheckout({
                 ['Reservation fee', `${formatPeso(RESERVATION_FEE)} · payable now`],
               ].map(([label, value]) => (
                 <div
-                  className="flex items-start justify-between gap-4 border-b border-ink/[0.06] px-4 py-2.5 text-[11px] last:border-b-0 dark:border-white/[0.06]"
+                  className="flex items-start justify-between gap-4 border-b border-outline-variant px-4 py-2.5 text-body-md last:border-b-0 "
                   key={label}
                 >
-                  <span className="shrink-0 text-ink/45 dark:text-canvas/40">{label}</span>
-                  <span className="min-w-0 text-right font-semibold text-ink dark:text-canvas">
+                  <span className="shrink-0 text-on-surface-variant ">{label}</span>
+                  <span className="min-w-0 text-right font-semibold text-on-surface ">
                     {value}
                   </span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 flex items-center gap-2 rounded-xl border border-ink/[0.07] bg-canvas/60 px-3.5 py-2.5 text-[9.5px] text-ink/45 dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-canvas/40">
-              <CalendarClock className="size-3.5 shrink-0 text-forest dark:text-sun" strokeWidth={1.9} />
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container/60 px-3.5 py-2.5 text-label-sm text-on-surface-variant ">
+              <CalendarClock className="size-3.5 shrink-0 text-primary " strokeWidth={1.9} />
               Your parcel is held for 30 days while documents are verified.
             </div>
 
-            <label className="mt-4 flex items-start gap-2.5 text-[10.5px] leading-relaxed text-ink/55 dark:text-canvas/50">
+            <label className="mt-4 flex items-start gap-2.5 text-label-md leading-relaxed text-on-surface-variant ">
               <input
                 checked={agreed}
-                className="mt-0.5 size-4 shrink-0 accent-forest dark:accent-sun"
+                className="mt-0.5 size-4 shrink-0 accent-primary "
                 onChange={(event) => setAgreed(event.target.checked)}
                 type="checkbox"
               />
@@ -326,7 +326,7 @@ export function ReservationCheckout({
           </div>
         )}
 
-        <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-ink/[0.07] pt-5 dark:border-white/[0.07] sm:flex-row sm:justify-between">
+        <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-5  sm:flex-row sm:justify-between">
           {step > 1 ? (
             <Button onClick={() => setStep((current) => current - 1)} type="button" variant="ghost">
               <ArrowLeft className="size-3.5" strokeWidth={2} />
@@ -350,7 +350,7 @@ export function ReservationCheckout({
           )}
         </div>
 
-        <p className="mt-3 text-center text-[9px] leading-relaxed text-ink/30 dark:text-canvas/25">
+        <p className="mt-3 text-center text-label-sm leading-relaxed text-on-surface-variant ">
           Prototype only — no payment is processed and reservations reset when you refresh.
         </p>
       </form>

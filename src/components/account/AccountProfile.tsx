@@ -72,27 +72,27 @@ export function AccountProfile({ user }: { user: UserProfile }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.42fr)_minmax(300px,0.58fr)]">
-      <section className="surface overflow-hidden rounded-[1.6rem]">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ink/[0.06] px-5 py-4 dark:border-white/[0.06]">
+      <section className="surface overflow-hidden rounded-2xl">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant px-5 py-4 ">
           <div>
-            <p className="eyebrow text-moss dark:text-sage">Profile details</p>
-            <h2 className="mt-1.5 font-display text-[1.55rem] leading-none tracking-[-0.035em] text-ink dark:text-canvas">
+            <p className="eyebrow text-on-surface-variant ">Profile details</p>
+            <h2 className="mt-1.5 font-display text-headline-md leading-none  text-on-surface ">
               How KSN knows you
             </h2>
           </div>
-          <span className="rounded-full border border-forest/15 bg-forest/[0.04] px-2.5 py-1 text-[8.5px] font-bold uppercase tracking-[0.12em] text-forest dark:border-sun/20 dark:bg-sun/[0.06] dark:text-sun">
+          <span className="rounded-full border border-primary/15 bg-primary-container px-2.5 py-1 text-label-sm font-bold uppercase  text-primary ">
             Saved this session
           </span>
         </div>
 
         <form className="p-5" onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-4 rounded-[1.2rem] bg-canvas/70 p-4 dark:bg-white/[0.025] sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-4 rounded-2xl bg-surface-container/70 p-4  sm:flex-row sm:items-center">
             <UserAvatar name={draft.name} size="lg" tone={draft.avatarTone} />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink/45 dark:text-canvas/40">
+              <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Avatar colour
               </p>
-              <p className="mt-1 text-[10px] leading-relaxed text-ink/35 dark:text-canvas/30">
+              <p className="mt-1 text-label-md leading-relaxed text-on-surface-variant ">
                 Pick a tone. Uploads are intentionally left out of this prototype.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -103,9 +103,9 @@ export function AccountProfile({ user }: { user: UserProfile }) {
                       aria-label={`Use ${tone.label} avatar`}
                       aria-pressed={active}
                       className={cn(
-                        'grid size-8 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:focus-visible:ring-sun dark:focus-visible:ring-offset-night-card',
+ 'grid size-8 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ',
                         tone.className,
-                        active && 'ring-2 ring-forest ring-offset-2 ring-offset-canvas dark:ring-sun dark:ring-offset-night-card',
+                        active && 'ring-2 ring-primary ring-offset-2 ring-offset-background ',
                       )}
                       key={tone.value}
                       onClick={() => update('avatarTone', tone.value)}
@@ -187,10 +187,10 @@ export function AccountProfile({ user }: { user: UserProfile }) {
                   <button
                     aria-pressed={active}
                     className={cn(
-                      'rounded-xl border px-3 py-2.5 text-left text-[10.5px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-sun',
+ 'rounded-xl border px-3 py-2.5 text-left text-label-md font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ',
                       active
-                        ? 'border-forest bg-forest/[0.055] text-forest dark:border-sun/45 dark:bg-sun/[0.07] dark:text-sun'
-                        : 'border-ink/10 bg-white text-ink/55 hover:border-forest/25 dark:border-white/10 dark:bg-white/[0.025] dark:text-canvas/50 dark:hover:border-sun/25',
+                        ? 'border-primary bg-primary-container text-primary '
+                        : 'border-outline-variant bg-surface-low text-on-surface-variant hover:border-primary/30 ',
                     )}
                     key={option.value}
                     onClick={() => update('intent', option.value)}
@@ -214,12 +214,12 @@ export function AccountProfile({ user }: { user: UserProfile }) {
               placeholder="What kind of land are you looking for?"
               value={draft.bio}
             />
-            <p className="mt-1.5 text-[9px] text-ink/30 dark:text-canvas/25">
-              Shown only to your advisor in this prototype.
+            <p className="mt-1.5 text-label-sm text-on-surface-variant ">
+              Shown only to your KSN advisor in this prototype.
             </p>
           </div>
 
-          <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-ink/[0.06] pt-5 dark:border-white/[0.06] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-5  sm:flex-row sm:items-center sm:justify-between">
             <Button onClick={() => setDraft(toDraft(user))} type="button" variant="ghost">
               Reset changes
             </Button>
@@ -232,51 +232,51 @@ export function AccountProfile({ user }: { user: UserProfile }) {
       </section>
 
       <aside className="space-y-5">
-        <section className="surface rounded-[1.6rem] p-5 text-center">
+        <section className="surface rounded-2xl p-5 text-center">
           <UserAvatar className="mx-auto" name={preview.name} size="xl" tone={preview.avatarTone} />
-          <p className="mt-4 font-display text-[1.55rem] leading-tight tracking-[-0.03em] text-ink dark:text-canvas">
+          <p className="mt-4 font-display text-headline-md leading-tight  text-on-surface ">
             {preview.name || 'Your name'}
           </p>
-          <p className="mt-1 text-[10.5px] text-ink/40 dark:text-canvas/35">{preview.email}</p>
+          <p className="mt-1 text-label-md text-on-surface-variant ">{preview.email}</p>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
             {user.verified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-forest/[0.06] px-2 py-1 text-[8.5px] font-bold text-forest dark:bg-sun/10 dark:text-sun">
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary-container px-2 py-1 text-label-sm font-bold text-primary ">
                 <ShieldCheck className="size-2.5" strokeWidth={2} />
                 Verified
               </span>
             )}
-            <span className="rounded-full bg-ink/[0.04] px-2 py-1 text-[8.5px] font-bold text-ink/40 dark:bg-white/[0.05] dark:text-canvas/35">
+            <span className="rounded-full bg-surface-container px-2 py-1 text-label-sm font-bold text-on-surface-variant ">
               {INTENT_LABELS[preview.intent]}
             </span>
           </div>
-          <div className="mt-4 grid grid-cols-2 divide-x divide-ink/[0.07] rounded-xl bg-canvas/70 py-3 text-left dark:divide-white/[0.07] dark:bg-white/[0.025]">
+          <div className="mt-4 grid grid-cols-2 divide-x divide-outline-variant rounded-xl bg-surface-container/70 py-3 text-left ">
             <div className="px-3">
-              <p className="text-[7.5px] font-bold uppercase tracking-[0.12em] text-ink/30 dark:text-canvas/25">
+              <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                 Member since
               </p>
-              <p className="mt-1 text-[9px] font-semibold text-ink/65 dark:text-canvas/55">
+              <p className="mt-1 text-label-sm font-semibold text-on-surface-variant ">
                 {formatMemberSince(user.memberSince)}
               </p>
             </div>
             <div className="px-3">
-              <p className="text-[7.5px] font-bold uppercase tracking-[0.12em] text-ink/30 dark:text-canvas/25">
+              <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                 Account
               </p>
-              <p className="mt-1 text-[9px] font-semibold text-ink/65 dark:text-canvas/55">Buyer</p>
+              <p className="mt-1 text-label-sm font-semibold text-on-surface-variant ">Buyer</p>
             </div>
           </div>
         </section>
 
-        <section className="surface rounded-[1.6rem] p-5">
+        <section className="surface rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <p className="eyebrow text-moss dark:text-sage">Profile completeness</p>
-            <span className="font-display text-[1.2rem] tracking-[-0.03em] text-forest dark:text-sun">
+            <p className="eyebrow text-on-surface-variant ">Profile completeness</p>
+            <span className="font-display text-headline-sm  text-primary ">
               {completion.percent}%
             </span>
           </div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.06] dark:bg-white/[0.08]">
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-container ">
             <div
-              className="h-full rounded-full bg-forest transition-[width] duration-500 dark:bg-sun"
+              className="h-full rounded-full bg-primary transition-[width] duration-sheet "
               style={{ width: `${completion.percent}%` }}
             />
           </div>
@@ -285,20 +285,20 @@ export function AccountProfile({ user }: { user: UserProfile }) {
               <div className="flex items-center gap-2.5" key={field.label}>
                 <span
                   className={cn(
-                    'grid size-4 shrink-0 place-items-center rounded-full',
+ 'grid size-4 shrink-0 place-items-center rounded-full',
                     field.complete
-                      ? 'bg-forest text-canvas dark:bg-sun dark:text-forest-950'
-                      : 'border border-dashed border-ink/20 dark:border-white/20',
+                      ? 'bg-primary text-on-primary '
+                      : 'border border-dashed border-outline-variant ',
                   )}
                 >
                   {field.complete && <Check className="size-2.5" strokeWidth={2.6} />}
                 </span>
                 <span
                   className={cn(
-                    'text-[10px] font-medium',
+ 'text-label-md font-medium',
                     field.complete
-                      ? 'text-ink/55 line-through decoration-ink/15 dark:text-canvas/45'
-                      : 'text-ink/40 dark:text-canvas/35',
+                      ? 'text-on-surface-variant line-through decoration-outline/40 '
+                      : 'text-on-surface-variant ',
                   )}
                 >
                   {field.label}
@@ -308,22 +308,22 @@ export function AccountProfile({ user }: { user: UserProfile }) {
           </div>
         </section>
 
-        <section className="surface rounded-[1.6rem] p-5">
-          <p className="eyebrow text-moss dark:text-sage">Contact verification</p>
+        <section className="surface rounded-2xl p-5">
+          <p className="eyebrow text-on-surface-variant ">Contact verification</p>
           <div className="mt-3 space-y-3">
             <div className="flex items-center gap-3">
-              <span className="grid size-8 place-items-center rounded-full bg-forest/[0.06] text-forest dark:bg-sun/10 dark:text-sun">
+              <span className="grid size-8 place-items-center rounded-full bg-primary-container text-primary ">
                 <Mail className="size-3.5" strokeWidth={1.8} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold text-ink dark:text-canvas">Email</p>
-                <p className="truncate text-[9px] text-ink/35 dark:text-canvas/30">{user.email}</p>
+                <p className="text-label-md font-bold text-on-surface ">Email</p>
+                <p className="truncate text-label-sm text-on-surface-variant ">{user.email}</p>
               </div>
               {user.verified ? (
-                <span className="text-[8.5px] font-bold text-forest dark:text-sun">Verified</span>
+                <span className="text-label-sm font-bold text-primary ">Verified</span>
               ) : (
                 <button
-                  className="text-[8.5px] font-bold text-forest underline decoration-forest/20 underline-offset-2 dark:text-sun dark:decoration-sun/20"
+                  className="text-label-sm font-bold text-primary underline decoration-primary/30 underline-offset-2 "
                   onClick={verificationToast}
                   type="button"
                 >
@@ -332,33 +332,33 @@ export function AccountProfile({ user }: { user: UserProfile }) {
               )}
             </div>
             <div className="flex items-center gap-3">
-              <span className="grid size-8 place-items-center rounded-full bg-forest/[0.06] text-forest dark:bg-sun/10 dark:text-sun">
+              <span className="grid size-8 place-items-center rounded-full bg-primary-container text-primary ">
                 <Phone className="size-3.5" strokeWidth={1.8} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold text-ink dark:text-canvas">Mobile</p>
-                <p className="truncate text-[9px] text-ink/35 dark:text-canvas/30">
+                <p className="text-label-md font-bold text-on-surface ">Mobile</p>
+                <p className="truncate text-label-sm text-on-surface-variant ">
                   {user.phone || 'Not added'}
                 </p>
               </div>
               <button
-                className="text-[8.5px] font-bold text-forest underline decoration-forest/20 underline-offset-2 dark:text-sun dark:decoration-sun/20"
+                className="text-label-sm font-bold text-primary underline decoration-primary/30 underline-offset-2 "
                 onClick={verificationToast}
                 type="button"
               >
                 Verify
               </button>
             </div>
-            <div className="flex items-start gap-1.5 rounded-xl bg-canvas/70 p-2.5 text-[8.5px] leading-relaxed text-ink/30 dark:bg-white/[0.025] dark:text-canvas/25">
+            <div className="flex items-start gap-1.5 rounded-xl bg-surface-container/70 p-2.5 text-label-sm leading-relaxed text-on-surface-variant ">
               <Sparkles className="mt-0.5 size-2.5 shrink-0" strokeWidth={2} />
               Verification controls are visual only. No messages are sent.
             </div>
           </div>
         </section>
 
-        <div className="flex items-start gap-2 rounded-2xl border border-dashed border-ink/12 px-4 py-3 text-[9px] leading-relaxed text-ink/35 dark:border-white/10 dark:text-canvas/25">
+        <div className="flex items-start gap-2 rounded-2xl border border-dashed border-outline-variant px-4 py-3 text-label-sm leading-relaxed text-on-surface-variant ">
           <MapPin className="mt-0.5 size-3 shrink-0" strokeWidth={1.8} />
-          Negros advisors cover Bacolod to Sipalay. Your location helps tailor suggestions.
+          KSN advisors cover Bacolod to Sipalay. Your location helps tailor suggestions.
         </div>
       </aside>
     </div>

@@ -67,16 +67,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       >
         {toasts.map((toast) => (
           <div
-            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-ink/10 bg-white/95 p-3.5 pr-2.5 text-ink shadow-card backdrop-blur-xl animate-fade-up dark:border-white/10 dark:bg-night-raised/95 dark:text-canvas"
+            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border border-outline-variant bg-surface p-3.5 pr-2.5 text-on-surface shadow-dock animate-fade-in"
             key={toast.id}
-            role="status"
           >
             <span
               className={cn(
                 'grid size-9 shrink-0 place-items-center rounded-full',
                 toast.tone === 'success'
-                  ? 'bg-forest/10 text-forest dark:bg-sun/10 dark:text-sun'
-                  : 'bg-clay/10 text-clay',
+                  ? 'bg-primary-container text-on-primary-container'
+                  : 'bg-secondary-container text-on-secondary-container',
               )}
             >
               {toast.tone === 'success' ? (
@@ -85,10 +84,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <Info className="size-[18px]" strokeWidth={1.9} />
               )}
             </span>
-            <p className="flex-1 text-sm font-medium leading-snug">{toast.message}</p>
+            <p className="flex-1 text-body-md font-medium leading-snug">{toast.message}</p>
             <button
               aria-label="Dismiss notification"
-              className="grid size-8 place-items-center rounded-full text-ink/40 transition hover:bg-ink/5 hover:text-ink dark:text-white/40 dark:hover:bg-white/5 dark:hover:text-white"
+              className="relative grid size-9 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap after:absolute after:-inset-1.5 after:content-[''] hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               onClick={() => dismiss(toast.id)}
               type="button"
             >

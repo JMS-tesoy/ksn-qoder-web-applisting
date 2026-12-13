@@ -89,15 +89,15 @@ export function OfferModal({
       <Modal className="sm:max-w-lg" label={`Offer for ${listing.title}`} onClose={onClose} open={open}>
         <div className="p-6 sm:p-8">
           <div className="pr-9">
-            <p className="eyebrow flex items-center gap-1.5 text-moss dark:text-sage">
+            <p className="eyebrow flex items-center gap-1.5 text-on-surface-variant ">
               <Handshake className="size-3" strokeWidth={2} />
               Offer in progress
             </p>
-            <h2 className="mt-3 font-display text-[1.9rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas sm:text-[2.1rem]">
+            <h2 className="mt-3 font-display text-headline-lg   text-on-surface  sm:text-headline-lg">
               You already have an{' '}
-              <span className="italic text-forest dark:text-sun">offer on this lot.</span>
+              <span className="italic text-primary ">offer on this lot.</span>
             </h2>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-ink/50 dark:text-canvas/45">
+            <p className="mt-2 text-body-md leading-relaxed text-on-surface-variant ">
               {existing.reference} · {formatPeso(existing.amount)} · waiting on the table. One
               active negotiation per parcel keeps things clear.
             </p>
@@ -126,15 +126,15 @@ export function OfferModal({
     <Modal className="sm:max-w-xl" label={`Make an offer on ${listing.title}`} onClose={onClose} open={open}>
       <form className="p-6 sm:p-8" onSubmit={handleSubmit}>
         <div className="pr-9">
-          <p className="eyebrow flex items-center gap-1.5 text-moss dark:text-sage">
+          <p className="eyebrow flex items-center gap-1.5 text-on-surface-variant ">
             <Handshake className="size-3" strokeWidth={2} />
             Make an offer
           </p>
-          <h2 className="mt-3 font-display text-[1.9rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas sm:text-[2.1rem]">
+          <h2 className="mt-3 font-display text-headline-lg   text-on-surface  sm:text-headline-lg">
             Put your figure{' '}
-            <span className="italic text-forest dark:text-sun">on the table.</span>
+            <span className="italic text-primary ">on the table.</span>
           </h2>
-          <p className="mt-2 line-clamp-2 text-[11px] text-ink/45 dark:text-canvas/40">
+          <p className="mt-2 line-clamp-2 text-body-md text-on-surface-variant ">
             {listing.title} · asking {formatPeso(listing.price)}
           </p>
         </div>
@@ -143,11 +143,11 @@ export function OfferModal({
           Your offer
         </label>
         <div className="relative mt-1.5">
-          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-display text-lg text-ink/40 dark:text-canvas/35">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-display text-lg text-on-surface-variant ">
             ₱
           </span>
           <input
-            className={cn(fieldClass, 'pl-9 font-display text-[1.15rem] tracking-[-0.02em]')}
+            className={cn(fieldClass, 'pl-9 font-display text-title-md ')}
             id="offer-amount"
             inputMode="numeric"
             onChange={(event) => setAmount(event.target.value.replace(/[^\d]/g, ''))}
@@ -162,10 +162,10 @@ export function OfferModal({
             return (
               <button
                 className={cn(
-                  'rounded-full border px-2.5 py-1 text-[9.5px] font-bold transition',
+ 'rounded-full border px-2.5 py-1 text-label-sm font-bold transition',
                   active
-                    ? 'border-forest/40 bg-forest/[0.07] text-forest dark:border-sun/40 dark:bg-sun/10 dark:text-sun'
-                    : 'border-ink/10 text-ink/45 hover:border-forest/30 hover:text-forest dark:border-white/10 dark:text-canvas/40 dark:hover:text-sun',
+                    ? 'border-primary/40 bg-primary-container text-primary '
+                    : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary ',
                 )}
                 key={ratio}
                 onClick={() => setAmount(String(value))}
@@ -175,7 +175,7 @@ export function OfferModal({
               </button>
             );
           })}
-          <span className="ml-auto text-[9.5px] font-semibold text-ink/35 dark:text-canvas/30">
+          <span className="ml-auto text-label-sm font-semibold text-on-surface-variant ">
             {percent ? `${percent}% of asking` : ''}
           </span>
         </div>
@@ -187,17 +187,17 @@ export function OfferModal({
             return (
               <button
                 className={cn(
-                  'rounded-xl border px-3 py-2.5 text-left transition',
+ 'rounded-xl border px-3 py-2.5 text-left transition',
                   active
-                    ? 'border-forest/45 bg-forest/[0.05] text-ink dark:border-sun/40 dark:bg-sun/[0.07] dark:text-canvas'
-                    : 'border-ink/10 text-ink/55 hover:border-forest/25 dark:border-white/10 dark:text-canvas/50',
+                    ? 'border-primary/45 bg-primary-container text-on-surface '
+                    : 'border-outline-variant text-on-surface-variant hover:border-primary/30 ',
                 )}
                 key={option.value}
                 onClick={() => setTerms(option.value)}
                 type="button"
               >
-                <span className="block text-[11px] font-bold">{option.label}</span>
-                <span className="mt-0.5 block text-[9px] text-ink/40 dark:text-canvas/35">
+                <span className="block text-body-md font-bold">{option.label}</span>
+                <span className="mt-0.5 block text-label-sm text-on-surface-variant ">
                   {option.note}
                 </span>
               </button>
@@ -206,7 +206,7 @@ export function OfferModal({
         </div>
 
         <label className={labelClass} htmlFor="offer-message">
-          Note to the seller <span className="font-medium normal-case text-ink/30">(optional)</span>
+          Note to the seller <span className="font-medium normal-case text-on-surface-variant">(optional)</span>
         </label>
         <textarea
           className={cn(fieldClass, 'mt-1.5 min-h-[74px] resize-none leading-relaxed')}
@@ -254,7 +254,7 @@ export function OfferModal({
           </div>
         </div>
 
-        <p className="mt-4 flex items-start gap-2 rounded-xl bg-canvas px-3 py-2.5 text-[9.5px] leading-relaxed text-ink/45 dark:bg-white/[0.04] dark:text-canvas/40">
+        <p className="mt-4 flex items-start gap-2 rounded-xl bg-surface-container px-3 py-2.5 text-label-sm leading-relaxed text-on-surface-variant ">
           <Info className="mt-0.5 size-3 shrink-0" strokeWidth={1.9} />
           Prototype only — the offer is simulated in this browser session. Nothing is sent or
           stored, and seller responses appear when you open the offer.

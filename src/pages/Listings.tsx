@@ -25,6 +25,7 @@ import { cn, formatCompactPeso, formatNumber } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import type { Filters } from '../types';
 import { buttonStyles, Button } from '../components/Button';
+import { Dialog } from '../components/Dialog';
 import { EmptyState } from '../components/EmptyState';
 import { FilterSidebar } from '../components/FilterSidebar';
 import { ListingCard } from '../components/ListingCard';
@@ -52,20 +53,6 @@ export function Listings() {
     const timer = window.setTimeout(() => setLoading(false), 560);
     return () => window.clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (!filtersOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setFiltersOpen(false);
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [filtersOpen]);
 
   const updateParams = (mutate: (params: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams);
@@ -169,26 +156,26 @@ export function Listings() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-ink/[0.06] bg-canvas dark:border-white/[0.06] dark:bg-night">
-        <TopographicLines className="absolute -right-40 -top-56 h-[700px] w-[700px] text-forest/[0.045] dark:text-white/[0.03]" />
+      <section className="relative overflow-hidden border-b border-outline-variant bg-surface-container ">
+        <TopographicLines className="absolute -right-40 -top-56 h-[700px] w-[700px] text-primary/[0.045] " />
         <div className="container-wide relative pb-6 pt-4 sm:pb-11 sm:pt-9">
           <nav
             aria-label="Breadcrumb"
-            className="hidden items-center gap-2 text-[10px] font-medium text-ink/35 dark:text-canvas/35 lg:flex"
+            className="hidden items-center gap-2 text-label-md font-medium text-on-surface-variant  lg:flex"
           >
-            <Link className="transition hover:text-ink dark:hover:text-canvas" to="/">
+            <Link className="transition hover:text-on-surface " to="/">
               Home
             </Link>
             <ChevronRight className="size-3" strokeWidth={1.8} />
-            <span aria-current="page" className="text-ink/60 dark:text-canvas/55">
+            <span aria-current="page" className="text-on-surface-variant ">
               Listings
             </span>
           </nav>
 
           <div className="mt-0 flex flex-col gap-8 sm:mt-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="eyebrow text-moss dark:text-sage">The land collection · Q4 2026</p>
-              <h1 className="mt-2 font-display text-[2rem] font-normal leading-[0.95] tracking-[-0.05em] text-ink dark:text-canvas sm:mt-3 sm:text-[clamp(2.7rem,5.5vw,4.6rem)] sm:leading-[0.94]">
+              <p className="eyebrow text-on-surface-variant ">The land collection · Q4 2026</p>
+              <h1 className="mt-2 font-display text-headline-lg font-normal   text-on-surface  sm:mt-3 sm:text-display-lg">
                 {cityLabel ? (
                   <>
                     Land in <span className="italic">{cityLabel}.</span>
@@ -199,21 +186,21 @@ export function Listings() {
                   </>
                 )}
               </h1>
-              <p className="mt-2.5 max-w-xl text-[12.5px] leading-relaxed text-ink/50 dark:text-canvas/45 sm:mt-4 sm:text-sm">
+              <p className="mt-2.5 max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-4 sm:text-body-md">
                 Hand-walked parcels from the highlands to the shore. Filter by place, budget, and the
                 kind of life you are imagining.
               </p>
 
               <form className="relative mt-4 max-w-[560px] sm:mt-6" onSubmit={handleSearch}>
                 <Search
-                  className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink/30 dark:text-canvas/30"
+                  className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant "
                   strokeWidth={1.8}
                 />
                 <label className="sr-only" htmlFor="listing-search">
                   Search land listings
                 </label>
                 <input
-                  className="h-12 w-full rounded-full border border-ink/10 bg-white pl-11 pr-[112px] text-[12px] font-medium text-ink shadow-sm outline-none transition placeholder:text-ink/30 focus:border-forest focus:ring-4 focus:ring-forest/[0.06] dark:border-white/10 dark:bg-night-card dark:text-canvas dark:placeholder:text-canvas/25 dark:focus:border-sun/50"
+                  className="h-12 w-full rounded-xl border border-outline-variant bg-surface-low pl-11 pr-[112px] text-body-md font-medium text-on-surface  outline-none transition placeholder:text-on-surface-variant focus:border-primary focus:ring-4 focus:ring-primary/[0.06] "
                   id="listing-search"
                   onChange={(event) => setQueryDraft(event.target.value)}
                   placeholder="Search by title, barangay, or city"
@@ -223,7 +210,7 @@ export function Listings() {
                 {queryDraft && (
                   <button
                     aria-label="Clear search"
-                    className="absolute right-[82px] top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-ink/30 transition hover:bg-ink/5 hover:text-ink dark:text-canvas/30 dark:hover:bg-white/5 dark:hover:text-canvas"
+                    className="absolute right-[82px] top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant transition after:absolute after:-inset-2 after:content-[''] hover:bg-surface-container hover:text-on-surface "
                     onClick={() => {
                       setQueryDraft('');
                       commitFilters({ ...filters, query: '' });
@@ -234,7 +221,7 @@ export function Listings() {
                   </button>
                 )}
                 <button
-                  className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full bg-forest px-4 text-[10.5px] font-semibold text-canvas transition hover:bg-forest-700 dark:bg-forest-100 dark:text-forest-950 dark:hover:bg-white"
+                  className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full bg-primary px-4 text-label-md font-semibold text-on-primary transition hover:bg-primary/90 "
                   type="submit"
                 >
                   Search
@@ -243,31 +230,31 @@ export function Listings() {
             </div>
 
             <div className="hidden shrink-0 items-stretch gap-6 pb-1 lg:flex">
-              <div className="border-r border-ink/[0.08] pr-6 dark:border-white/[0.08]">
-                <p className="font-display text-[2rem] leading-none tracking-[-0.04em] text-ink dark:text-canvas">
+              <div className="border-r border-outline-variant pr-6 ">
+                <p className="font-display text-headline-lg leading-none  text-on-surface ">
                   {loading ? '—' : results.length}
                 </p>
-                <p className="mt-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink/35 dark:text-canvas/30">
+                <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                   Matching
                   <br />
                   parcels
                 </p>
               </div>
-              <div className="border-r border-ink/[0.08] pr-6 dark:border-white/[0.08]">
-                <p className="font-display text-[2rem] leading-none tracking-[-0.04em] text-ink dark:text-canvas">
+              <div className="border-r border-outline-variant pr-6 ">
+                <p className="font-display text-headline-lg leading-none  text-on-surface ">
                   {locations.length}
                 </p>
-                <p className="mt-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink/35 dark:text-canvas/30">
+                <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                   Cities
                   <br />
                   covered
                 </p>
               </div>
               <div>
-                <p className="font-display text-[2rem] leading-none tracking-[-0.04em] text-ink dark:text-canvas">
+                <p className="font-display text-headline-lg leading-none  text-on-surface ">
                   ₱{formatNumber(averagePricePerSqm)}
                 </p>
-                <p className="mt-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-ink/35 dark:text-canvas/30">
+                <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                   Average
                   <br />
                   per m²
@@ -290,15 +277,15 @@ export function Listings() {
               />
             </aside>
 
-            <div>
-              <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-ink/[0.07] bg-canvas/95 px-4 py-2.5 backdrop-blur-lg dark:border-white/[0.07] dark:bg-night/95 lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4 lg:pt-0 lg:backdrop-blur-none">
+            <div className="min-w-0">
+              <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface px-4 py-2.5 sm:-mx-8 sm:px-8 lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4 lg:pt-0">
                 <div aria-live="polite">
-                  <p className="text-[12.5px] font-bold tracking-[-0.01em] text-ink dark:text-canvas">
+                  <p className="text-body-md font-bold  text-on-surface ">
                     {loading
                       ? 'Gathering parcels…'
                       : `Showing ${results.length} of ${listings.length} parcels`}
                   </p>
-                  <p className="mt-1 hidden text-[10px] font-medium text-ink/35 dark:text-canvas/30 sm:block">
+                  <p className="mt-1 hidden text-label-md font-medium text-on-surface-variant  sm:block">
                     {loading ? 'Walking the island as we speak' : 'Every listing pre-screened for title status'}
                   </p>
                 </div>
@@ -312,7 +299,7 @@ export function Listings() {
                     <SlidersHorizontal className="size-3.5" strokeWidth={1.8} />
                     Filters
                     {sideFilterCount > 0 && (
-                      <span className="grid size-4 place-items-center rounded-full bg-forest text-[8px] font-bold text-canvas dark:bg-sun dark:text-forest-950">
+                      <span className="grid size-4 place-items-center rounded-full bg-primary text-label-sm font-bold text-on-primary ">
                         {sideFilterCount}
                       </span>
                     )}
@@ -323,7 +310,7 @@ export function Listings() {
                       Sort listings
                     </label>
                     <select
-                      className="h-9 cursor-pointer appearance-none rounded-full border border-ink/10 bg-transparent pl-3.5 pr-8 text-[10.5px] font-semibold text-ink/60 outline-none transition hover:border-ink/20 focus:border-forest dark:border-white/10 dark:text-canvas/55 dark:hover:border-white/20 dark:focus:border-sun dark:[&>option]:bg-night-card"
+                      className="h-9 cursor-pointer appearance-none rounded-full border border-outline-variant bg-transparent pl-3.5 pr-8 text-label-md font-semibold text-on-surface-variant outline-none transition hover:border-outline-variant focus:border-primary "
                       id="sort-listings"
                       onChange={(event) => setSort(event.target.value)}
                       value={sort}
@@ -334,18 +321,18 @@ export function Listings() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-ink/30 dark:text-canvas/30" />
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-on-surface-variant " />
                   </div>
 
-                  <div className="flex items-center gap-0.5 rounded-full border border-ink/10 p-1 dark:border-white/10">
+                  <div className="flex items-center gap-0.5 rounded-full border border-outline-variant p-1 ">
                     <button
                       aria-label="Grid view"
                       aria-pressed={view === 'grid'}
                       className={cn(
-                        'grid size-7 place-items-center rounded-full transition-colors',
+ 'grid size-7 place-items-center rounded-full transition-colors',
                         view === 'grid'
-                          ? 'bg-forest text-canvas dark:bg-forest-100 dark:text-forest-950'
-                          : 'text-ink/35 hover:text-ink dark:text-canvas/35 dark:hover:text-canvas',
+                          ? 'bg-primary text-on-primary '
+                          : 'text-on-surface-variant hover:text-on-surface ',
                       )}
                       onClick={() => setView('grid')}
                       type="button"
@@ -356,10 +343,10 @@ export function Listings() {
                       aria-label="List view"
                       aria-pressed={view === 'list'}
                       className={cn(
-                        'grid size-7 place-items-center rounded-full transition-colors',
+ 'grid size-7 place-items-center rounded-full transition-colors',
                         view === 'list'
-                          ? 'bg-forest text-canvas dark:bg-forest-100 dark:text-forest-950'
-                          : 'text-ink/35 hover:text-ink dark:text-canvas/35 dark:hover:text-canvas',
+                          ? 'bg-primary text-on-primary '
+                          : 'text-on-surface-variant hover:text-on-surface ',
                       )}
                       onClick={() => setView('list')}
                       type="button"
@@ -370,10 +357,10 @@ export function Listings() {
                       aria-label="Map view"
                       aria-pressed={view === 'map'}
                       className={cn(
-                        'grid size-7 place-items-center rounded-full transition-colors',
+ 'grid size-7 place-items-center rounded-full transition-colors',
                         view === 'map'
-                          ? 'bg-forest text-canvas dark:bg-forest-100 dark:text-forest-950'
-                          : 'text-ink/35 hover:text-ink dark:text-canvas/35 dark:hover:text-canvas',
+                          ? 'bg-primary text-on-primary '
+                          : 'text-on-surface-variant hover:text-on-surface ',
                       )}
                       onClick={() => setView('map')}
                       type="button"
@@ -388,19 +375,19 @@ export function Listings() {
                 <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
                   {activeChips.map((chip) => (
                     <button
-                      className="group inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white py-1.5 pl-2.5 pr-2 text-[10px] font-semibold text-ink/55 transition hover:border-clay/30 hover:text-clay dark:border-white/10 dark:bg-white/[0.04] dark:text-canvas/55 dark:hover:border-clay/40 dark:hover:text-clay-light"
+                      className="group inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low py-1.5 pl-2.5 pr-2 text-label-md font-semibold text-on-surface-variant transition hover:border-secondary/40 hover:text-tertiary "
                       key={chip.label}
                       onClick={chip.onRemove}
                       type="button"
                     >
                       {chip.label}
-                      <span className="grid size-4 place-items-center rounded-full bg-ink/[0.04] transition group-hover:bg-clay/10 dark:bg-white/[0.06]">
+                      <span className="grid size-4 place-items-center rounded-full bg-surface-container transition group-hover:bg-secondary-container ">
                         <X className="size-2.5" />
                       </span>
                     </button>
                   ))}
                   <button
-                    className="ml-1 text-[10px] font-semibold text-ink/35 underline decoration-ink/20 underline-offset-2 transition hover:text-clay dark:text-canvas/30 dark:hover:text-clay-light"
+                    className="ml-1 text-label-md font-semibold text-on-surface-variant underline decoration-outline/40 underline-offset-2 transition hover:text-tertiary "
                     onClick={resetFilters}
                     type="button"
                   >
@@ -453,15 +440,15 @@ export function Listings() {
               </div>
 
               {!loading && results.length > 0 && (
-                <div className="mt-9 flex flex-col items-center justify-between gap-4 rounded-[1.5rem] border border-dashed border-ink/10 px-5 py-5 text-center dark:border-white/10 sm:flex-row sm:text-left">
-                  <p className="max-w-md text-[11.5px] leading-relaxed text-ink/45 dark:text-canvas/40">
-                    <span className="font-bold text-ink dark:text-canvas">
+                <div className="mt-9 flex flex-col items-center justify-between gap-4 rounded-2xl border border-dashed border-outline-variant px-5 py-5 text-center  sm:flex-row sm:text-left">
+                  <p className="max-w-md text-body-md leading-relaxed text-on-surface-variant ">
+                    <span className="font-bold text-on-surface ">
                       {countActiveFilters(filters) > 0 ? 'Not quite the one?' : 'See something you like?'}
                     </span>{' '}
-                    Save parcels to your shortlist and compare the island at your own pace.
+                    Save parcels and compare the island at your own pace.
                   </p>
                   <Link className={buttonStyles('outline', 'sm')} to="/favorites">
-                    View your shortlist
+                    View saved lots
                     <ChevronRight className="size-3.5" />
                   </Link>
                 </div>
@@ -471,32 +458,23 @@ export function Listings() {
         </div>
       </section>
 
-      {filtersOpen && (
-        <div className="fixed inset-0 z-[80] lg:hidden">
-          <button
-            aria-label="Close filters"
-            className="absolute inset-0 bg-forest-950/60 backdrop-blur-[3px] animate-fade-in"
-            onClick={() => setFiltersOpen(false)}
-            type="button"
-          />
-          <div
-            aria-label="Property filters"
-            aria-modal="true"
-            className="absolute inset-y-0 right-0 w-[92%] max-w-[390px] overflow-y-auto bg-canvas shadow-2xl animate-slide-in-right no-scrollbar dark:bg-night"
-            role="dialog"
-          >
-            <FilterSidebar
-              filters={filters}
-              mobile
-              onApply={() => setFiltersOpen(false)}
-              onChange={commitFilters}
-              onClose={() => setFiltersOpen(false)}
-              onReset={resetFilters}
-              resultCount={results.length}
-            />
-          </div>
-        </div>
-      )}
+      <Dialog
+        ariaLabel="Property filters"
+        onClose={() => setFiltersOpen(false)}
+        open={filtersOpen}
+        overlayClassName="z-[80] lg:hidden"
+        panelClassName="absolute inset-y-0 right-0 w-[92%] max-w-[390px] overflow-y-auto bg-surface-container  animate-slide-in-right no-scrollbar "
+      >
+        <FilterSidebar
+          filters={filters}
+          mobile
+          onApply={() => setFiltersOpen(false)}
+          onChange={commitFilters}
+          onClose={() => setFiltersOpen(false)}
+          onReset={resetFilters}
+          resultCount={results.length}
+        />
+      </Dialog>
     </div>
   );
 }

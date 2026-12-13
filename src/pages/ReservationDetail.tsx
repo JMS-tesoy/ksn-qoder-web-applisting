@@ -115,25 +115,25 @@ export function ReservationDetail() {
   return (
     <div className="container-wide pb-20 pt-4 sm:pt-9">
       <Link
-        className="group mb-6 hidden items-center gap-2 text-[11px] font-semibold text-ink/45 transition hover:text-forest dark:text-canvas/40 dark:hover:text-sun lg:inline-flex"
+        className="group mb-6 hidden items-center gap-2 text-body-md font-semibold text-on-surface-variant transition hover:text-primary   lg:inline-flex"
         to="/reservations"
       >
-        <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
+        <ArrowLeft className="size-3.5 transition-transform " strokeWidth={2} />
         All reservations
       </Link>
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="min-w-0 max-w-2xl">
-          <p className="eyebrow text-moss dark:text-sage">{reservation.reference}</p>
-          <h1 className="mt-3 text-balance font-display text-[1.9rem] leading-[0.98] tracking-[-0.045em] text-ink dark:text-canvas sm:text-[3rem] sm:leading-[0.99]">
+          <p className="eyebrow text-on-surface-variant ">{reservation.reference}</p>
+          <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:text-headline-lg">
             {listing.title}
           </h1>
-          <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] font-medium text-ink/50 dark:text-canvas/45">
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body-md font-medium text-on-surface-variant ">
             <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-3.5 text-clay dark:text-sun" strokeWidth={1.9} />
+              <MapPin className="size-3.5 text-tertiary " strokeWidth={1.9} />
               {listing.barangay}, {listing.city}
             </span>
-            <span className="size-1 rounded-full bg-ink/20 dark:bg-canvas/20" />
+            <span className="size-1 rounded-full bg-surface-container " />
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="size-3.5" strokeWidth={1.9} />
               Reserved {formatDate(reservation.reservedAt.slice(0, 10))}
@@ -146,13 +146,13 @@ export function ReservationDetail() {
       <div className="mt-5 grid gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-12">
         <div className="min-w-0 space-y-6">
           {cancelled && (
-            <div className="flex items-start gap-3 rounded-2xl border border-clay/20 bg-clay/[0.06] px-4 py-3.5 dark:border-clay/25 dark:bg-clay/10">
-              <X className="mt-0.5 size-4 shrink-0 text-clay dark:text-[#E7A88D]" strokeWidth={2} />
+            <div className="flex items-start gap-3 rounded-2xl border border-secondary/40 bg-secondary-container px-4 py-3.5 ">
+              <X className="mt-0.5 size-4 shrink-0 text-tertiary " strokeWidth={2} />
               <div>
-                <p className="text-[12px] font-bold text-clay dark:text-[#E7A88D]">
+                <p className="text-body-md font-bold text-tertiary ">
                   This reservation was released.
                 </p>
-                <p className="mt-0.5 text-[10.5px] leading-relaxed text-ink/50 dark:text-canvas/45">
+                <p className="mt-0.5 text-label-md leading-relaxed text-on-surface-variant ">
                   The {formatPeso(reservation.fee)} fee is refunded to your original payment
                   method within 7 business days. The parcel is back on the market.
                 </p>
@@ -160,16 +160,16 @@ export function ReservationDetail() {
             </div>
           )}
 
-          <section className="rounded-[1.5rem] border border-ink/[0.08] bg-white p-5 shadow-card dark:border-white/[0.08] dark:bg-night-card sm:p-6">
+          <section className="rounded-2xl border border-outline-variant bg-surface-low p-5    sm:p-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-display text-[1.35rem] tracking-[-0.02em] text-ink dark:text-canvas">
+              <h2 className="font-display text-headline-sm  text-on-surface ">
                 Purchase tracker
               </h2>
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-ink/35 dark:text-canvas/30">
+              <span className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                 Step {currentIndex + 1} of {RESERVATION_STAGES.length}
               </span>
             </div>
-            <p className="mt-1 text-[10.5px] text-ink/40 dark:text-canvas/35">
+            <p className="mt-1 text-label-md text-on-surface-variant ">
               {cancelled
                 ? 'Progress stopped when the reservation was released.'
                 : completed
@@ -193,23 +193,23 @@ export function ReservationDetail() {
                     {index < RESERVATION_STAGES.length - 1 && (
                       <span
                         className={cn(
-                          'absolute left-[13px] top-7 h-[calc(100%-24px)] w-px',
+ 'absolute left-[13px] top-7 h-[calc(100%-24px)] w-px',
                           state === 'done'
-                            ? 'bg-forest/25 dark:bg-sun/25'
-                            : 'bg-ink/[0.1] dark:bg-white/[0.1]',
+                            ? 'bg-primary/25 '
+                            : 'bg-on-surface/[0.1] ',
                         )}
                       />
                     )}
                     <span
                       className={cn(
-                        'relative z-10 grid size-[27px] shrink-0 place-items-center rounded-full border text-[9px] font-bold',
+ 'relative z-10 grid size-[27px] shrink-0 place-items-center rounded-full border text-label-sm font-bold',
                         state === 'done' &&
-                          'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950',
+ 'border-primary bg-primary text-on-primary ',
                         state === 'current' &&
-                          'border-forest bg-white text-forest ring-4 ring-forest/[0.08] dark:border-sun dark:bg-night-card dark:text-sun dark:ring-sun/[0.08]',
-                        state === 'released' && 'border-clay/40 bg-clay/[0.08] text-clay',
+ 'border-primary bg-surface-low text-primary ring-4 ring-primary/[0.08] ',
+                        state === 'released' && 'border-secondary/40 bg-secondary-container text-tertiary',
                         state === 'pending' &&
-                          'border-ink/15 bg-transparent text-ink/30 dark:border-white/15 dark:text-canvas/30',
+ 'border-outline-variant bg-transparent text-on-surface-variant ',
                       )}
                     >
                       {state === 'done' ? (
@@ -217,27 +217,27 @@ export function ReservationDetail() {
                       ) : state === 'released' ? (
                         <X className="size-3.5" strokeWidth={2.2} />
                       ) : state === 'current' ? (
-                        <span className="size-2 rounded-full bg-forest dark:bg-sun" />
+                        <span className="size-2 rounded-full bg-primary " />
                       ) : (
                         index + 1
                       )}
                     </span>
                     <div className="min-w-0 pt-0.5">
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] font-bold text-ink dark:text-canvas">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-md font-bold text-on-surface ">
                         {stage.label}
                         <span
                           className={cn(
-                            'rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em]',
-                            state === 'done' && 'bg-forest/[0.07] text-forest dark:bg-sun/10 dark:text-sun',
-                            state === 'current' && 'bg-sun/30 text-forest dark:bg-sun/15 dark:text-sun',
-                            state === 'released' && 'bg-clay/10 text-clay dark:text-[#E7A88D]',
-                            state === 'pending' && 'bg-ink/[0.04] text-ink/35 dark:bg-white/[0.05] dark:text-canvas/30',
+ 'rounded-full px-1.5 py-0.5 text-label-sm font-bold uppercase ',
+                            state === 'done' && 'bg-primary-container text-primary ',
+                            state === 'current' && 'bg-warm-sand/30 text-primary ',
+                            state === 'released' && 'bg-secondary-container text-tertiary ',
+                            state === 'pending' && 'bg-surface-container text-on-surface-variant ',
                           )}
                         >
                           {chip}
                         </span>
                       </p>
-                      <p className="mt-1 text-[10.5px] leading-relaxed text-ink/45 dark:text-canvas/40">
+                      <p className="mt-1 text-label-md leading-relaxed text-on-surface-variant ">
                         {stage.description}
                       </p>
                     </div>
@@ -248,30 +248,30 @@ export function ReservationDetail() {
           </section>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <section className="rounded-[1.5rem] border border-ink/[0.08] bg-white p-5 shadow-card dark:border-white/[0.08] dark:bg-night-card">
-              <h2 className="text-[10.5px] font-bold uppercase tracking-[0.13em] text-ink/40 dark:text-canvas/35">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 ">
+              <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Payment schedule
               </h2>
               <ul className="mt-4 space-y-3">
                 <li className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11.5px] font-semibold text-ink dark:text-canvas">
+                    <p className="text-body-md font-semibold text-on-surface ">
                       Reservation fee
                     </p>
-                    <p className="mt-0.5 text-[9px] text-ink/40 dark:text-canvas/35">
+                    <p className="mt-0.5 text-label-sm text-on-surface-variant ">
                       {cancelled ? 'Refund processing' : 'Paid · credited to purchase'}
                     </p>
                   </div>
-                  <p className="text-right text-[11.5px] font-bold text-ink dark:text-canvas">
+                  <p className="text-right text-body-md font-bold text-on-surface ">
                     {formatPeso(reservation.fee)}
                   </p>
                 </li>
-                <li className="flex items-start justify-between gap-3 border-t border-ink/[0.06] pt-3 dark:border-white/[0.06]">
+                <li className="flex items-start justify-between gap-3 border-t border-outline-variant pt-3 ">
                   <div>
-                    <p className="text-[11.5px] font-semibold text-ink dark:text-canvas">
+                    <p className="text-body-md font-semibold text-on-surface ">
                       Down payment (10%)
                     </p>
-                    <p className="mt-0.5 text-[9px] text-ink/40 dark:text-canvas/35">
+                    <p className="mt-0.5 text-label-sm text-on-surface-variant ">
                       {cancelled
                         ? 'Released'
                         : completed
@@ -281,29 +281,29 @@ export function ReservationDetail() {
                             : `Due by ${holdDate}`}
                     </p>
                   </div>
-                  <p className="text-right text-[11.5px] font-bold text-ink dark:text-canvas">
+                  <p className="text-right text-body-md font-bold text-on-surface ">
                     {formatPeso(down)}
                   </p>
                 </li>
-                <li className="flex items-start justify-between gap-3 border-t border-ink/[0.06] pt-3 dark:border-white/[0.06]">
+                <li className="flex items-start justify-between gap-3 border-t border-outline-variant pt-3 ">
                   <div>
-                    <p className="text-[11.5px] font-semibold text-ink dark:text-canvas">Balance</p>
-                    <p className="mt-0.5 text-[9px] text-ink/40 dark:text-canvas/35">
+                    <p className="text-body-md font-semibold text-on-surface ">Balance</p>
+                    <p className="mt-0.5 text-label-sm text-on-surface-variant ">
                       {completed ? 'Settled' : 'Due at turnover'}
                     </p>
                   </div>
-                  <p className="text-right text-[11.5px] font-bold text-ink dark:text-canvas">
+                  <p className="text-right text-body-md font-bold text-on-surface ">
                     {formatPeso(balance)}
                   </p>
                 </li>
               </ul>
-              <p className="mt-4 border-t border-ink/[0.06] pt-3 text-[8.5px] leading-relaxed text-ink/30 dark:border-white/[0.06] dark:text-canvas/25">
+              <p className="mt-4 border-t border-outline-variant pt-3 text-label-sm leading-relaxed text-on-surface-variant ">
                 Simplified illustrative schedule — no real payments are processed.
               </p>
             </section>
 
-            <section className="rounded-[1.5rem] border border-ink/[0.08] bg-white p-5 shadow-card dark:border-white/[0.08] dark:bg-night-card">
-              <h2 className="text-[10.5px] font-bold uppercase tracking-[0.13em] text-ink/40 dark:text-canvas/35">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 ">
+              <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Documents
               </h2>
               <ul className="mt-3 space-y-2.5">
@@ -313,10 +313,10 @@ export function ReservationDetail() {
                     <li className="flex items-start gap-2.5" key={document.label}>
                       <span
                         className={cn(
-                          'mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border',
+ 'mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border',
                           done
-                            ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                            : 'border-ink/15 text-transparent dark:border-white/15',
+                            ? 'border-primary bg-primary text-on-primary '
+                            : 'border-outline-variant text-transparent ',
                         )}
                       >
                         <Check className="size-2.5" strokeWidth={3.4} />
@@ -324,15 +324,15 @@ export function ReservationDetail() {
                       <div className="min-w-0">
                         <p
                           className={cn(
-                            'text-[11px] font-semibold',
+ 'text-body-md font-semibold',
                             done
-                              ? 'text-ink dark:text-canvas'
-                              : 'text-ink/40 dark:text-canvas/35',
+                              ? 'text-on-surface '
+                              : 'text-on-surface-variant ',
                           )}
                         >
                           {document.label}
                         </p>
-                        <p className="text-[9px] text-ink/35 dark:text-canvas/30">{document.note}</p>
+                        <p className="text-label-sm text-on-surface-variant ">{document.note}</p>
                       </div>
                     </li>
                   );
@@ -344,64 +344,64 @@ export function ReservationDetail() {
 
         <aside className="order-first lg:order-last">
           <div className="lg:sticky lg:top-[92px]">
-            <div className="overflow-hidden rounded-[1.5rem] border border-ink/[0.08] bg-white shadow-card dark:border-white/[0.08] dark:bg-night-card">
-              <div className="relative aspect-[16/10] overflow-hidden bg-canvas dark:bg-night">
-                <PropertyImage alt={listing.title} src={listing.images[0]} />
-                <div className="absolute left-3 top-3 rounded-full bg-white/85 p-0.5 shadow-sm backdrop-blur-sm dark:bg-night-raised/85">
+            <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low ">
+              <div className="relative aspect-[16/10] overflow-hidden bg-surface-container ">
+                <PropertyImage alt={listing.title} sizes="(min-width: 1024px) 380px, 100vw" src={listing.images[0]} />
+                <div className="absolute left-3 top-3 rounded-full bg-surface-low/85 p-0.5 ">
                   <ReservationStatusBadge status={reservation.status} />
                 </div>
               </div>
               <div className="p-5 sm:p-6">
-                <p className="eyebrow text-moss dark:text-sage">Held parcel</p>
-                <p className="mt-2 font-display text-[1.7rem] leading-none tracking-[-0.04em] text-forest dark:text-canvas">
+                <p className="eyebrow text-on-surface-variant ">Held parcel</p>
+                <p className="mt-2 font-display text-headline-md leading-none  text-primary ">
                   {formatPeso(listing.price)}
                 </p>
-                <p className="mt-1.5 text-[10.5px] font-medium text-ink/40 dark:text-canvas/35">
+                <p className="mt-1.5 text-label-md font-medium text-on-surface-variant ">
                   {formatArea(listing.areaSqm)} · {listing.propertyType}
                 </p>
 
-                <div className="my-4 grid grid-cols-2 gap-3 border-y border-ink/[0.07] py-3.5 dark:border-white/[0.07]">
+                <div className="my-4 grid grid-cols-2 gap-3 border-y border-outline-variant py-3.5 ">
                   <div>
-                    <p className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/35 dark:text-canvas/30">
+                    <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                       Reference
                     </p>
-                    <p className="mt-1 text-[11.5px] font-semibold text-ink dark:text-canvas">
+                    <p className="mt-1 text-body-md font-semibold text-on-surface ">
                       {reservation.reference}
                     </p>
                   </div>
                   <div>
-                    <p className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/35 dark:text-canvas/30">
+                    <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                       {closed ? 'Reserved on' : 'Held until'}
                     </p>
-                    <p className="mt-1 text-[11.5px] font-semibold text-ink dark:text-canvas">
+                    <p className="mt-1 text-body-md font-semibold text-on-surface ">
                       {closed ? formatDate(reservation.reservedAt.slice(0, 10)) : holdDate}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 text-[11px] text-ink/55 dark:text-canvas/50">
-                  <MethodIcon className="size-3.5 text-forest dark:text-sun" strokeWidth={1.9} />
+                <div className="flex items-center gap-2.5 text-body-md text-on-surface-variant ">
+                  <MethodIcon className="size-3.5 text-primary " strokeWidth={1.9} />
                   {methodLabel(reservation.method)} · {formatPeso(reservation.fee)} fee
                 </div>
 
-                <div className="mt-4 flex items-center gap-3 border-t border-ink/[0.07] pt-4 dark:border-white/[0.07]">
+                <div className="mt-4 flex items-center gap-3 border-t border-outline-variant pt-4 ">
                   <img
                     alt={listing.agent.name}
-                    className="size-10 rounded-full border-2 border-white object-cover shadow-sm dark:border-white/10"
+                    className="size-10 rounded-full border-2 border-white object-cover "
                     src={listing.agent.avatar}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1 truncate text-[11.5px] font-bold text-ink dark:text-canvas">
+                    <p className="flex items-center gap-1 truncate text-body-md font-bold text-on-surface ">
                       {listing.agent.name}
-                      <ShieldCheck className="size-3 text-forest dark:text-sun" strokeWidth={2} />
+                      <ShieldCheck className="size-3 text-primary " strokeWidth={2} />
                     </p>
-                    <p className="mt-0.5 truncate text-[9.5px] text-ink/45 dark:text-canvas/40">
+                    <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
                       {listing.agent.role}
                     </p>
                   </div>
                   <a
                     aria-label={`Call ${listing.agent.name}`}
-                    className="grid size-8 place-items-center rounded-full border border-ink/10 text-ink/50 transition hover:border-forest/30 hover:text-forest dark:border-white/10 dark:text-canvas/50 dark:hover:border-sun/30 dark:hover:text-sun"
+                    className="grid size-8 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary "
                     href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
                   >
                     <Phone className="size-3.5" strokeWidth={1.9} />
@@ -423,7 +423,7 @@ export function ReservationDetail() {
                         Simulate advisor update
                       </Button>
                       <Button
-                        className="w-full border-clay/25 text-clay hover:bg-clay hover:text-white dark:border-clay/30 dark:text-[#E7A88D] dark:hover:bg-clay dark:hover:text-white"
+                        className="w-full border-secondary/40 text-tertiary hover:bg-tertiary hover:text-on-tertiary "
                         onClick={() => setCancelOpen(true)}
                         variant="outline"
                       >
@@ -433,7 +433,7 @@ export function ReservationDetail() {
                   )}
                 </div>
 
-                <p className="mt-3 text-center text-[8.5px] leading-relaxed text-ink/30 dark:text-canvas/25">
+                <p className="mt-3 text-center text-label-sm leading-relaxed text-on-surface-variant ">
                   Prototype only — deadlines and documents are illustrative.
                 </p>
               </div>
@@ -449,11 +449,11 @@ export function ReservationDetail() {
         open={cancelOpen}
       >
         <div className="p-6 sm:p-8">
-          <p className="eyebrow text-clay dark:text-[#E7A88D]">Release this parcel</p>
-          <h2 className="mt-3 font-display text-[1.8rem] leading-[1.03] tracking-[-0.04em] text-ink dark:text-canvas">
+          <p className="eyebrow text-tertiary ">Release this parcel</p>
+          <h2 className="mt-3 font-display text-headline-md   text-on-surface ">
             Cancel reservation?
           </h2>
-          <p className="mt-2.5 text-[12px] leading-relaxed text-ink/50 dark:text-canvas/45">
+          <p className="mt-2.5 text-body-md leading-relaxed text-on-surface-variant ">
             {listing.title} will return to the public listings. The {formatPeso(reservation.fee)}{' '}
             fee is refunded to your original payment method within 7 business days.
           </p>

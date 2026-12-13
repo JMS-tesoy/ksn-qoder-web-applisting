@@ -20,12 +20,12 @@ function Line({
   value: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 text-[11.5px]">
-      <span className="text-ink/45 dark:text-canvas/40">{label}</span>
+    <div className="flex items-center justify-between gap-4 text-body-md">
+      <span className="text-on-surface-variant ">{label}</span>
       <span
         className={cn(
-          'font-semibold text-ink dark:text-canvas/85',
-          strong && 'text-[13px] text-forest dark:text-sun',
+ 'font-semibold text-on-surface ',
+          strong && 'text-body-md text-primary ',
         )}
       >
         {value}
@@ -52,21 +52,21 @@ export function LoanCalculator({ price, onRequestViewing }: LoanCalculatorProps)
   const principalShare = totalPaid > 0 ? (loanAmount / totalPaid) * 100 : 0;
 
   return (
-    <div className="rounded-[1.4rem] border border-ink/[0.07] bg-canvas/50 p-5 dark:border-white/[0.07] dark:bg-white/[0.03] sm:p-6">
+    <div className="rounded-2xl border border-outline-variant bg-surface-low p-5   sm:p-6">
       <div className="grid gap-7 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8">
         <div className="space-y-6">
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <label className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink/45 dark:text-canvas/40" htmlFor="down-payment">
+              <label className="text-label-md font-bold uppercase  text-on-surface-variant " htmlFor="down-payment">
                 Down payment
               </label>
-              <span className="text-[11.5px] font-semibold text-ink dark:text-canvas/85">
+              <span className="text-body-md font-semibold text-on-surface ">
                 {downPct}% · {formatPeso(downAmount)}
               </span>
             </div>
             <input
               aria-valuetext={`${downPct} percent, ${formatPeso(downAmount)}`}
-              className="mt-3 w-full cursor-pointer accent-forest dark:accent-sun"
+              className="mt-3 w-full cursor-pointer accent-primary "
               id="down-payment"
               max={50}
               min={10}
@@ -75,14 +75,14 @@ export function LoanCalculator({ price, onRequestViewing }: LoanCalculatorProps)
               type="range"
               value={downPct}
             />
-            <div className="mt-1 flex justify-between text-[9px] font-medium text-ink/30 dark:text-canvas/25">
+            <div className="mt-1 flex justify-between text-label-sm font-medium text-on-surface-variant ">
               <span>10%</span>
               <span>50%</span>
             </div>
           </div>
 
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink/45 dark:text-canvas/40">
+            <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
               Loan term
             </p>
             <div className="mt-2.5 grid grid-cols-4 gap-1.5">
@@ -90,10 +90,10 @@ export function LoanCalculator({ price, onRequestViewing }: LoanCalculatorProps)
                 <button
                   aria-pressed={years === option}
                   className={cn(
-                    'h-9 rounded-lg border text-[11px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-sun',
+ 'h-9 rounded-lg border text-body-md font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ',
                     years === option
-                      ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                      : 'border-ink/10 bg-white text-ink/55 hover:border-forest/30 hover:text-forest dark:border-white/10 dark:bg-white/[0.03] dark:text-canvas/50 dark:hover:border-sun/30 dark:hover:text-sun',
+                      ? 'border-primary bg-primary text-on-primary '
+                      : 'border-outline-variant bg-surface-low text-on-surface-variant hover:border-primary/30 hover:text-primary ',
                   )}
                   key={option}
                   onClick={() => setYears(option)}
@@ -107,16 +107,16 @@ export function LoanCalculator({ price, onRequestViewing }: LoanCalculatorProps)
 
           <div>
             <div className="flex items-baseline justify-between gap-4">
-              <label className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink/45 dark:text-canvas/40" htmlFor="interest-rate">
+              <label className="text-label-md font-bold uppercase  text-on-surface-variant " htmlFor="interest-rate">
                 Annual interest
               </label>
-              <span className="text-[11.5px] font-semibold text-ink dark:text-canvas/85">
+              <span className="text-body-md font-semibold text-on-surface ">
                 {rate.toFixed(1)}%
               </span>
             </div>
             <input
               aria-valuetext={`${rate.toFixed(1)} percent`}
-              className="mt-3 w-full cursor-pointer accent-forest dark:accent-sun"
+              className="mt-3 w-full cursor-pointer accent-primary "
               id="interest-rate"
               max={10}
               min={4}
@@ -125,25 +125,25 @@ export function LoanCalculator({ price, onRequestViewing }: LoanCalculatorProps)
               type="range"
               value={rate}
             />
-            <div className="mt-1 flex justify-between text-[9px] font-medium text-ink/30 dark:text-canvas/25">
+            <div className="mt-1 flex justify-between text-label-sm font-medium text-on-surface-variant ">
               <span>4%</span>
               <span>10%</span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-[1.25rem] border border-ink/[0.07] bg-white p-5 shadow-soft dark:border-white/[0.07] dark:bg-night-card">
-          <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-moss dark:text-sage">
+        <div className="rounded-2xl border border-outline-variant bg-surface-low p-5 ">
+          <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
             Estimated monthly
           </p>
-          <p className="mt-2 font-display text-[2.4rem] leading-none tracking-[-0.045em] text-forest dark:text-canvas">
+          <p className="mt-2 font-display text-headline-lg leading-none  text-primary ">
             {formatPeso(Math.round(monthly))}
           </p>
-          <p className="mt-2 text-[10px] text-ink/40 dark:text-canvas/35">
+          <p className="mt-2 text-label-md text-on-surface-variant ">
             Over {months} months at {rate.toFixed(1)}% p.a.
           </p>
 
-          <div className="mt-5 space-y-2.5 border-t border-ink/[0.07] pt-4 dark:border-white/[0.07]">
+          <div className="mt-5 space-y-2.5 border-t border-outline-variant pt-4 ">
             <Line label="Asking price" value={formatPeso(price)} />
             <Line label="Down payment" value={formatPeso(downAmount)} />
             <Line label="Loan amount" value={formatPeso(loanAmount)} />
@@ -152,26 +152,26 @@ export function LoanCalculator({ price, onRequestViewing }: LoanCalculatorProps)
           </div>
 
           <div className="mt-5">
-            <div className="flex items-center justify-between text-[9px] font-semibold text-ink/40 dark:text-canvas/35">
+            <div className="flex items-center justify-between text-label-sm font-semibold text-on-surface-variant ">
               <span>Principal {Math.round(principalShare)}%</span>
               <span>Interest {Math.round(100 - principalShare)}%</span>
             </div>
-            <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-ink/[0.08] dark:bg-white/[0.08]">
+            <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-surface-container ">
               <span
-                className="block h-full bg-forest dark:bg-sun"
+                className="block h-full bg-primary "
                 style={{ width: `${principalShare}%` }}
               />
-              <span className="block h-full bg-clay/75" style={{ width: `${100 - principalShare}%` }} />
+              <span className="block h-full bg-secondary/75" style={{ width: `${100 - principalShare}%` }} />
             </div>
           </div>
 
           <Button className="mt-5 w-full" onClick={onRequestViewing} size="lg">
-            Request a viewing
+            Request a visit
           </Button>
         </div>
       </div>
 
-      <p className="mt-5 flex items-start gap-2 text-[9.5px] leading-relaxed text-ink/35 dark:text-canvas/30">
+      <p className="mt-5 flex items-start gap-2 text-label-sm leading-relaxed text-on-surface-variant ">
         <Info className="mt-px size-3.5 shrink-0" strokeWidth={1.8} />
         Indicative bank amortization only. Excludes fees, insurance, and taxes; final terms depend on
         the lender. Not a financing offer.

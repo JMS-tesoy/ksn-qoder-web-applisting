@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
-import { DEMO_EMAIL, useAuth } from '../context/AuthContext';
+import { AGENT_DEMO_EMAIL, DEMO_EMAIL, useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePageTitle } from '../lib/usePageTitle';
 import { AuthShell } from '../components/AuthShell';
@@ -32,6 +32,9 @@ function GoogleMark() {
   );
 }
 
+const demoUseClass =
+ "relative shrink-0 rounded-full border border-primary/30 bg-surface-low px-3 py-1.5 text-label-md font-bold text-primary transition after:absolute after:-inset-x-2 after:-inset-y-2 after:content-[''] hover:border-primary/35 hover:bg-primary hover:text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ";
+
 export function Login() {
   usePageTitle('Sign in');
   const location = useLocation();
@@ -44,13 +47,15 @@ export function Login() {
 
   const from = (location.state as { from?: string } | null)?.from;
   const nextPath = from?.startsWith('/') ? from : '/account';
+  const agentDestination =
+    nextPath === '/agent' || nextPath.startsWith('/agent/') ? nextPath : '/agent';
 
   if (user) return <Navigate replace to={nextPath} />;
 
-  const finishSignIn = (emailAddress: string, message: string) => {
+  const finishSignIn = (emailAddress: string, message: string, destination = nextPath) => {
     signIn(emailAddress);
     showToast(message);
-    navigate(nextPath, { replace: true });
+    navigate(destination, { replace: true });
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -60,12 +65,12 @@ export function Login() {
 
   return (
     <AuthShell>
-      <p className="eyebrow text-moss dark:text-sage">Welcome back</p>
-      <h1 className="mt-3 font-display text-[clamp(2.45rem,4.7vw,3.35rem)] font-normal leading-[0.96] tracking-[-0.05em] text-ink dark:text-canvas">
+      <p className="eyebrow text-on-surface-variant ">Welcome back</p>
+      <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
         Sign in to your <span className="italic">island.</span>
       </h1>
-      <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-ink/50 dark:text-canvas/45">
-        Pick up your shortlist, viewings, and conversations with your land advisor.
+      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
+        Pick up your saved lots, visits, and conversations with your KSN advisor.
       </p>
 
       <button
@@ -80,11 +85,11 @@ export function Login() {
       </button>
 
       <div className="my-6 flex items-center gap-3">
-        <span className="h-px flex-1 bg-ink/[0.08] dark:bg-white/[0.08]" />
-        <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/30 dark:text-canvas/25">
+        <span className="h-px flex-1 bg-surface-container " />
+        <span className="text-label-sm font-bold uppercase  text-on-surface-variant ">
           or use email
         </span>
-        <span className="h-px flex-1 bg-ink/[0.08] dark:bg-white/[0.08]" />
+        <span className="h-px flex-1 bg-surface-container " />
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -95,7 +100,7 @@ export function Login() {
             </label>
             <div className="relative">
               <Mail
-                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-ink/30 dark:text-canvas/25"
+                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-on-surface-variant "
                 strokeWidth={1.8}
               />
               <input
@@ -114,13 +119,13 @@ export function Login() {
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
               <label
-                className="block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55 dark:text-canvas/45"
+                className="block text-label-md font-bold uppercase  text-on-surface-variant "
                 htmlFor="login-password"
               >
                 Password
               </label>
               <button
-                className="text-[10px] font-semibold text-forest/70 transition hover:text-forest dark:text-sun/70 dark:hover:text-sun"
+                className="-mx-1 -my-2 inline-flex items-center rounded-sm px-1 py-2 text-body-md font-semibold text-primary/80 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary "
                 onClick={() =>
                   showToast('Password recovery is a UI demo. Sign in with any email or use the demo account.', 'info')
                 }
@@ -131,7 +136,7 @@ export function Login() {
             </div>
             <div className="relative">
               <LockKeyhole
-                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-ink/30 dark:text-canvas/25"
+                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-on-surface-variant "
                 strokeWidth={1.8}
               />
               <input
@@ -147,7 +152,8 @@ export function Login() {
               />
               <button
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink/35 transition hover:bg-ink/[0.04] hover:text-ink dark:text-canvas/30 dark:hover:bg-white/[0.05] dark:hover:text-canvas"
+                aria-pressed={showPassword}
+                className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary "
                 onClick={() => setShowPassword((visible) => !visible)}
                 type="button"
               >
@@ -167,33 +173,70 @@ export function Login() {
         </Button>
       </form>
 
-      <div className="mt-5 rounded-[1.2rem] border border-forest/12 bg-forest/[0.035] p-3.5 dark:border-sun/15 dark:bg-sun/[0.05]">
-        <div className="flex items-center gap-3">
-          <UserAvatar name="Maria Santos" size="sm" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-moss dark:text-sage">
-              Demo account
-            </p>
-            <p className="mt-0.5 truncate text-[11px] text-ink/50 dark:text-canvas/45">
-              {DEMO_EMAIL} · pre-filled shortlist and visit
-            </p>
-          </div>
-          <button
-            className="shrink-0 rounded-full border border-forest/20 bg-white px-3 py-1.5 text-[10px] font-bold text-forest transition hover:border-forest/35 hover:bg-forest hover:text-canvas dark:border-sun/25 dark:bg-white/[0.04] dark:text-sun dark:hover:bg-sun dark:hover:text-forest-950"
-            onClick={() =>
-              finishSignIn(DEMO_EMAIL, 'Demo account ready. Explore the buyer experience.')
-            }
-            type="button"
-          >
-            Use demo
-          </button>
-        </div>
+      <div className="mt-5 rounded-2xl border border-primary/12 bg-primary-container p-3.5 ">
+        <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
+          Demo accounts
+        </p>
+        <ul className="mt-1 divide-y divide-outline-variant ">
+          <li className="flex min-h-[54px] items-center gap-3 py-1">
+            <UserAvatar name="Maria Santos" size="sm" />
+            <div className="min-w-0 flex-1">
+              <p
+                className="truncate text-body-md font-semibold text-on-surface "
+                title={DEMO_EMAIL}
+              >
+                Maria Santos
+              </p>
+              <p className="truncate text-label-md text-on-surface-variant ">
+                Buyer demo <span className="hidden sm:inline">· saved lots &amp; visits</span>
+              </p>
+            </div>
+            <button
+              aria-label="Use buyer demo"
+              className={demoUseClass}
+              onClick={() =>
+                finishSignIn(DEMO_EMAIL, 'Buyer demo ready. Explore the buyer experience.')
+              }
+              type="button"
+            >
+              Use
+            </button>
+          </li>
+          <li className="flex min-h-[54px] items-center gap-3 py-1">
+            <UserAvatar name="Maya Villanueva" size="sm" tone="clay" />
+            <div className="min-w-0 flex-1">
+              <p
+                className="truncate text-body-md font-semibold text-on-surface "
+                title={AGENT_DEMO_EMAIL}
+              >
+                Maya Villanueva
+              </p>
+              <p className="truncate text-label-md text-on-surface-variant ">
+                Agent demo <span className="hidden sm:inline">· listings &amp; leads</span>
+              </p>
+            </div>
+            <button
+              aria-label="Use agent demo"
+              className={demoUseClass}
+              onClick={() =>
+                finishSignIn(
+                  AGENT_DEMO_EMAIL,
+ 'Agent demo ready. You are now signed in as Maya Villanueva.',
+                  agentDestination,
+                )
+              }
+              type="button"
+            >
+              Use
+            </button>
+          </li>
+        </ul>
       </div>
 
-      <p className="mt-6 text-center text-[12px] text-ink/45 dark:text-canvas/40">
+      <p className="mt-6 text-center text-body-md text-on-surface-variant ">
         New to KSN?{' '}
         <Link
-          className="font-bold text-forest underline decoration-forest/20 underline-offset-4 transition hover:decoration-forest dark:text-sun dark:decoration-sun/25 dark:hover:decoration-sun"
+          className="font-bold text-primary underline decoration-primary/30 underline-offset-4 transition hover:decoration-primary "
           state={{ from: nextPath }}
           to="/signup"
         >
@@ -201,8 +244,8 @@ export function Login() {
         </Link>
       </p>
 
-      <p className="mt-5 flex items-start justify-center gap-1.5 text-center text-[9.5px] leading-relaxed text-ink/25 dark:text-canvas/20">
-        <LockKeyhole className="mt-0.5 size-3 shrink-0" strokeWidth={1.8} />
+      <p className="mt-5 flex items-start justify-center gap-1.5 text-center text-body-md leading-relaxed text-on-surface-variant ">
+        <LockKeyhole className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.8} />
         Prototype sign-in. Nothing is stored, sent, or verified.
       </p>
     </AuthShell>

@@ -9,9 +9,9 @@ import { Button } from './Button';
 import { Modal } from './Modal';
 
 const QUICK_PROMPTS = [
-  'Is the title clean and transferable?',
-  'Can I visit this week?',
-  'What utilities reach the lot?',
+ 'Is the title clean and transferable?',
+ 'Can I visit this week?',
+ 'What utilities reach the lot?',
 ];
 
 export function InquiryComposer({
@@ -55,31 +55,31 @@ export function InquiryComposer({
     <Modal className="sm:max-w-lg" label={`Message ${listing.agent.name}`} onClose={onClose} open={open}>
       <form className="p-6 sm:p-8" onSubmit={handleSubmit}>
         <div className="pr-9">
-          <p className="eyebrow flex items-center gap-1.5 text-moss dark:text-sage">
+          <p className="eyebrow flex items-center gap-1.5 text-on-surface-variant ">
             <MessageCircle className="size-3" strokeWidth={2} />
             Send an inquiry
           </p>
-          <h2 className="mt-3 font-display text-[2rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas">
-            Message <span className="italic text-forest dark:text-sun">{firstName}.</span>
+          <h2 className="mt-3 font-display text-headline-lg   text-on-surface ">
+            Message <span className="italic text-primary ">{firstName}.</span>
           </h2>
         </div>
-        <p className="mt-3 text-[12.5px] leading-relaxed text-ink/50 dark:text-canvas/45">
+        <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant ">
           Ask about access, paperwork, or timing. Your conversation stays with this parcel under
           Messages, so you can pick it up later.
         </p>
 
-        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-ink/[0.07] bg-canvas/60 p-3 dark:border-white/[0.07] dark:bg-white/[0.03]">
+        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-container/60 p-3 ">
           <img
             alt={listing.agent.name}
-            className="size-10 rounded-full border-2 border-white object-cover shadow-sm dark:border-white/10"
+            className="size-10 rounded-full border-2 border-white object-cover "
             src={listing.agent.avatar}
           />
           <div className="min-w-0">
-            <p className="flex items-center gap-1 text-[12px] font-bold text-ink dark:text-canvas">
+            <p className="flex items-center gap-1 text-body-md font-bold text-on-surface ">
               {listing.agent.name}
-              <ShieldCheck className="size-3 text-forest dark:text-sun" strokeWidth={2} />
+              <ShieldCheck className="size-3 text-primary " strokeWidth={2} />
             </p>
-            <p className="mt-0.5 text-[9.5px] text-ink/45 dark:text-canvas/40">
+            <p className="mt-0.5 text-label-sm text-on-surface-variant ">
               {listing.agent.role} · {listing.agent.responseTime}
             </p>
           </div>
@@ -87,13 +87,13 @@ export function InquiryComposer({
 
         <div className="mt-5">
           <label
-            className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink/40 dark:text-canvas/35"
+            className="text-label-md font-bold uppercase  text-on-surface-variant "
             htmlFor="inquiry-body"
           >
             Your message
           </label>
           <textarea
-            className="mt-2 w-full resize-none rounded-2xl border border-ink/10 bg-white p-3.5 text-[13px] leading-relaxed text-ink placeholder:text-ink/30 focus:border-forest/40 focus:outline-none focus:ring-2 focus:ring-forest/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-canvas dark:placeholder:text-canvas/25 dark:focus:border-sun/40 dark:focus:ring-sun/15"
+            className="mt-2 w-full resize-none rounded-2xl border border-outline-variant bg-surface-low p-3.5 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15 "
             id="inquiry-body"
             maxLength={600}
             onChange={(event) => setBody(event.target.value)}
@@ -101,7 +101,7 @@ export function InquiryComposer({
             rows={4}
             value={body}
           />
-          <div className="mt-1.5 flex items-center justify-between gap-3 text-[9px] text-ink/30 dark:text-canvas/25">
+          <div className="mt-1.5 flex items-center justify-between gap-3 text-label-sm text-on-surface-variant ">
             <span>{body.length}/600</span>
             {hasThread && <span>Continues your existing thread about this parcel.</span>}
           </div>
@@ -110,7 +110,7 @@ export function InquiryComposer({
         <div className="mt-3 flex flex-wrap gap-1.5">
           {QUICK_PROMPTS.map((prompt) => (
             <button
-              className="rounded-full border border-ink/10 bg-transparent px-2.5 py-1.5 text-[9.5px] font-semibold text-ink/50 transition hover:border-forest/30 hover:text-forest dark:border-white/10 dark:text-canvas/45 dark:hover:border-sun/30 dark:hover:text-sun"
+              className="rounded-full border border-outline-variant bg-transparent px-2.5 py-1.5 text-label-sm font-semibold text-on-surface-variant transition hover:border-primary/30 hover:text-primary "
               key={prompt}
               onClick={() => setBody(prompt)}
               type="button"
@@ -120,11 +120,11 @@ export function InquiryComposer({
           ))}
         </div>
 
-        <p className="mt-4 text-[9px] leading-relaxed text-ink/30 dark:text-canvas/25">
+        <p className="mt-4 text-label-sm leading-relaxed text-on-surface-variant ">
           Prototype only — replies are simulated and nothing is sent to a real advisor.
         </p>
 
-        <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-ink/[0.07] pt-5 dark:border-white/[0.07] sm:flex-row sm:justify-end">
+        <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-5  sm:flex-row sm:justify-end">
           <Button onClick={onClose} type="button" variant="outline">
             Cancel
           </Button>

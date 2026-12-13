@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Mountain } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { imageSrcSet } from '../lib/images';
 
 interface PropertyImageProps {
   src: string;
@@ -21,44 +22,47 @@ export function PropertyImage({
   sizes,
   fit = 'cover',
 }: PropertyImageProps) {
+  const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [errored, setErrored] = useState(false);
 
   useEffect(() => {
     setLoaded(false);
     setErrored(false);
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setLoaded(true);
   }, [src]);
 
   return (
-    <div className={cn('relative h-full w-full overflow-hidden bg-sand dark:bg-night-raised', className)}>
+    <div className={cn('relative h-full w-full overflow-hidden bg-surface-container', className)}>
       {!loaded && !errored && (
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute inset-0 bg-sand dark:bg-night-raised" />
-          <div className="absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/45 to-transparent dark:via-white/[0.05]" />
-        </div>
+        <div aria-hidden="true" className="absolute inset-0 bg-surface-container" />
       )}
       {errored ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-sand via-canvas to-sage/30 text-forest/30 dark:from-night-raised dark:via-night-card dark:to-forest-950">
+        <div className="absolute inset-0 flex items-center justify-center bg-surface-container text-on-surface-variant/40">
           <Mountain className="size-10" strokeWidth={1.1} />
         </div>
       ) : (
         <img
           alt={alt}
           className={cn(
-            'absolute inset-0 h-full w-full transition-[opacity,transform] duration-700 ease-out',
+ 'absolute inset-0 h-full w-full transition-opacity duration-sheet ease-stitch',
+            priority && 'duration-0',
             fit === 'contain' ? 'object-contain' : 'object-cover',
-            loaded ? 'opacity-100' : 'opacity-0',
+            loaded || priority ? 'opacity-100' : 'opacity-0',
             imgClassName,
           )}
           decoding="async"
+          {...(priority ? { fetchpriority: 'high' } : {})}
           loading={priority ? 'eager' : 'lazy'}
+          ref={imgRef}
           onError={() => {
             setErrored(true);
             setLoaded(true);
           }}
           onLoad={() => setLoaded(true)}
-          sizes={sizes}
+          sizes={sizes ?? '100vw'}
           src={src}
+          srcSet={imageSrcSet(src)}
         />
       )}
     </div>

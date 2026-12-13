@@ -22,7 +22,7 @@ export function downloadViewingInvite(listing: Listing, viewing: Viewing) {
   const start = manilaToUtc(viewing.dateKey, viewing.time);
   const end = new Date(start.getTime() + 60 * 60 * 1000);
   const description = [
-    `A private land viewing with ${listing.agent.name}.`,
+    `A private land visit with ${listing.agent.name}.`,
     `Reference: ${viewing.reference}`,
     `Advisor: ${listing.agent.name} · ${listing.agent.phone} · ${listing.agent.email}`,
     '',
@@ -32,7 +32,7 @@ export function downloadViewingInvite(listing: Listing, viewing: Viewing) {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//KSN Land Co//Viewing Planner//EN',
+    'PRODID:-//KSN Land Co//Visit Planner//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -40,7 +40,7 @@ export function downloadViewingInvite(listing: Listing, viewing: Viewing) {
     `DTSTAMP:${toIcsDate(new Date())}`,
     `DTSTART:${toIcsDate(start)}`,
     `DTEND:${toIcsDate(end)}`,
-    `SUMMARY:${escapeIcs(`Land viewing — ${listing.title}`)}`,
+    `SUMMARY:${escapeIcs(`Land visit — ${listing.title}`)}`,
     `DESCRIPTION:${escapeIcs(description)}`,
     `LOCATION:${escapeIcs(`${listing.barangay}, ${listing.city}, ${listing.province}`)}`,
     `STATUS:${viewing.status === 'confirmed' ? 'CONFIRMED' : 'TENTATIVE'}`,

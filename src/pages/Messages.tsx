@@ -13,6 +13,7 @@ import type { Listing } from '../types';
 import { listings } from '../data';
 import { cn, formatPeso, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
+import { imageSrcSet } from '../lib/images';
 import { useMessages } from '../context/MessagesContext';
 import { buttonStyles } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
@@ -90,23 +91,23 @@ export function Messages() {
     <>
       <section
         className={cn(
-          'relative overflow-hidden border-b border-ink/[0.06] bg-canvas dark:border-white/[0.06] dark:bg-night',
+ 'relative overflow-hidden border-b border-outline-variant bg-surface-container ',
           selected && 'hidden lg:block',
         )}
       >
-        <TopographicLines className="absolute -right-52 -top-64 h-[720px] w-[720px] text-forest/[0.045] dark:text-white/[0.03]" />
+        <TopographicLines className="absolute -right-52 -top-64 h-[720px] w-[720px] text-primary/[0.045] " />
         <div className="container-wide relative pb-6 pt-4 sm:pb-12 sm:pt-9">
           <nav
             aria-label="Breadcrumb"
-            className="hidden items-center gap-2 text-[10px] font-medium text-ink/35 dark:text-canvas/35 lg:flex"
+            className="hidden items-center gap-2 text-label-md font-medium text-on-surface-variant  lg:flex"
           >
-            <Link className="transition hover:text-ink dark:hover:text-canvas" to="/">
+            <Link className="transition hover:text-on-surface " to="/">
               Home
             </Link>
-            <span aria-hidden="true" className="text-ink/20 dark:text-canvas/20">
+            <span aria-hidden="true" className="text-outline ">
               /
             </span>
-            <span aria-current="page" className="text-ink/60 dark:text-canvas/55">
+            <span aria-current="page" className="text-on-surface-variant ">
               Messages
             </span>
           </nav>
@@ -114,19 +115,19 @@ export function Messages() {
           <div className="mt-0 flex flex-col gap-7 sm:mt-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-3">
-                <p className="eyebrow text-moss dark:text-sage">Advisor conversations</p>
+                <p className="eyebrow text-on-surface-variant ">Advisor conversations</p>
                 {unreadCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-clay/20 bg-clay/[0.07] px-2.5 py-1 text-[9.5px] font-bold text-clay dark:border-clay/25 dark:bg-clay/10 dark:text-[#E7A88D]">
-                    <span className="size-1.5 rounded-full bg-clay" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-secondary/40 bg-secondary-container px-2.5 py-1 text-label-sm font-bold text-tertiary ">
+                    <span className="size-1.5 rounded-full bg-secondary" />
                     {unreadCount} new
                   </span>
                 )}
               </div>
-              <h1 className="mt-2 font-display text-[2rem] font-normal leading-[0.95] tracking-[-0.05em] text-ink dark:text-canvas sm:mt-3 sm:text-[clamp(2.7rem,5.5vw,4.6rem)] sm:leading-[0.94]">
+              <h1 className="mt-2 font-display text-headline-lg font-normal   text-on-surface  sm:mt-3 sm:text-display-lg">
                 Your inquiries, <span className="italic">in one place.</span>
               </h1>
-              <p className="mt-2.5 hidden max-w-xl text-[13.5px] leading-relaxed text-ink/50 dark:text-canvas/45 sm:mt-4 sm:block sm:text-sm">
-                Ask advisors about access, paperwork, or timing. Every conversation stays tied to its
+              <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-4 sm:block sm:text-body-md">
+                Ask a KSN advisor about access, paperwork, or timing. Every conversation stays tied to its
                 parcel so nothing gets lost between visits.
               </p>
             </div>
@@ -146,11 +147,11 @@ export function Messages() {
           <EmptyState
             action={
               <Link className={buttonStyles('primary', 'lg')} to="/listings">
-                Find a parcel
+                Browse listings
                 <ArrowRight className="size-4" strokeWidth={1.8} />
               </Link>
             }
-            description="Open any listing and choose Message your advisor. Your thread will appear here. Replies are simulated in this prototype."
+            description="Open any listing and choose Message your KSN advisor. Your thread will appear here. Replies are simulated in this prototype."
             eyebrow="No conversations yet"
             title="Start with a question."
           />
@@ -158,77 +159,77 @@ export function Messages() {
           <>
             <div
               className={cn(
-                'mb-4 flex-wrap items-end justify-between gap-3 border-b border-ink/[0.07] pb-4 dark:border-white/[0.07] sm:flex',
+ 'mb-4 flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-4  sm:flex',
                 selected ? 'hidden lg:flex' : 'flex',
               )}
             >
               <div>
-                <p className="text-[12.5px] font-bold tracking-[-0.01em] text-ink dark:text-canvas">
+                <p className="text-body-md font-bold  text-on-surface ">
                   {rows.length} {pluralize(rows.length, 'conversation')}
                 </p>
-                <p className="mt-1 text-[10px] font-medium text-ink/35 dark:text-canvas/30">
+                <p className="mt-1 text-label-md font-medium text-on-surface-variant ">
                   {unreadCount > 0 ? `${unreadCount} unread advisor ${pluralize(unreadCount, 'reply', 'replies')}` : 'All caught up'}
                 </p>
               </div>
-              <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-ink/35 dark:text-canvas/30">
-                <MessageCircle className="size-3 text-clay" strokeWidth={1.9} />
+              <p className="inline-flex items-center gap-1.5 text-label-md font-semibold text-on-surface-variant ">
+                <MessageCircle className="size-3 text-tertiary" strokeWidth={1.9} />
                 Session-only inbox
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-[1.7rem] border border-ink/[0.08] bg-white shadow-card dark:border-white/[0.08] dark:bg-night-card max-lg:flex max-lg:min-h-[calc(100dvh-5.5rem)] max-lg:flex-col lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]">
+            <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low    max-lg:flex max-lg:min-h-[calc(100dvh-5.5rem)] max-lg:flex-col lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]">
               <div
                 className={cn(
-                  'border-ink/[0.07] dark:border-white/[0.07]',
+ 'border-outline-variant ',
                   selected ? 'hidden lg:block lg:border-r' : 'block lg:border-r',
                 )}
               >
-                <div className="hidden items-center justify-between border-b border-ink/[0.07] px-4 py-3.5 dark:border-white/[0.07] lg:flex">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink/40 dark:text-canvas/35">
+                <div className="hidden items-center justify-between border-b border-outline-variant px-4 py-3.5  lg:flex">
+                  <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
                     Conversations
                   </p>
-                  <span className="grid min-w-[20px] place-items-center rounded-full bg-forest/[0.07] px-1.5 py-0.5 text-[9px] font-bold text-forest dark:bg-sun/10 dark:text-sun">
+                  <span className="grid min-w-[20px] place-items-center rounded-full bg-primary-container px-1.5 py-0.5 text-label-sm font-bold text-primary ">
                     {rows.length}
                   </span>
                 </div>
-                <div className="divide-y divide-ink/[0.06] dark:divide-white/[0.06]">
+                <div className="divide-y divide-outline-variant ">
                   {rows.map(({ thread, listing, last }) => {
                     const active = selected?.thread.id === thread.id;
                     return (
                       <Link
                         aria-label={`Conversation with ${listing.agent.name} about ${listing.title}`}
                         className={cn(
-                          'flex w-full gap-3 px-4 py-4 text-left transition-colors',
+ 'flex w-full gap-3 px-4 py-4 text-left transition-colors',
                           active
-                            ? 'bg-canvas dark:bg-white/[0.05]'
-                            : 'hover:bg-canvas/60 dark:hover:bg-white/[0.03]',
+                            ? 'bg-surface-container '
+                            : 'hover:bg-surface-container/60 ',
                         )}
                         key={thread.id}
                         to={`/messages?thread=${thread.id}`}
                       >
                         <img
                           alt=""
-                          className="size-10 shrink-0 rounded-full border-2 border-white object-cover shadow-sm dark:border-white/10"
+                          className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
                           src={listing.agent.avatar}
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-baseline justify-between gap-2">
-                            <p className="truncate text-[11.5px] font-bold text-ink dark:text-canvas">
+                            <p className="truncate text-body-md font-bold text-on-surface ">
                               {listing.agent.name}
                             </p>
-                            <span className="shrink-0 text-[8.5px] font-semibold text-ink/30 dark:text-canvas/25">
+                            <span className="shrink-0 text-label-sm font-semibold text-on-surface-variant ">
                               {threadStamp(last.sentAt)}
                             </span>
                           </div>
-                          <p className="mt-0.5 truncate text-[9px] font-semibold uppercase tracking-[0.09em] text-moss dark:text-sage">
+                          <p className="mt-0.5 truncate text-label-sm font-semibold uppercase  text-on-surface-variant ">
                             {listing.title}
                           </p>
                           <p
                             className={cn(
-                              'mt-1 line-clamp-2 text-[10.5px] leading-relaxed',
+ 'mt-1 line-clamp-2 text-label-md leading-relaxed',
                               thread.unread > 0
-                                ? 'font-medium text-ink/65 dark:text-canvas/60'
-                                : 'text-ink/40 dark:text-canvas/35',
+                                ? 'font-medium text-on-surface-variant '
+                                : 'text-on-surface-variant ',
                             )}
                           >
                             {last.author === 'advisor' ? '' : 'You: '}
@@ -238,7 +239,7 @@ export function Messages() {
                         {thread.unread > 0 && (
                           <span
                             aria-label={`${thread.unread} unread`}
-                            className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-clay text-[8.5px] font-bold text-white"
+                            className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-tertiary text-label-sm font-bold text-on-tertiary"
                           >
                             {thread.unread}
                           </span>
@@ -252,10 +253,10 @@ export function Messages() {
               <div className={cn('min-w-0 flex-col max-lg:flex-1', selected ? 'flex' : 'hidden lg:flex')}>
                 {selected ? (
                   <>
-                    <div className="flex items-center gap-3 border-b border-ink/[0.07] px-4 py-3.5 dark:border-white/[0.07] sm:px-5">
+                    <div className="flex items-center gap-3 border-b border-outline-variant px-4 py-3.5  sm:px-5">
                       <button
                         aria-label="Back to all conversations"
-                        className="grid size-8 shrink-0 place-items-center rounded-full border border-ink/10 text-ink/55 transition hover:border-forest/30 hover:text-forest dark:border-white/10 dark:text-canvas/50 dark:hover:border-sun/30 dark:hover:text-sun lg:hidden"
+                        className="grid size-8 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary     lg:hidden"
                         onClick={() => setSearchParams({})}
                         type="button"
                       >
@@ -263,15 +264,15 @@ export function Messages() {
                       </button>
                       <img
                         alt={selected.listing.agent.name}
-                        className="size-10 shrink-0 rounded-full border-2 border-white object-cover shadow-sm dark:border-white/10"
+                        className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
                         src={selected.listing.agent.avatar}
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="flex items-center gap-1 text-[12px] font-bold text-ink dark:text-canvas">
+                        <p className="flex items-center gap-1 text-body-md font-bold text-on-surface ">
                           {selected.listing.agent.name}
-                          <ShieldCheck className="size-3 text-forest dark:text-sun" strokeWidth={2} />
+                          <ShieldCheck className="size-3 text-primary " strokeWidth={2} />
                         </p>
-                        <p className="mt-0.5 truncate text-[9.5px] text-ink/45 dark:text-canvas/40">
+                        <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
                           {selected.listing.agent.role} · {selected.listing.agent.responseTime}
                         </p>
                       </div>
@@ -285,27 +286,29 @@ export function Messages() {
                     </div>
 
                     <Link
-                      className="flex items-center gap-3 border-b border-ink/[0.06] bg-canvas/50 px-4 py-2.5 transition-colors hover:bg-canvas dark:border-white/[0.06] dark:bg-white/[0.02] dark:hover:bg-white/[0.04] sm:px-5"
+                      className="flex items-center gap-3 border-b border-outline-variant bg-surface-low px-4 py-2.5 transition-colors hover:bg-surface-container    sm:px-5"
                       to={`/listings/${selected.listing.slug}`}
                     >
                       <img
                         alt=""
                         className="h-11 w-14 shrink-0 rounded-xl object-cover"
                         loading="lazy"
+                        sizes="56px"
                         src={selected.listing.images[0]}
+                        srcSet={imageSrcSet(selected.listing.images[0])}
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-bold text-ink dark:text-canvas">
+                        <p className="truncate text-body-md font-bold text-on-surface ">
                           {selected.listing.title}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1 text-[9px] text-ink/40 dark:text-canvas/35">
+                        <p className="mt-0.5 flex items-center gap-1 text-label-sm text-on-surface-variant ">
                           <MapPin className="size-2.5" strokeWidth={1.9} />
                           {selected.listing.city}, {selected.listing.province}
-                          <span className="size-0.5 rounded-full bg-ink/25 dark:bg-canvas/25" />
+                          <span className="size-0.5 rounded-full bg-on-surface/25 " />
                           {formatPeso(selected.listing.price)}
                         </p>
                       </div>
-                      <span className="shrink-0 text-[9px] font-semibold text-forest dark:text-sun">
+                      <span className="shrink-0 text-label-sm font-semibold text-primary ">
                         {selected.listing.id}
                       </span>
                     </Link>
@@ -325,15 +328,15 @@ export function Messages() {
                           >
                             <div
                               className={cn(
-                                'max-w-[86%] px-3.5 py-2.5 text-[12px] leading-relaxed',
+ 'max-w-[86%] px-3.5 py-2.5 text-body-md leading-relaxed',
                                 mine
-                                  ? 'rounded-2xl rounded-br-md bg-forest text-canvas dark:bg-sun dark:text-forest-950'
-                                  : 'rounded-2xl rounded-bl-md bg-canvas text-ink/70 dark:bg-white/[0.06] dark:text-canvas/70',
+                                  ? 'rounded-2xl rounded-br-md bg-primary text-on-primary '
+                                  : 'rounded-2xl rounded-bl-md bg-surface-container text-on-surface-variant ',
                               )}
                             >
                               {message.body}
                             </div>
-                            <p className="mt-1 px-1 text-[8.5px] font-medium text-ink/30 dark:text-canvas/25">
+                            <p className="mt-1 px-1 text-label-sm font-medium text-on-surface-variant ">
                               {mine ? 'You' : agentFirstName} · {messageStamp(message.sentAt)}
                             </p>
                           </div>
@@ -342,13 +345,13 @@ export function Messages() {
                     </div>
 
                     <form
-                      className="border-t border-ink/[0.07] px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 dark:border-white/[0.07] max-lg:mt-auto sm:p-4"
+                      className="border-t border-outline-variant px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3  max-lg:mt-auto sm:p-4"
                       onSubmit={handleSubmit}
                     >
                       <div className="flex items-end gap-2">
                         <textarea
                           aria-label="Your reply"
-                          className="min-h-[52px] flex-1 resize-none rounded-2xl border border-ink/10 bg-canvas/60 px-3.5 py-3 text-[12.5px] leading-relaxed text-ink placeholder:text-ink/30 focus:border-forest/40 focus:outline-none focus:ring-2 focus:ring-forest/15 dark:border-white/10 dark:bg-white/[0.04] dark:text-canvas dark:placeholder:text-canvas/25 dark:focus:border-sun/40 dark:focus:ring-sun/15"
+                          className="min-h-[52px] flex-1 resize-none rounded-2xl border border-outline-variant bg-surface-container/60 px-3.5 py-3 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15 "
                           maxLength={600}
                           onChange={(event) => setDraft(event.target.value)}
                           onKeyDown={(event) => {
@@ -371,21 +374,21 @@ export function Messages() {
                           <span className="hidden sm:inline">Send</span>
                         </button>
                       </div>
-                      <p className="mt-2 text-[8.5px] leading-relaxed text-ink/30 dark:text-canvas/25">
+                      <p className="mt-2 text-label-sm leading-relaxed text-on-surface-variant ">
                         Simulated conversation — replies and messages stay inside this prototype.
                       </p>
                     </form>
                   </>
                 ) : (
                   <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-                    <span className="grid size-14 place-items-center rounded-full bg-forest/[0.06] text-forest dark:bg-sun/10 dark:text-sun">
+                    <span className="grid size-14 place-items-center rounded-full bg-primary-container text-primary ">
                       <MessageCircle className="size-6" strokeWidth={1.7} />
                     </span>
-                    <h2 className="mt-4 font-display text-[1.9rem] leading-none tracking-[-0.035em] text-ink dark:text-canvas">
+                    <h2 className="mt-4 font-display text-headline-lg leading-none  text-on-surface ">
                       Choose a conversation.
                     </h2>
-                    <p className="mt-2.5 max-w-xs text-[11.5px] leading-relaxed text-ink/45 dark:text-canvas/40">
-                      Pick a thread on the left to read the full exchange with your land advisor.
+                    <p className="mt-2.5 max-w-xs text-body-md leading-relaxed text-on-surface-variant ">
+                      Pick a thread on the left to read the full exchange with your KSN advisor.
                     </p>
                   </div>
                 )}

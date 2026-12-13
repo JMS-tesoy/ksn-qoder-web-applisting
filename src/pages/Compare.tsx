@@ -18,6 +18,7 @@ import {
   pluralize,
 } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
+import { imageSrcSet } from '../lib/images';
 import { PROPERTY_DOT } from '../lib/property';
 import { useCompare } from '../context/CompareContext';
 import { useToast } from '../context/ToastContext';
@@ -97,20 +98,20 @@ export function Compare() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-ink/[0.06] bg-canvas dark:border-white/[0.06] dark:bg-night">
-        <TopographicLines className="absolute -right-52 -top-64 h-[720px] w-[720px] text-forest/[0.045] dark:text-white/[0.03]" />
+      <section className="relative overflow-hidden border-b border-outline-variant bg-surface-container ">
+        <TopographicLines className="absolute -right-52 -top-64 h-[720px] w-[720px] text-primary/[0.045] " />
         <div className="container-wide relative pb-6 pt-4 sm:pb-12 sm:pt-9">
           <nav
             aria-label="Breadcrumb"
-            className="hidden items-center gap-2 text-[10px] font-medium text-ink/35 dark:text-canvas/35 lg:flex"
+            className="hidden items-center gap-2 text-label-md font-medium text-on-surface-variant  lg:flex"
           >
-            <Link className="transition hover:text-ink dark:hover:text-canvas" to="/">
+            <Link className="transition hover:text-on-surface " to="/">
               Home
             </Link>
-            <span aria-hidden="true" className="text-ink/20 dark:text-canvas/20">
+            <span aria-hidden="true" className="text-outline ">
               /
             </span>
-            <span aria-current="page" className="text-ink/60 dark:text-canvas/55">
+            <span aria-current="page" className="text-on-surface-variant ">
               Compare
             </span>
           </nav>
@@ -118,18 +119,18 @@ export function Compare() {
           <div className="mt-0 flex flex-col gap-4 sm:mt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-7">
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-3">
-                <p className="eyebrow text-moss dark:text-sage">Side by side</p>
+                <p className="eyebrow text-on-surface-variant ">Side by side</p>
                 {items.length > 0 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/20 bg-forest/[0.06] px-2.5 py-1 text-[9.5px] font-bold text-forest dark:border-sun/25 dark:bg-sun/10 dark:text-sun">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary-container px-2.5 py-1 text-label-sm font-bold text-primary ">
                     <Scale className="size-2.5" strokeWidth={2} />
                     {items.length} of {maxCompare} parcels
                   </span>
                 )}
               </div>
-              <h1 className="mt-3 font-display text-[2rem] font-normal leading-[0.95] tracking-[-0.05em] text-ink dark:text-canvas sm:text-[clamp(2.7rem,5.5vw,4.6rem)] sm:leading-[0.94]">
+              <h1 className="mt-3 font-display text-headline-lg font-normal   text-on-surface  sm:text-display-lg">
                 Weigh them <span className="italic">side by side.</span>
               </h1>
-              <p className="mt-2.5 hidden max-w-xl text-[12.5px] leading-relaxed text-ink/50 dark:text-canvas/45 sm:mt-4 sm:block sm:text-sm">
+              <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-4 sm:block sm:text-body-md">
                 Line up parcels and compare price, area, access, and paperwork in one view — then
                 visit the ones that still feel right.
               </p>
@@ -156,7 +157,7 @@ export function Compare() {
           <EmptyState
             action={
               <Link className={buttonStyles('primary', 'lg')} to="/listings">
-                Explore the collection
+                Browse listings
                 <ArrowRight className="size-4" strokeWidth={1.8} />
               </Link>
             }
@@ -166,26 +167,26 @@ export function Compare() {
           />
         ) : (
           <>
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-ink/[0.07] pb-4 dark:border-white/[0.07]">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-4 ">
               <div>
-                <p className="text-[12.5px] font-bold tracking-[-0.01em] text-ink dark:text-canvas">
+                <p className="text-body-md font-bold  text-on-surface ">
                   {items.length} {pluralize(items.length, 'parcel')} compared
                 </p>
-                <p className="mt-1 text-[10px] font-medium text-ink/35 dark:text-canvas/30">
+                <p className="mt-1 text-label-md font-medium text-on-surface-variant ">
                   Best values are highlighted when two or more lots are selected.
                 </p>
               </div>
-              <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-ink/35 dark:text-canvas/30">
-                <Scale className="size-3 text-clay" strokeWidth={1.9} />
+              <p className="inline-flex items-center gap-1.5 text-label-md font-semibold text-on-surface-variant ">
+                <Scale className="size-3 text-tertiary" strokeWidth={1.9} />
                 Session-only selection
               </p>
             </div>
 
             {items.length === 1 && (
-              <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-dashed border-ink/12 px-4 py-3 text-[10px] leading-relaxed text-ink/45 dark:border-white/10 dark:text-canvas/40 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-dashed border-outline-variant px-4 py-3 text-label-md leading-relaxed text-on-surface-variant   sm:flex-row sm:items-center sm:justify-between">
                 <p>Add at least one more parcel to see them side by side.</p>
                 <Link
-                  className="inline-flex shrink-0 items-center gap-1 font-bold text-forest transition hover:text-forest-700 dark:text-sun dark:hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1 font-bold text-primary transition hover:text-primary "
                   to="/listings"
                 >
                   Add parcel
@@ -194,59 +195,61 @@ export function Compare() {
               </div>
             )}
 
-            <p className="mb-3 text-[9.5px] font-medium text-ink/30 dark:text-canvas/25 sm:hidden">
+            <p className="mb-3 text-label-sm font-medium text-on-surface-variant  sm:hidden">
               Swipe the table sideways to see every parcel.
             </p>
 
-            <div className="overflow-hidden rounded-[1.7rem] border border-ink/[0.08] bg-white shadow-card dark:border-white/[0.08] dark:bg-night-card">
+            <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low ">
               <div className="overflow-x-auto">
                 <div style={{ minWidth }}>
                   <div
-                    className="grid bg-canvas/50 dark:bg-white/[0.03]"
+                    className="grid bg-surface-low "
                     style={{ gridTemplateColumns: template }}
                   >
-                    <div className="sticky left-0 z-10 flex flex-col justify-end bg-canvas px-4 py-4 dark:bg-night-card">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-ink/35 dark:text-canvas/30">
+                    <div className="sticky left-0 z-10 flex flex-col justify-end bg-surface-container px-4 py-4 ">
+                      <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                         Parcel
                       </p>
-                      <p className="mt-1 text-[9px] text-ink/25 dark:text-canvas/20">Details</p>
+                      <p className="mt-1 text-label-sm text-on-surface-variant ">Details</p>
                     </div>
                     {items.map((item) => (
                       <div
-                        className="border-l border-ink/[0.07] p-4 dark:border-white/[0.07]"
+                        className="border-l border-outline-variant p-4 "
                         key={item.id}
                       >
                         <div className="relative overflow-hidden rounded-xl">
                           <img
                             alt={`${item.title} in ${item.city}`}
                             className="aspect-[4/3] w-full object-cover"
+                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 70vw"
                             src={item.images[0]}
+                            srcSet={imageSrcSet(item.images[0])}
                           />
                           <button
                             aria-label={`Remove ${item.title} from compare`}
-                            className="absolute right-2 top-2 grid size-7 place-items-center rounded-full border border-white/60 bg-white/90 text-ink/55 shadow-sm backdrop-blur transition hover:text-clay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/15 dark:bg-night-card/85 dark:text-canvas/55 dark:hover:text-[#E7A88D]"
+                            className="absolute right-2 top-2 grid size-7 place-items-center rounded-full border border-white/60 bg-surface/90 text-on-surface-variant   transition after:absolute after:-inset-2 after:content-[''] hover:text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary "
                             onClick={() => handleRemove(item)}
                             type="button"
                           >
                             <X className="size-3.5" strokeWidth={2} />
                           </button>
                         </div>
-                        <p className="mt-3 inline-flex items-center gap-1.5 text-[8.5px] font-bold uppercase tracking-[0.1em] text-moss dark:text-sage">
+                        <p className="mt-3 inline-flex items-center gap-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                           <span className={cn('size-1.5 rounded-full', PROPERTY_DOT[item.propertyType])} />
                           {item.propertyType}
                         </p>
                         <Link
-                          className="mt-1.5 block font-display text-[1.1rem] font-medium leading-[1.1] tracking-[-0.02em] text-ink transition hover:text-forest dark:text-canvas dark:hover:text-sun"
+                          className="mt-1.5 block font-display text-title-md font-medium   text-on-surface transition hover:text-primary "
                           to={`/listings/${item.slug}`}
                         >
                           {item.title}
                         </Link>
-                        <p className="mt-1 text-[9.5px] text-ink/40 dark:text-canvas/35">
+                        <p className="mt-1 text-label-sm text-on-surface-variant ">
                           {item.city}, {item.province}
                         </p>
                         <div className="mt-3 grid gap-1.5">
                           <Button onClick={() => setViewingListing(item)} size="sm">
-                            Request viewing
+                            Request a visit
                           </Button>
                           <Link
                             className={cn(buttonStyles('outline', 'sm'), 'w-full')}
@@ -262,12 +265,12 @@ export function Compare() {
 
                   {rows.map((row) => (
                     <div
-                      className="grid border-t border-ink/[0.06] dark:border-white/[0.06]"
+                      className="grid border-t border-outline-variant "
                       key={row.label}
                       style={{ gridTemplateColumns: template }}
                     >
-                      <div className="sticky left-0 z-10 bg-white px-4 py-3.5 dark:bg-night-card">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink/35 dark:text-canvas/30">
+                      <div className="sticky left-0 z-10 bg-surface-low px-4 py-3.5 ">
+                        <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                           {row.label}
                         </p>
                       </div>
@@ -276,16 +279,16 @@ export function Compare() {
                         return (
                           <div
                             className={cn(
-                              'border-l border-ink/[0.06] px-4 py-3.5 dark:border-white/[0.06]',
-                              highlighted && 'bg-forest/[0.035] dark:bg-sun/[0.05]',
+ 'border-l border-outline-variant px-4 py-3.5 ',
+                              highlighted && 'bg-primary-container ',
                             )}
                             key={item.id}
                           >
-                            <p className="text-[11.5px] font-semibold leading-relaxed text-ink dark:text-canvas/85">
+                            <p className="text-body-md font-semibold leading-relaxed text-on-surface ">
                               {row.value(item)}
                             </p>
                             {highlighted && row.flag && (
-                              <span className="mt-1.5 inline-flex rounded-full bg-forest/[0.08] px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-forest dark:bg-sun/10 dark:text-sun">
+                              <span className="mt-1.5 inline-flex rounded-full bg-primary-container px-2 py-0.5 text-label-sm font-bold uppercase  text-primary ">
                                 {row.flag}
                               </span>
                             )}
@@ -298,15 +301,15 @@ export function Compare() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-dashed border-ink/12 px-4 py-3 text-[9.5px] leading-relaxed text-ink/35 dark:border-white/10 dark:text-canvas/25 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-4 flex flex-col gap-2.5 rounded-2xl border border-dashed border-outline-variant px-4 py-3 text-label-sm leading-relaxed text-on-surface-variant   sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-start gap-2">
                 <ShieldCheck className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.8} />
                 Comparison reflects listing data only. Visit in person and verify title documents
-                with your advisor before making an offer.
+                with your KSN advisor before making an offer.
               </p>
               {items.length < maxCompare && (
                 <Link
-                  className="inline-flex shrink-0 items-center gap-1 font-bold text-forest transition hover:text-forest-700 dark:text-sun dark:hover:text-white"
+                  className="inline-flex shrink-0 items-center gap-1 font-bold text-primary transition hover:text-primary "
                   to="/listings"
                 >
                   Add another parcel

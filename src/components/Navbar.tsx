@@ -64,7 +64,6 @@ export function Navbar() {
   const { showToast } = useToast();
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,13 +89,6 @@ export function Navbar() {
     };
   }, [accountOpen]);
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 6);
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const handleSignOut = () => {
     setAccountOpen(false);
     setMenuOpen(false);
@@ -106,6 +98,7 @@ export function Navbar() {
   };
 
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
+  const isAgent = user?.role === 'agent';
   const accountLinks: Array<{
     label: string;
     to: string;
@@ -114,8 +107,12 @@ export function Navbar() {
     hiddenBelowXl?: boolean;
   }> = [
     { label: 'Account overview', to: '/account', icon: LayoutDashboard },
-    { label: 'Agent workspace', to: '/agent', icon: Briefcase },
-    { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+    ...(isAgent
+      ? [
+          { label: 'Agent workspace', to: '/agent', icon: Briefcase },
+          { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+        ]
+      : []),
     {
       label: 'Reservations',
       to: '/reservations',
@@ -132,20 +129,20 @@ export function Navbar() {
   const themeToggle = (
     <button
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-      className="relative grid size-10 place-items-center rounded-full border border-ink/10 text-ink/65 transition-colors hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/60 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-canvas dark:focus-visible:ring-sun"
+      className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       onClick={toggleTheme}
       type="button"
     >
       <Sun
         className={cn(
-          'absolute size-[17px] transition-all duration-500',
+ 'absolute size-[17px] transition-colors duration-sheet',
           theme === 'dark' ? 'rotate-0 scale-100 opacity-100' : 'rotate-90 scale-0 opacity-0',
         )}
         strokeWidth={1.7}
       />
       <Moon
         className={cn(
-          'absolute size-[17px] transition-all duration-500',
+ 'absolute size-[17px] transition-colors duration-sheet',
           theme === 'dark' ? '-rotate-90 scale-0 opacity-0' : 'rotate-0 scale-100 opacity-100',
         )}
         strokeWidth={1.7}
@@ -155,53 +152,43 @@ export function Navbar() {
 
   const badgeFor = (to: string) => {
     if (to === '/favorites') {
-      return count > 0 ? { count, className: 'bg-clay text-white' } : null;
+      return count > 0 ? { count, className: 'bg-primary text-on-primary' } : null;
     }
     if (to === '/visits') {
-      return activeCount > 0
-        ? { count: activeCount, className: 'bg-forest text-canvas dark:bg-sun dark:text-forest-950' }
-        : null;
+      return activeCount > 0 ? { count: activeCount, className: 'bg-primary text-on-primary' } : null;
     }
     if (to === '/reservations') {
       return reservationCount > 0
-        ? {
-            count: reservationCount,
-            className: 'bg-forest text-canvas dark:bg-sun dark:text-forest-950',
-          }
+        ? { count: reservationCount, className: 'bg-primary text-on-primary' }
         : null;
     }
     if (to === '/messages') {
-      return unreadCount > 0 ? { count: unreadCount, className: 'bg-clay text-white' } : null;
+      return unreadCount > 0 ? { count: unreadCount, className: 'bg-primary text-on-primary' } : null;
     }
     return null;
   };
 
   return (
     <div className="hidden lg:contents">
-      <div className="relative z-40 bg-forest-950 text-canvas">
-        <div className="container-wide flex h-9 items-center justify-between gap-4 text-[10px] font-medium tracking-[0.02em]">
-          <p className="flex min-w-0 items-center gap-2 text-canvas/70">
-            <Sparkles className="size-3 shrink-0 text-sun" strokeWidth={1.8} />
+      <div className="relative z-40 bg-primary text-on-primary">
+        <div className="container-wide flex h-9 items-center justify-between gap-4 text-label-sm font-medium">
+          <p className="flex min-w-0 items-center gap-2 text-on-primary/75">
+            <Sparkles className="size-3 shrink-0 text-on-primary/80" strokeWidth={1.8} />
             <span className="truncate">8 new land parcels just listed across Negros</span>
           </p>
           <Link
-            className="group hidden shrink-0 items-center gap-1.5 font-semibold text-canvas/80 transition hover:text-white sm:flex"
+            className="group hidden shrink-0 items-center gap-1.5 font-semibold text-on-primary/85 transition-colors duration-tap hover:text-on-primary sm:flex"
             to="/listings?sort=newest"
           >
             See what&apos;s new
-            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" strokeWidth={1.8} />
+            <ArrowRight className="size-3 transition-transform " strokeWidth={1.8} />
           </Link>
         </div>
       </div>
 
       <nav
         aria-label="Main navigation"
-        className={cn(
-          'sticky top-0 z-50 border-b bg-canvas/90 backdrop-blur-xl transition-[box-shadow,border-color,background-color] duration-300 dark:bg-night/85',
-          scrolled
-            ? 'border-ink/[0.07] shadow-[0_8px_30px_-18px_rgba(24,34,27,0.3)] dark:border-white/[0.07]'
-            : 'border-transparent',
-        )}
+        className="sticky top-0 z-50 border-b border-outline-variant bg-surface"
       >
         <div className="container-wide flex h-[72px] items-center justify-between gap-6">
           <Logo />
@@ -214,11 +201,11 @@ export function Navbar() {
                 <NavLink
                   className={({ isActive }) =>
                     cn(
-                      'group relative items-center gap-1.5 py-2 text-[12.5px] font-semibold transition-colors',
+ 'group relative items-center gap-1.5 py-2 text-label-lg font-semibold transition-colors duration-tap ease-stitch',
                       link.xlOnly ? 'hidden xl:flex' : 'flex',
                       isActive
-                        ? 'text-ink dark:text-canvas'
-                        : 'text-ink/50 hover:text-ink dark:text-canvas/50 dark:hover:text-canvas',
+                        ? 'text-primary'
+                        : 'text-on-surface-variant hover:text-on-surface',
                     )
                   }
                   end={link.end}
@@ -231,7 +218,7 @@ export function Navbar() {
                       {badge && (
                         <span
                           className={cn(
-                            'grid min-w-[17px] place-items-center rounded-full px-1 py-0.5 text-[8.5px] font-bold leading-none',
+ 'grid min-w-[17px] place-items-center rounded-full px-1 py-0.5 text-label-sm font-semibold leading-none',
                             badge.className,
                           )}
                         >
@@ -240,8 +227,8 @@ export function Navbar() {
                       )}
                       <span
                         className={cn(
-                          'absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-clay transition-all duration-300',
-                          isActive ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
+ 'absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary transition-opacity duration-tap',
+                          isActive ? 'opacity-100' : 'opacity-0',
                         )}
                       />
                     </>
@@ -254,12 +241,12 @@ export function Navbar() {
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               aria-label={`Notifications (${notificationCount})`}
-              className="relative grid size-10 place-items-center rounded-full border border-ink/10 text-ink/65 transition-colors hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/60 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-canvas dark:focus-visible:ring-sun"
+              className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               to="/notifications"
             >
               <Bell className="size-[17px]" strokeWidth={1.7} />
               {notificationCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-clay px-1 py-0.5 text-[8px] font-bold leading-none text-white">
+                <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
                   {notificationCount}
                 </span>
               )}
@@ -267,12 +254,12 @@ export function Navbar() {
             {themeToggle}
             <Link
               aria-label={`Saved parcels (${count})`}
-              className="relative grid size-10 place-items-center rounded-full border border-ink/10 text-ink/65 transition-colors hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/60 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-canvas lg:hidden dark:focus-visible:ring-sun"
+              className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
               to="/favorites"
             >
               <Heart className="size-[17px]" strokeWidth={1.7} />
               {count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-clay px-1 py-0.5 text-[8px] font-bold leading-none text-white">
+                <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
                   {count}
                 </span>
               )}
@@ -284,17 +271,17 @@ export function Navbar() {
                   <button
                     aria-expanded={accountOpen}
                     aria-haspopup="menu"
-                    className="flex h-10 items-center gap-2 rounded-full border border-ink/10 py-1 pl-1 pr-2 text-ink/65 transition-colors hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/65 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-canvas dark:focus-visible:ring-sun"
+                    className="flex h-10 items-center gap-2 rounded-full border border-outline-variant py-1 pl-1 pr-2 text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     onClick={() => setAccountOpen((open) => !open)}
                     type="button"
                   >
                     <UserAvatar name={user.name} size="xs" tone={user.avatarTone} />
-                    <span className="hidden max-w-[76px] truncate text-[11.5px] font-semibold xl:block">
+                    <span className="hidden max-w-[76px] truncate text-label-lg font-semibold xl:block">
                       {firstName}
                     </span>
                     <ChevronDown
                       className={cn(
-                        'size-3.5 text-ink/35 transition-transform duration-200 dark:text-canvas/30',
+ 'size-3.5 text-on-surface-variant transition-transform duration-tap',
                         accountOpen && 'rotate-180',
                       )}
                       strokeWidth={1.9}
@@ -303,16 +290,16 @@ export function Navbar() {
 
                   {accountOpen && (
                     <div
-                      className="absolute right-0 top-[calc(100%+10px)] w-[278px] overflow-hidden rounded-[1.25rem] border border-ink/[0.08] bg-white shadow-lift animate-scale-in dark:border-white/[0.09] dark:bg-night-raised"
+                      className="absolute right-0 top-[calc(100%+10px)] w-[278px] overflow-hidden rounded-2xl border border-outline-variant bg-surface shadow-dock animate-fade-in"
                       role="menu"
                     >
-                      <div className="flex items-center gap-3 border-b border-ink/[0.06] p-4 dark:border-white/[0.06]">
+                      <div className="flex items-center gap-3 border-b border-outline-variant p-4">
                         <UserAvatar name={user.name} size="sm" tone={user.avatarTone} />
                         <div className="min-w-0">
-                          <p className="truncate text-[11.5px] font-bold text-ink dark:text-canvas">
+                          <p className="truncate text-label-lg font-semibold text-on-surface">
                             {user.name}
                           </p>
-                          <p className="mt-0.5 truncate text-[9.5px] text-ink/40 dark:text-canvas/35">
+                          <p className="mt-0.5 truncate text-label-sm text-on-surface-variant">
                             {user.email}
                           </p>
                         </div>
@@ -321,7 +308,7 @@ export function Navbar() {
                         {accountLinks.map(({ label, to, icon: Icon, count: badgeCount, hiddenBelowXl }) => (
                           <Link
                             className={cn(
-                              'group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold text-ink/60 transition-colors hover:bg-canvas hover:text-ink dark:text-canvas/55 dark:hover:bg-white/[0.05] dark:hover:text-canvas',
+ 'group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface',
                               hiddenBelowXl && 'xl:hidden',
                             )}
                             key={label}
@@ -330,21 +317,21 @@ export function Navbar() {
                             to={to}
                           >
                             <Icon
-                              className="size-3.5 text-ink/35 transition-colors group-hover:text-forest dark:text-canvas/30 dark:group-hover:text-sun"
+                              className="size-3.5 text-on-surface-variant transition-colors group-hover:text-primary"
                               strokeWidth={1.8}
                             />
                             <span className="flex-1">{label}</span>
                             {Boolean(badgeCount) && (
-                              <span className="grid min-w-[18px] place-items-center rounded-full bg-forest/[0.07] px-1.5 py-0.5 text-[8.5px] font-bold text-forest dark:bg-sun/10 dark:text-sun">
+                              <span className="grid min-w-[18px] place-items-center rounded-full bg-primary-container px-1.5 py-0.5 text-label-sm font-semibold text-on-primary-container">
                                 {badgeCount}
                               </span>
                             )}
                           </Link>
                         ))}
                       </div>
-                      <div className="border-t border-ink/[0.06] p-1.5 dark:border-white/[0.06]">
+                      <div className="border-t border-outline-variant p-1.5">
                         <button
-                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[11.5px] font-semibold text-ink/50 transition-colors hover:bg-clay/[0.06] hover:text-clay dark:text-canvas/45 dark:hover:bg-clay/10 dark:hover:text-[#E7A88D]"
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-error-container hover:text-on-error-container"
                           onClick={handleSignOut}
                           role="menuitem"
                           type="button"
@@ -353,7 +340,7 @@ export function Navbar() {
                           Sign out
                         </button>
                       </div>
-                      <p className="border-t border-ink/[0.06] bg-canvas/50 px-4 py-2 text-[8.5px] text-ink/30 dark:border-white/[0.06] dark:bg-white/[0.02] dark:text-canvas/25">
+                      <p className="border-t border-outline-variant bg-surface-low px-4 py-2 text-label-sm text-on-surface-variant">
                         Signed in for this browser session only.
                       </p>
                     </div>
@@ -362,7 +349,7 @@ export function Navbar() {
 
                 <Link
                   aria-label="Your account"
-                  className="rounded-full transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-sun lg:hidden"
+                  className="rounded-full transition-opacity duration-tap hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
                   to="/account"
                 >
                   <UserAvatar name={user.name} size="xs" tone={user.avatarTone} />
@@ -371,7 +358,7 @@ export function Navbar() {
             ) : (
               <>
                 <Link
-                  className="hidden h-10 items-center gap-1.5 rounded-full border border-ink/10 px-3.5 text-[11.5px] font-semibold text-ink/65 transition-colors hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/60 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-canvas lg:inline-flex dark:focus-visible:ring-sun"
+                  className="hidden h-10 items-center gap-1.5 rounded-full border border-outline-variant px-3.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
                   to="/login"
                 >
                   <UserRound className="size-3.5" strokeWidth={1.8} />
@@ -379,7 +366,7 @@ export function Navbar() {
                 </Link>
                 <Link
                   aria-label="Sign in"
-                  className="grid size-10 place-items-center rounded-full border border-ink/10 text-ink/65 transition-colors hover:border-ink/20 hover:bg-ink/[0.03] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/60 dark:hover:border-white/20 dark:hover:bg-white/[0.04] dark:hover:text-canvas lg:hidden dark:focus-visible:ring-sun"
+                  className="grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
                   to="/login"
                 >
                   <UserRound className="size-[17px]" strokeWidth={1.7} />
@@ -399,7 +386,7 @@ export function Navbar() {
               aria-controls="mobile-menu"
               aria-expanded={menuOpen}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="grid size-10 place-items-center rounded-full border border-ink/10 text-ink transition-colors hover:bg-ink/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas dark:hover:bg-white/[0.04] lg:hidden dark:focus-visible:ring-sun"
+              className="grid size-10 place-items-center rounded-full text-on-surface transition-colors duration-tap ease-stitch hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
               onClick={() => setMenuOpen((open) => !open)}
               type="button"
             >
@@ -414,7 +401,7 @@ export function Navbar() {
 
         <div
           className={cn(
-            'border-t border-ink/[0.06] bg-canvas transition-[max-height,opacity] duration-500 ease-out dark:border-white/[0.06] dark:bg-night lg:hidden',
+ 'border-t border-outline-variant bg-surface transition-[max-height,opacity] duration-sheet ease-stitch lg:hidden',
             menuOpen
               ? 'max-h-[calc(100dvh-108px)] overflow-y-auto overflow-x-hidden opacity-100'
               : 'pointer-events-none max-h-0 overflow-hidden opacity-0',
@@ -423,33 +410,35 @@ export function Navbar() {
         >
           <div className="container-wide py-5">
             {user ? (
-              <div className="mb-2 flex items-center gap-3 rounded-2xl border border-forest/10 bg-forest/[0.04] p-3 dark:border-sun/15 dark:bg-sun/[0.05]">
+              <div className="mb-2 flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-low p-3">
                 <UserAvatar name={user.name} size="sm" tone={user.avatarTone} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12.5px] font-bold text-ink dark:text-canvas">
+                  <p className="truncate text-label-lg font-semibold text-on-surface">
                     {user.name}
                   </p>
-                  <p className="mt-0.5 truncate text-[9.5px] text-ink/40 dark:text-canvas/35">
+                  <p className="mt-0.5 truncate text-label-sm text-on-surface-variant">
                     {user.email}
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1.5">
                   <Link
-                    className="inline-flex items-center gap-1 rounded-full border border-forest/20 bg-white px-3 py-1.5 text-[9.5px] font-bold text-forest transition hover:border-forest/35 hover:bg-forest hover:text-canvas dark:border-sun/25 dark:bg-white/[0.04] dark:text-sun dark:hover:bg-sun dark:hover:text-forest-950"
+                    className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface px-3 py-1.5 text-label-sm font-semibold text-primary transition-colors duration-tap hover:bg-primary hover:text-on-primary"
                     onClick={() => setMenuOpen(false)}
                     to="/account"
                   >
                     Profile
                     <ArrowUpRight className="size-3" strokeWidth={2} />
                   </Link>
-                  <Link
-                    className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.08em] text-forest/70 transition hover:text-forest dark:text-sun/70 dark:hover:text-sun"
-                    onClick={() => setMenuOpen(false)}
-                    to="/agent"
-                  >
-                    Agent workspace
-                    <ArrowUpRight className="size-2.5" strokeWidth={2.2} />
-                  </Link>
+                  {user.role === 'agent' && (
+                    <Link
+                      className="inline-flex items-center gap-1 text-label-sm font-semibold uppercase text-primary/80 transition-colors duration-tap hover:text-primary"
+                      onClick={() => setMenuOpen(false)}
+                      to="/agent"
+                    >
+                      Agent workspace
+                      <ArrowUpRight className="size-2.5" strokeWidth={2.2} />
+                    </Link>
+                  )}
                 </div>
               </div>
             ) : (
@@ -479,8 +468,8 @@ export function Navbar() {
                   <NavLink
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center justify-between border-b border-ink/[0.06] py-4 text-[15px] font-semibold transition-colors dark:border-white/[0.06]',
-                        isActive ? 'text-forest dark:text-sun' : 'text-ink/65 dark:text-canvas/60',
+ 'flex items-center justify-between border-b border-outline-variant py-4 text-label-lg font-semibold transition-colors duration-tap',
+                        isActive ? 'text-primary' : 'text-on-surface-variant',
                       )
                     }
                     end={link.end}
@@ -492,7 +481,7 @@ export function Navbar() {
                     {badge ? (
                       <span
                         className={cn(
-                          'grid min-w-[22px] place-items-center rounded-full px-1.5 py-1 text-[9px] font-bold',
+ 'grid min-w-[22px] place-items-center rounded-full px-1.5 py-1 text-label-sm font-semibold',
                           badge.className,
                         )}
                       >
@@ -518,7 +507,7 @@ export function Navbar() {
             </button>
             {user && (
               <button
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-[11px] font-semibold text-ink/40 transition hover:bg-ink/[0.03] hover:text-clay dark:text-canvas/35 dark:hover:bg-white/[0.04] dark:hover:text-[#E7A88D]"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap hover:bg-surface-container hover:text-on-surface"
                 onClick={handleSignOut}
                 type="button"
               >
@@ -526,8 +515,8 @@ export function Navbar() {
                 Sign out
               </button>
             )}
-            <p className="mt-4 text-center text-[11px] text-ink/40 dark:text-canvas/35">
-              Local land advisors · Bacolod to Sipalay
+            <p className="mt-4 text-center text-label-md text-on-surface-variant">
+              Local KSN advisors · Bacolod to Sipalay
             </p>
           </div>
         </div>

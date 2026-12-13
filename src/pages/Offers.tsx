@@ -10,6 +10,7 @@ import { buttonStyles } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
 import { OfferStatusBadge } from '../components/OfferStatusBadge';
 import { PropertyImage } from '../components/PropertyImage';
+import { SessionNote } from '../components/SessionNote';
 
 function OfferCard({ offer, listing }: { offer: Offer; listing: Listing }) {
   const percent = listing.price ? Math.round((offer.amount / listing.price) * 100) : 0;
@@ -17,41 +18,41 @@ function OfferCard({ offer, listing }: { offer: Offer; listing: Listing }) {
 
   return (
     <Link
-      className="group block overflow-hidden rounded-[1.5rem] border border-ink/[0.07] bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-card dark:border-white/[0.07] dark:bg-night-card"
+      className="group block overflow-hidden rounded-2xl border border-outline-variant bg-surface-low  transition  hover: "
       to={`/offers/${offer.reference}`}
     >
       <div className="relative h-36 overflow-hidden">
-        <PropertyImage alt={listing.title} src={listing.images[0]} />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-950/45 via-transparent to-transparent" />
-        <OfferStatusBadge className="absolute left-3 top-3 bg-canvas/90 backdrop-blur dark:bg-night/85" status={offer.status} />
-        <span className="absolute bottom-3 left-3 text-[9px] font-bold uppercase tracking-[0.13em] text-white/80">
+        <PropertyImage alt={listing.title} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 50vw" src={listing.images[0]} />
+        <div className="absolute inset-0 bg-deep/40" />
+        <OfferStatusBadge className="absolute left-3 top-3 bg-surface/90 " status={offer.status} />
+        <span className="absolute bottom-3 left-3 text-label-sm font-bold uppercase  text-white/80">
           {offer.reference}
         </span>
       </div>
       <div className="p-4">
-        <h3 className="font-display text-[1.3rem] leading-[1.05] tracking-[-0.03em] text-ink dark:text-canvas">
+        <h3 className="font-display text-headline-sm   text-on-surface ">
           {listing.title}
         </h3>
-        <p className="mt-1.5 flex items-center gap-1 text-[10px] font-medium text-ink/40 dark:text-canvas/35">
-          <MapPin className="size-3 text-clay dark:text-sun" strokeWidth={1.9} />
+        <p className="mt-1.5 flex items-center gap-1 text-label-md font-medium text-on-surface-variant ">
+          <MapPin className="size-3 text-tertiary " strokeWidth={1.9} />
           {listing.barangay}, {listing.city}
         </p>
 
-        <div className="mt-3 flex items-end justify-between gap-3 border-t border-ink/[0.07] pt-3 dark:border-white/[0.08]">
+        <div className="mt-3 flex items-end justify-between gap-3 border-t border-outline-variant pt-3 ">
           <div>
-            <p className="font-display text-[1.35rem] leading-none tracking-[-0.03em] text-ink dark:text-canvas">
+            <p className="font-display text-headline-sm leading-none  text-on-surface ">
               {formatPeso(offer.amount)}
             </p>
-            <p className="mt-1.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-ink/35 dark:text-canvas/30">
+            <p className="mt-1.5 text-label-sm font-semibold uppercase  text-on-surface-variant ">
               {percent}% of asking · {offerTermsLabel(offer.terms)}
             </p>
           </div>
-          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-ink/10 text-ink/45 transition group-hover:border-forest/30 group-hover:text-forest dark:border-white/10 dark:text-canvas/40 dark:group-hover:text-sun">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition group-hover:border-primary/30 group-hover:text-primary ">
             <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
           </span>
         </div>
 
-        <p className="mt-2.5 text-[9.5px] text-ink/35 dark:text-canvas/30">
+        <p className="mt-2.5 text-label-sm text-on-surface-variant ">
           {isActive && offer.status === 'countered'
             ? `Seller countered at ${formatPeso(offer.counterAmount ?? 0)}`
             : offer.status === 'submitted'
@@ -85,37 +86,37 @@ export function Offers() {
     <div className="container-wide pb-20 pt-4 sm:pt-9">
       <nav
         aria-label="Breadcrumb"
-        className="hidden items-center gap-2 text-[10px] font-medium text-ink/35 dark:text-canvas/35 lg:flex"
+        className="hidden items-center gap-2 text-label-md font-medium text-on-surface-variant  lg:flex"
       >
-        <Link className="transition hover:text-ink dark:hover:text-canvas" to="/">
+        <Link className="transition hover:text-on-surface " to="/">
           Home
         </Link>
-        <span aria-hidden="true" className="text-ink/20 dark:text-canvas/20">
+        <span aria-hidden="true" className="text-outline ">
           /
         </span>
-        <span aria-current="page" className="text-ink/60 dark:text-canvas/55">
+        <span aria-current="page" className="text-on-surface-variant ">
           Offers
         </span>
       </nav>
 
       <div className="mt-0 flex flex-col justify-between gap-4 sm:mt-6 sm:flex-row sm:items-end sm:gap-5">
         <div className="min-w-0 max-w-2xl">
-          <p className="eyebrow text-moss dark:text-sage">Your negotiations</p>
-          <h1 className="mt-3 text-balance font-display text-[2rem] leading-[0.96] tracking-[-0.045em] text-ink dark:text-canvas sm:text-[3.2rem] sm:leading-[0.98]">
-            Offers <span className="italic text-moss dark:text-sage">on the table.</span>
+          <p className="eyebrow text-on-surface-variant ">Your negotiations</p>
+          <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:text-display-lg">
+            Offers <span className="italic text-on-surface-variant ">on the table.</span>
           </h1>
-          <p className="mt-2.5 hidden max-w-xl text-[12.5px] leading-relaxed text-ink/50 dark:text-canvas/45 sm:mt-3 sm:block">
+          <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-3 sm:block">
             Every price you have put forward, the seller&apos;s counter, and the final handshake —
             kept together for this session.
           </p>
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3.5 text-[11px] font-bold text-ink/55 shadow-sm dark:border-white/10 dark:bg-night-card dark:text-canvas/55">
-            <Handshake className="size-3.5 text-forest dark:text-sun" strokeWidth={1.9} />
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant ">
+            <Handshake className="size-3.5 text-primary " strokeWidth={1.9} />
             {active.length} active
           </span>
           <Link className={buttonStyles('outline', 'md')} to="/listings">
-            Browse parcels
+            Browse listings
             <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
           </Link>
         </div>
@@ -141,10 +142,10 @@ export function Offers() {
           {active.length > 0 && (
             <section className="mt-6 sm:mt-8">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink/40 dark:text-canvas/35">
+                <h2 className="text-body-md font-bold uppercase  text-on-surface-variant ">
                   In negotiation
                 </h2>
-                <span className="text-[10px] text-ink/35 dark:text-canvas/30">
+                <span className="text-label-md text-on-surface-variant ">
                   {active.length} {pluralize(active.length, 'parcel')} with a live figure
                 </span>
               </div>
@@ -158,7 +159,7 @@ export function Offers() {
 
           {closed.length > 0 && (
             <section className="mt-8 sm:mt-10">
-              <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink/40 dark:text-canvas/35">
+              <h2 className="text-body-md font-bold uppercase  text-on-surface-variant ">
                 Settled
               </h2>
               <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -171,9 +172,7 @@ export function Offers() {
         </>
       )}
 
-      <p className="mt-6 text-[9.5px] leading-relaxed text-ink/30 dark:text-canvas/25">
-        Prototype only — offers live in this browser session and reset when you refresh.
-      </p>
+      <SessionNote className="mt-6" />
     </div>
   );
 }

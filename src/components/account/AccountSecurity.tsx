@@ -48,23 +48,23 @@ export function AccountSecurity() {
 
   const handleSignOut = () => {
     signOut();
-    showToast('Signed out. Your shortlist and visits remain in this session.');
+    showToast('Signed out. Your saved lots and visits remain in this session.');
     navigate('/');
   };
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.42fr)_minmax(300px,0.58fr)]">
       <div className="space-y-5">
-        <section className="surface overflow-hidden rounded-[1.6rem]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/[0.06] px-5 py-4 dark:border-white/[0.06]">
+        <section className="surface overflow-hidden rounded-2xl">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant px-5 py-4 ">
             <div>
-              <p className="eyebrow text-moss dark:text-sage">Password & access</p>
-              <h2 className="mt-1.5 font-display text-[1.55rem] leading-none tracking-[-0.035em] text-ink dark:text-canvas">
+              <p className="eyebrow text-on-surface-variant ">Password & access</p>
+              <h2 className="mt-1.5 font-display text-headline-md leading-none  text-on-surface ">
                 Change your password
               </h2>
             </div>
             <button
-              className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 px-2.5 py-1 text-[9px] font-bold text-ink/45 transition hover:border-forest/25 hover:text-forest dark:border-white/10 dark:text-canvas/35 dark:hover:border-sun/25 dark:hover:text-sun"
+              className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant px-2.5 py-1 text-label-sm font-bold text-on-surface-variant transition hover:border-primary/30 hover:text-primary "
               onClick={() => setShowPasswords((visible) => !visible)}
               type="button"
             >
@@ -81,7 +81,7 @@ export function AccountSecurity() {
                 </label>
                 <div className="relative">
                   <LockKeyhole
-                    className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-ink/30 dark:text-canvas/25"
+                    className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-on-surface-variant "
                     strokeWidth={1.8}
                   />
                   <input
@@ -133,13 +133,13 @@ export function AccountSecurity() {
             </div>
 
             {error && (
-              <p className="mt-3 rounded-xl bg-clay/[0.07] px-3 py-2 text-[10px] font-semibold text-clay dark:bg-clay/10 dark:text-[#E7A88D]">
+              <p className="mt-3 rounded-xl bg-secondary-container px-3 py-2 text-label-md font-semibold text-tertiary ">
                 {error}
               </p>
             )}
 
-            <div className="mt-4 flex flex-col-reverse gap-2.5 border-t border-ink/[0.06] pt-4 dark:border-white/[0.06] sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-1.5 text-[9px] text-ink/30 dark:text-canvas/25">
+            <div className="mt-4 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-4  sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-center gap-1.5 text-label-sm text-on-surface-variant ">
                 <ShieldCheck className="size-3" strokeWidth={1.8} />
                 No credentials are stored in this prototype.
               </p>
@@ -151,46 +151,46 @@ export function AccountSecurity() {
           </form>
         </section>
 
-        <section className="surface overflow-hidden rounded-[1.6rem]">
-          <div className="border-b border-ink/[0.06] px-5 py-4 dark:border-white/[0.06]">
-            <p className="eyebrow text-moss dark:text-sage">Where you&apos;re signed in</p>
-            <h2 className="mt-1.5 font-display text-[1.55rem] leading-none tracking-[-0.035em] text-ink dark:text-canvas">
+        <section className="surface overflow-hidden rounded-2xl">
+          <div className="border-b border-outline-variant px-5 py-4 ">
+            <p className="eyebrow text-on-surface-variant ">Where you&apos;re signed in</p>
+            <h2 className="mt-1.5 font-display text-headline-md leading-none  text-on-surface ">
               Active sessions
             </h2>
           </div>
 
-          <div className="divide-y divide-ink/[0.06] dark:divide-white/[0.06]">
+          <div className="divide-y divide-outline-variant ">
             <div className="flex items-center gap-3 p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-forest/[0.06] text-forest dark:bg-sun/10 dark:text-sun">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-primary ">
                 <Laptop className="size-4" strokeWidth={1.8} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-bold text-ink dark:text-canvas">
+                <p className="text-body-md font-bold text-on-surface ">
                   Chrome on Windows
                 </p>
-                <p className="mt-0.5 text-[9px] text-ink/35 dark:text-canvas/30">
+                <p className="mt-0.5 text-label-sm text-on-surface-variant ">
                   Bacolod, Philippines · This session
                 </p>
               </div>
-              <span className="flex items-center gap-1 text-[8.5px] font-bold text-forest dark:text-sun">
-                <span className="size-1.5 rounded-full bg-forest dark:bg-sun" />
+              <span className="flex items-center gap-1 text-label-sm font-bold text-primary ">
+                <span className="size-1.5 rounded-full bg-primary " />
                 Active
               </span>
             </div>
 
             {otherSessionActive && (
               <div className="flex items-center gap-3 p-4">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink/[0.04] text-ink/40 dark:bg-white/[0.05] dark:text-canvas/35">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-container text-on-surface-variant ">
                   <Smartphone className="size-4" strokeWidth={1.8} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold text-ink dark:text-canvas">Safari on iPhone</p>
-                  <p className="mt-0.5 text-[9px] text-ink/35 dark:text-canvas/30">
+                  <p className="text-body-md font-bold text-on-surface ">Safari on iPhone</p>
+                  <p className="mt-0.5 text-label-sm text-on-surface-variant ">
                     Manila, Philippines · 2 days ago
                   </p>
                 </div>
                 <button
-                  className="shrink-0 text-[8.5px] font-bold text-ink/35 underline decoration-ink/15 underline-offset-2 transition hover:text-clay dark:text-canvas/30 dark:decoration-canvas/15 dark:hover:text-[#E7A88D]"
+                  className="shrink-0 text-label-sm font-bold text-on-surface-variant underline decoration-outline/40 underline-offset-2 transition hover:text-tertiary "
                   onClick={() => {
                     setOtherSessionActive(false);
                     showToast('Other session signed out. This is a UI demo.');
@@ -203,28 +203,27 @@ export function AccountSecurity() {
             )}
           </div>
 
-          <p className="border-t border-ink/[0.06] px-5 py-3 text-[9px] leading-relaxed text-ink/30 dark:border-white/[0.06] dark:text-canvas/25">
+          <p className="border-t border-outline-variant px-5 py-3 text-label-sm leading-relaxed text-on-surface-variant ">
             Session controls are visual only. No device data is collected.
           </p>
         </section>
       </div>
 
       <aside className="space-y-5">
-        <section className="relative overflow-hidden rounded-[1.6rem] bg-forest-950 p-5 text-canvas shadow-card">
-          <div className="absolute -right-12 -top-12 size-40 rounded-full bg-sun/10 blur-3xl" />
+        <section className="relative overflow-hidden rounded-2xl bg-deep p-5 text-white ">
           <div className="relative">
-            <span className="grid size-10 place-items-center rounded-full bg-white/[0.07] text-sun">
+            <span className="grid size-10 place-items-center rounded-full bg-surface-low/[0.07] text-warm-sand">
               <KeyRound className="size-4" strokeWidth={1.8} />
             </span>
-            <p className="mt-4 font-display text-[1.5rem] leading-[1.02] tracking-[-0.035em]">
-              Finished for <span className="italic text-sage">now?</span>
+            <p className="mt-4 font-display text-headline-md ">
+              Finished for <span className="italic text-warm-sand">now?</span>
             </p>
-            <p className="mt-3 text-[11px] leading-relaxed text-canvas/50">
-              Signing out closes your account view. Your shortlist and planned visits stay in this
+            <p className="mt-3 text-body-md leading-relaxed text-white/60">
+              Signing out closes your account view. Your saved lots and planned visits stay in this
               session.
             </p>
             <button
-              className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-canvas text-[11px] font-bold text-forest transition hover:bg-sun hover:text-forest-950"
+              className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-surface-container text-body-md font-bold text-primary transition hover:bg-warm-sand hover:text-deep"
               onClick={handleSignOut}
               type="button"
             >
@@ -234,12 +233,12 @@ export function AccountSecurity() {
           </div>
         </section>
 
-        <section className="surface rounded-[1.6rem] p-5">
-          <p className="eyebrow flex items-center gap-2 text-moss dark:text-sage">
+        <section className="surface rounded-2xl p-5">
+          <p className="eyebrow flex items-center gap-2 text-on-surface-variant ">
             <ShieldCheck className="size-3" strokeWidth={2} />
             Prototype security
           </p>
-          <p className="mt-2.5 text-[10.5px] leading-relaxed text-ink/40 dark:text-canvas/35">
+          <p className="mt-2.5 text-label-md leading-relaxed text-on-surface-variant ">
             This account area demonstrates the UI only. Passwords are not validated, hashed, or
             saved, and sessions are not created on a server.
           </p>

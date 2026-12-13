@@ -3,7 +3,9 @@ import { Scale, X } from 'lucide-react';
 import { listings } from '../data';
 import { useCompare } from '../context/CompareContext';
 import { cn } from '../lib/utils';
+import { imageSrcSet } from '../lib/images';
 import { buttonStyles } from './Button';
+import { IconButton } from './IconButton';
 
 export function CompareTray() {
   const { compareIds, maxCompare, clearCompare } = useCompare();
@@ -16,33 +18,31 @@ export function CompareTray() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-5">
-      <div className="pointer-events-auto flex w-full max-w-2xl items-center gap-2.5 rounded-2xl border border-ink/10 bg-white/95 p-2.5 shadow-lift backdrop-blur-xl animate-fade-up dark:border-white/10 dark:bg-night-card/95 sm:gap-3 sm:p-3">
-        <div className="flex shrink-0 -space-x-2.5">
+      <div className="pointer-events-auto flex w-full max-w-2xl items-center gap-2.5 rounded-2xl border border-outline-variant bg-surface p-2.5 shadow-dock animate-fade-in sm:gap-3 sm:p-3">
+        <div className="hidden shrink-0 -space-x-2.5 sm:flex">
           {selected.map((listing) => (
             <img
               alt=""
-              className="size-9 rounded-full border-2 border-white object-cover shadow-sm dark:border-night-card"
+              className="size-9 rounded-full border-2 border-surface object-cover"
               key={listing.id}
+              sizes="36px"
               src={listing.images[0]}
+              srcSet={imageSrcSet(listing.images[0])}
             />
           ))}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[11px] font-bold text-ink dark:text-canvas">
-            {selected.length} of {maxCompare} selected
+          <p className="truncate text-label-lg font-semibold text-on-surface">
+            {selected.length} of {maxCompare}
+            <span className="sr-only sm:not-sr-only sm:inline"> selected</span>
           </p>
-          <p className="mt-0.5 hidden truncate text-[9px] text-ink/40 dark:text-canvas/35 sm:block">
+          <p className="mt-0.5 hidden truncate text-label-md text-on-surface-variant sm:block">
             {selected.map((listing) => listing.title).join(' · ')}
           </p>
         </div>
-        <button
-          aria-label="Clear comparison"
-          className="grid size-8 shrink-0 place-items-center rounded-full text-ink/40 transition hover:bg-ink/5 hover:text-ink dark:text-canvas/35 dark:hover:bg-white/5 dark:hover:text-canvas"
-          onClick={clearCompare}
-          type="button"
-        >
-          <X className="size-3.5" strokeWidth={1.9} />
-        </button>
+        <IconButton label="Clear comparison" onClick={clearCompare}>
+          <X className="size-4" strokeWidth={1.9} />
+        </IconButton>
         <Link className={cn(buttonStyles('primary', 'sm'), 'shrink-0')} to="/compare">
           <Scale className="size-3.5" strokeWidth={1.9} />
           Compare

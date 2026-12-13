@@ -94,7 +94,7 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
       const autoReply: InquiryMessage = {
         id: `msg-${Date.now()}-${sequence.current++}`,
         author: 'advisor',
-        body: `Thanks for reaching out about ${listing?.title ?? 'this parcel'}. I'll reply here with more detail shortly — you can also request a viewing any time.`,
+        body: `Thanks for reaching out about ${listing?.title ?? 'this parcel'}. I'll reply here with more detail shortly — you can also request a visit any time.`,
         sentAt: now,
       };
       const thread: InquiryThread = {

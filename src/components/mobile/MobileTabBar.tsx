@@ -9,32 +9,25 @@ import { useViewings } from '../../context/ViewingsContext';
 import { UserAvatar } from '../UserAvatar';
 
 const ACCOUNT_AREA = [
-  '/account',
-  '/agent',
-  '/reservations',
-  '/offers',
-  '/messages',
-  '/notifications',
-  '/compare',
+ '/account',
+ '/agent',
+ '/reservations',
+ '/offers',
+ '/messages',
+ '/notifications',
+ '/compare',
 ];
 
 const tabClass = (isActive: boolean) =>
   cn(
-    'relative flex min-h-[56px] flex-col items-center justify-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest dark:focus-visible:ring-sun',
-    isActive
-      ? 'text-forest dark:text-sun'
-      : 'text-ink/40 hover:text-ink/70 dark:text-canvas/35 dark:hover:text-canvas/60',
+ 'relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
+    isActive ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface',
   );
 
-function TabBadge({ count, tone = 'clay' }: { count: number; tone?: 'clay' | 'forest' }) {
+function TabBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span
-      className={cn(
-        'absolute -right-2.5 -top-1.5 grid min-w-[15px] place-items-center rounded-full px-1 py-0.5 text-[8px] font-bold leading-none',
-        tone === 'clay' ? 'bg-clay text-white' : 'bg-forest text-canvas dark:bg-sun dark:text-forest-950',
-      )}
-    >
+    <span className="absolute -right-2.5 -top-1.5 grid min-w-[15px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
       {count}
     </span>
   );
@@ -56,7 +49,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-ink/[0.08] bg-canvas/95 backdrop-blur-xl dark:border-white/[0.08] dark:bg-night/95 lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-[60] border-t border-outline-variant bg-surface lg:hidden"
     >
       <div className="grid grid-cols-5 pb-safe">
         <NavLink
@@ -66,7 +59,7 @@ export function MobileTabBar() {
           to="/"
         >
           <House className="size-[21px]" strokeWidth={1.8} />
-          <span className="text-[9.5px] font-semibold tracking-[0.01em]">Home</span>
+          <span className="text-label-sm font-medium">Home</span>
         </NavLink>
 
         <NavLink
@@ -75,7 +68,7 @@ export function MobileTabBar() {
           to="/listings"
         >
           <Compass className="size-[21px]" strokeWidth={1.8} />
-          <span className="text-[9.5px] font-semibold tracking-[0.01em]">Explore</span>
+          <span className="text-label-sm font-medium">Explore</span>
         </NavLink>
 
         <NavLink
@@ -87,7 +80,7 @@ export function MobileTabBar() {
             <Heart className="size-[21px]" strokeWidth={1.8} />
             <TabBadge count={favoriteCount} />
           </span>
-          <span className="text-[9.5px] font-semibold tracking-[0.01em]">Saved</span>
+          <span className="text-label-sm font-medium">Saved</span>
         </NavLink>
 
         <NavLink
@@ -101,9 +94,9 @@ export function MobileTabBar() {
         >
           <span className="relative">
             <CalendarDays className="size-[21px]" strokeWidth={1.8} />
-            <TabBadge count={visitBadge} tone={visitCount > 0 ? 'forest' : 'clay'} />
+            <TabBadge count={visitBadge} />
           </span>
-          <span className="text-[9.5px] font-semibold tracking-[0.01em]">Visits</span>
+          <span className="text-label-sm font-medium">Visits</span>
         </NavLink>
 
         <NavLink
@@ -122,7 +115,7 @@ export function MobileTabBar() {
               <UserRound className="size-[21px]" strokeWidth={1.8} />
             </span>
           )}
-          <span className="text-[9.5px] font-semibold tracking-[0.01em]">Account</span>
+          <span className="text-label-sm font-medium">Account</span>
         </NavLink>
       </div>
     </nav>

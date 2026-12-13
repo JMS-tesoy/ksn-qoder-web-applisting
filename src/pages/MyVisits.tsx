@@ -47,13 +47,13 @@ const EMPTY_COPY: Record<Tab, { eyebrow: string; title: string; description: str
     eyebrow: 'Nothing scheduled',
     title: 'No visits on the horizon.',
     description:
-      'Find a parcel that pulls you in, request a viewing, and your planned walks will gather here.',
+ 'Find a parcel that pulls you in, request a visit, and your planned walks will gather here.',
   },
   past: {
     eyebrow: 'A quiet record',
     title: 'No past visits yet.',
     description:
-      'Once a viewing date passes, it will move here so you can look back or arrange another walk.',
+ 'Once a visit date passes, it will move here so you can look back or arrange another walk.',
   },
   cancelled: {
     eyebrow: 'All clear',
@@ -79,7 +79,7 @@ export function MyVisits() {
 
   const groups = useMemo(() => {
     const sorted = [...viewings].sort((first, second) =>
-      `${first.dateKey}T${first.time}`.localeCompare(`${second.dateKey}T${second.time}`),
+ `${first.dateKey}T${first.time}`.localeCompare(`${second.dateKey}T${second.time}`),
     );
 
     const upcoming = sorted.filter(
@@ -127,27 +127,27 @@ export function MyVisits() {
 
     cancelViewing(cancelTarget.id);
     setCancelTarget(null);
-    showToast('Viewing cancelled. You can rebook whenever you are ready.');
+    showToast('Visit cancelled. You can rebook whenever you are ready.');
   };
 
   const cancelListing = cancelTarget ? listingFor(cancelTarget) : undefined;
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-ink/[0.06] bg-canvas dark:border-white/[0.06] dark:bg-night">
-        <TopographicLines className="absolute -right-52 -top-64 h-[720px] w-[720px] text-forest/[0.045] dark:text-white/[0.03]" />
+      <section className="relative overflow-hidden border-b border-outline-variant bg-surface-container ">
+        <TopographicLines className="absolute -right-52 -top-64 h-[720px] w-[720px] text-primary/[0.045] " />
         <div className="container-wide relative pb-6 pt-4 sm:pb-12 sm:pt-9">
           <nav
             aria-label="Breadcrumb"
-            className="hidden items-center gap-2 text-[10px] font-medium text-ink/35 dark:text-canvas/35 lg:flex"
+            className="hidden items-center gap-2 text-label-md font-medium text-on-surface-variant  lg:flex"
           >
-            <Link className="transition hover:text-ink dark:hover:text-canvas" to="/">
+            <Link className="transition hover:text-on-surface " to="/">
               Home
             </Link>
-            <span aria-hidden="true" className="text-ink/20 dark:text-canvas/20">
+            <span aria-hidden="true" className="text-outline ">
               /
             </span>
-            <span aria-current="page" className="text-ink/60 dark:text-canvas/55">
+            <span aria-current="page" className="text-on-surface-variant ">
               My visits
             </span>
           </nav>
@@ -155,59 +155,59 @@ export function MyVisits() {
           <div className="mt-0 flex flex-col gap-4 sm:mt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-7">
             <div className="max-w-2xl">
               <div className="flex flex-wrap items-center gap-3">
-                <p className="eyebrow text-moss dark:text-sage">Your viewing planner</p>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-forest/[0.05] px-2.5 py-1 text-[9.5px] font-bold text-forest dark:border-sun/20 dark:bg-sun/[0.07] dark:text-sun">
+                <p className="eyebrow text-on-surface-variant ">Your visit planner</p>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary-container px-2.5 py-1 text-label-sm font-bold text-primary ">
                   <Sparkles className="size-2.5" strokeWidth={2} />
                   Saved in this session
                 </span>
               </div>
-              <h1 className="mt-3 font-display text-[2rem] font-normal leading-[0.95] tracking-[-0.05em] text-ink dark:text-canvas sm:text-[clamp(2.7rem,5.5vw,4.6rem)] sm:leading-[0.94]">
+              <h1 className="mt-3 font-display text-headline-lg font-normal   text-on-surface  sm:text-display-lg">
                 Visits, <span className="italic">in view.</span>
               </h1>
-              <p className="mt-2.5 hidden max-w-xl text-[12.5px] leading-relaxed text-ink/50 dark:text-canvas/45 sm:mt-4 sm:block sm:text-sm">
-                A quiet record of the land you plan to walk — times, advisors, and confirmations
-                gathered in one place.
+              <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-4 sm:block sm:text-body-md">
+                A quiet record of the land you plan to walk — times, KSN advisors, and
+                confirmations gathered in one place.
               </p>
             </div>
 
             <div className="grid w-full shrink-0 grid-cols-2 gap-2 pb-1 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
               <Link className={buttonStyles('primary', 'md')} to="/listings">
-                Find land to visit
+                Browse listings
                 <ArrowRight className="size-4" strokeWidth={1.8} />
               </Link>
               <Link className={buttonStyles('outline', 'md')} to="/favorites">
-                Your shortlist
+                Saved lots
                 <ArrowUpRight className="size-4" strokeWidth={1.8} />
               </Link>
             </div>
           </div>
 
           {viewings.length > 0 && (
-            <div className="mt-5 grid max-w-3xl grid-cols-3 divide-x divide-ink/[0.08] overflow-hidden rounded-[1.3rem] border border-ink/[0.07] bg-white/70 backdrop-blur-sm dark:divide-white/[0.08] dark:border-white/[0.07] dark:bg-white/[0.025] sm:mt-8">
+            <div className="mt-5 grid max-w-3xl grid-cols-3 divide-x divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface/70     sm:mt-8">
               <div className="px-4 py-4 sm:px-5">
-                <CalendarDays className="size-3.5 text-forest dark:text-sun" strokeWidth={1.9} />
-                <p className="mt-2 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink dark:text-canvas">
+                <CalendarDays className="size-3.5 text-primary " strokeWidth={1.9} />
+                <p className="mt-2 font-display text-headline-md leading-none  text-on-surface ">
                   {summary.upcoming}
                 </p>
-                <p className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-ink/35 dark:text-canvas/30">
-                  Viewings ahead
+                <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
+                  Visits ahead
                 </p>
               </div>
               <div className="px-4 py-4 sm:px-5">
-                <Clock3 className="size-3.5 text-clay" strokeWidth={1.9} />
-                <p className="mt-2 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink dark:text-canvas">
+                <Clock3 className="size-3.5 text-tertiary" strokeWidth={1.9} />
+                <p className="mt-2 font-display text-headline-md leading-none  text-on-surface ">
                   {summary.pending}
                 </p>
-                <p className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-ink/35 dark:text-canvas/30">
+                <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                   Awaiting reply
                 </p>
               </div>
               <div className="px-4 py-4 sm:px-5">
-                <CheckCircle2 className="size-3.5 text-forest dark:text-sun" strokeWidth={1.9} />
-                <p className="mt-2 font-display text-[1.55rem] leading-none tracking-[-0.03em] text-ink dark:text-canvas">
+                <CheckCircle2 className="size-3.5 text-primary " strokeWidth={1.9} />
+                <p className="mt-2 font-display text-headline-md leading-none  text-on-surface ">
                   {summary.confirmed}
                 </p>
-                <p className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-ink/35 dark:text-canvas/30">
+                <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                   Confirmed
                 </p>
               </div>
@@ -217,7 +217,7 @@ export function MyVisits() {
       </section>
 
       <section className="container-wide py-5 sm:py-12 lg:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-ink/[0.07] pb-4 dark:border-white/[0.07]">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-4 ">
           <div className="flex flex-wrap items-center gap-1">
             {TABS.map(({ value, label }) => {
               const active = tab === value;
@@ -225,10 +225,10 @@ export function MyVisits() {
                 <button
                   aria-pressed={active}
                   className={cn(
-                    'relative -mb-4 flex items-center gap-2 border-b-2 px-3 py-3 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-sun',
+ 'relative -mb-4 flex items-center gap-2 border-b-2 px-3 py-3 text-body-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ',
                     active
-                      ? 'border-forest text-ink dark:border-sun dark:text-canvas'
-                      : 'border-transparent text-ink/40 hover:text-ink dark:text-canvas/35 dark:hover:text-canvas',
+                      ? 'border-primary text-on-surface '
+                      : 'border-transparent text-on-surface-variant hover:text-on-surface ',
                   )}
                   key={value}
                   onClick={() => setTab(value)}
@@ -237,10 +237,10 @@ export function MyVisits() {
                   {label}
                   <span
                     className={cn(
-                      'grid min-w-[18px] place-items-center rounded-full px-1.5 py-0.5 text-[8.5px] font-bold leading-none',
+ 'grid min-w-[18px] place-items-center rounded-full px-1.5 py-0.5 text-label-sm font-bold leading-none',
                       active
-                        ? 'bg-forest text-canvas dark:bg-sun dark:text-forest-950'
-                        : 'bg-ink/[0.06] text-ink/40 dark:bg-white/[0.06] dark:text-canvas/35',
+                        ? 'bg-primary text-on-primary '
+                        : 'bg-surface-container text-on-surface-variant ',
                     )}
                   >
                     {groups[value].length}
@@ -249,27 +249,27 @@ export function MyVisits() {
               );
             })}
           </div>
-          <p className="hidden items-center gap-1.5 pb-1 text-[10px] font-semibold text-ink/35 dark:text-canvas/30 sm:flex">
+          <p className="hidden items-center gap-1.5 pb-1 text-label-md font-semibold text-on-surface-variant  sm:flex">
             <MapPin className="size-3" strokeWidth={1.8} />
             Philippine time · shown in this session
           </p>
         </div>
 
         {visible.length === 0 ? (
-          <div className="mt-8 rounded-[1.6rem] border border-dashed border-ink/15 bg-white/50 px-6 py-14 text-center dark:border-white/10 dark:bg-white/[0.015]">
-            <span className="mx-auto grid size-12 place-items-center rounded-full bg-forest/[0.06] text-forest dark:bg-sun/10 dark:text-sun">
+          <div className="mt-8 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-14 text-center ">
+            <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-container text-primary ">
               <CalendarDays className="size-5" strokeWidth={1.7} />
             </span>
-            <p className="eyebrow mt-5 text-moss dark:text-sage">{EMPTY_COPY[tab].eyebrow}</p>
-            <h2 className="mx-auto mt-3 max-w-md font-display text-[1.9rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas sm:text-[2.2rem]">
+            <p className="eyebrow mt-5 text-on-surface-variant ">{EMPTY_COPY[tab].eyebrow}</p>
+            <h2 className="mx-auto mt-3 max-w-md font-display text-headline-lg   text-on-surface  sm:text-headline-lg">
               {EMPTY_COPY[tab].title}
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-[12.5px] leading-relaxed text-ink/45 dark:text-canvas/40">
+            <p className="mx-auto mt-3 max-w-md text-body-md leading-relaxed text-on-surface-variant ">
               {EMPTY_COPY[tab].description}
             </p>
             {tab === 'upcoming' && (
               <Link className={cn(buttonStyles('primary', 'md'), 'mt-6')} to="/listings">
-                Browse parcels
+                Browse listings
                 <ArrowRight className="size-4" strokeWidth={1.8} />
               </Link>
             )}
@@ -308,26 +308,26 @@ export function MyVisits() {
 
       <Modal
         className="sm:max-w-md"
-        label="Cancel viewing"
+        label="Cancel visit"
         onClose={() => setCancelTarget(null)}
         open={Boolean(cancelTarget)}
       >
         {cancelTarget && (
           <div className="p-6 sm:p-8">
             <div className="pr-9">
-              <p className="eyebrow text-clay dark:text-[#E7A88D]">Cancel viewing</p>
-              <h2 className="mt-3 font-display text-[2rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas">
+              <p className="eyebrow text-tertiary ">Cancel visit</p>
+              <h2 className="mt-3 font-display text-headline-lg   text-on-surface ">
                 Release this time?
               </h2>
             </div>
-            <p className="mt-3 text-[13px] leading-relaxed text-ink/50 dark:text-canvas/45">
+            <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant ">
               {cancelListing ? `${cancelListing.title} · ` : ''}
               {formatViewingDate(cancelTarget.dateKey)} at {formatViewingTime(cancelTarget.time)}.
               You can book another walk whenever you are ready.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
               <Button onClick={() => setCancelTarget(null)} variant="outline">
-                Keep viewing
+                Keep visit
               </Button>
               <Button onClick={handleCancel} variant="clay">
                 <XCircle className="size-3.5" strokeWidth={1.9} />
@@ -357,7 +357,7 @@ function ViewingCard({
   onBookAgain: () => void;
 }) {
   return (
-    <article className="overflow-hidden rounded-[1.5rem] border border-ink/[0.07] bg-white shadow-soft transition-shadow hover:shadow-card dark:border-white/[0.07] dark:bg-night-card">
+    <article className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low  transition-shadow hover: ">
       <div className="grid sm:grid-cols-[220px_1fr]">
         <Link
           aria-label={`View ${listing.title}`}
@@ -366,15 +366,16 @@ function ViewingCard({
         >
           <PropertyImage
             alt={`${listing.title} in ${listing.city}`}
-            imgClassName="duration-[900ms] group-hover:scale-[1.035]"
+            imgClassName=""
+            sizes="(min-width: 640px) 220px, 100vw"
             src={listing.images[0]}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest-950/35 to-transparent" />
-          <div className="absolute bottom-3 left-3 rounded-xl border border-white/60 bg-white/95 px-2.5 py-2 text-center shadow-sm backdrop-blur dark:border-white/10 dark:bg-night-card/90">
-            <p className="text-[7.5px] font-bold uppercase tracking-[0.15em] text-clay dark:text-sun">
+          <div className="absolute inset-0 bg-deep/30" />
+          <div className="absolute bottom-3 left-3 rounded-xl border border-white/60 bg-surface/95 px-2.5 py-2 text-center ">
+            <p className="text-label-sm font-bold uppercase  text-tertiary ">
               {formatMonthShort(viewing.dateKey)}
             </p>
-            <p className="font-display text-[1.35rem] leading-none tracking-[-0.03em] text-ink dark:text-canvas">
+            <p className="font-display text-headline-sm leading-none  text-on-surface ">
               {formatDayOfMonth(viewing.dateKey)}
             </p>
           </div>
@@ -383,54 +384,54 @@ function ViewingCard({
         <div className="min-w-0 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <ViewingStatusBadge status={viewing.status} />
-            <span className="text-[8.5px] font-bold uppercase tracking-[0.14em] text-ink/25 dark:text-canvas/20">
+            <span className="text-label-sm font-bold uppercase  text-on-surface-variant ">
               {viewing.reference}
             </span>
           </div>
 
           <Link className="mt-3 block" to={`/listings/${listing.slug}`}>
-            <h2 className="font-display text-[1.35rem] leading-[1.05] tracking-[-0.03em] text-ink transition-colors hover:text-forest dark:text-canvas dark:hover:text-sun sm:text-[1.55rem]">
+            <h2 className="font-display text-headline-sm   text-on-surface transition-colors hover:text-primary   sm:text-headline-md">
               {listing.title}
             </h2>
           </Link>
-          <p className="mt-1 flex items-center gap-1 text-[10px] text-ink/40 dark:text-canvas/35">
+          <p className="mt-1 flex items-center gap-1 text-label-md text-on-surface-variant ">
             <MapPin className="size-3" strokeWidth={1.8} />
             {listing.barangay}, {listing.city}
           </p>
 
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-            <div className="rounded-xl border border-ink/[0.06] bg-canvas/60 p-3 dark:border-white/[0.06] dark:bg-white/[0.025]">
+            <div className="rounded-xl border border-outline-variant bg-surface-container/60 p-3 ">
               <div className="flex items-center gap-1.5">
-                <CalendarDays className="size-3.5 text-moss dark:text-sage" strokeWidth={1.8} />
-                <p className="text-[8px] font-bold uppercase tracking-[0.13em] text-ink/30 dark:text-canvas/25">
+                <CalendarDays className="size-3.5 text-on-surface-variant " strokeWidth={1.8} />
+                <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                   When
                 </p>
               </div>
-              <p className="mt-1.5 text-[12px] font-bold leading-snug text-ink dark:text-canvas/90">
+              <p className="mt-1.5 text-body-md font-bold leading-snug text-on-surface ">
                 {formatViewingDate(viewing.dateKey)}
               </p>
-              <p className="mt-0.5 text-[10px] font-medium text-ink/45 dark:text-canvas/40">
+              <p className="mt-0.5 text-label-md font-medium text-on-surface-variant ">
                 {formatViewingTime(viewing.time)} · {relativeDayLabel(viewing.dateKey)}
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 rounded-xl border border-ink/[0.06] bg-canvas/60 p-3 dark:border-white/[0.06] dark:bg-white/[0.025]">
+            <div className="flex items-center gap-2.5 rounded-xl border border-outline-variant bg-surface-container/60 p-3 ">
               <img
                 alt=""
                 className="size-8 shrink-0 rounded-full object-cover"
                 src={listing.agent.avatar}
               />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[10.5px] font-bold text-ink dark:text-canvas">
+                <p className="truncate text-label-md font-bold text-on-surface ">
                   {listing.agent.name}
                 </p>
-                <p className="mt-0.5 truncate text-[9px] text-ink/40 dark:text-canvas/35">
+                <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
                   {listing.agent.role}
                 </p>
               </div>
               <a
                 aria-label={`Call ${listing.agent.name}`}
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-forest shadow-sm transition hover:bg-forest hover:text-white dark:bg-night-raised dark:text-sun dark:hover:bg-sun dark:hover:text-forest-950"
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-low text-primary  transition hover:bg-primary hover:text-on-primary "
                 href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
               >
                 <Phone className="size-3.5" strokeWidth={1.8} />
@@ -438,9 +439,9 @@ function ViewingCard({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink/[0.06] pt-4 dark:border-white/[0.06]">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-outline-variant pt-4 ">
             <Link
-              className="mr-auto inline-flex items-center gap-1 text-[11px] font-semibold text-ink/45 transition hover:text-forest dark:text-canvas/40 dark:hover:text-sun"
+              className="mr-auto inline-flex items-center gap-1 text-body-md font-semibold text-on-surface-variant transition hover:text-primary "
               to={`/listings/${listing.slug}`}
             >
               View parcel

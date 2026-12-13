@@ -14,6 +14,7 @@ import {
   todayKey,
 } from '../lib/schedule';
 import { cn } from '../lib/utils';
+import { IconButton } from './IconButton';
 
 interface ViewingCalendarProps {
   selectedDate: string;
@@ -37,35 +38,33 @@ export function ViewingCalendar({ selectedDate, onSelect }: ViewingCalendarProps
   };
 
   return (
-    <div className="rounded-[1.35rem] border border-ink/[0.07] bg-white p-4 dark:border-white/[0.07] dark:bg-white/[0.025]">
+    <div className="rounded-3xl border border-outline-variant bg-surface-low p-4 ">
       <div className="flex items-center justify-between gap-2">
-        <button
-          aria-label="Previous month"
-          className="grid size-8 place-items-center rounded-full border border-ink/10 text-ink/50 transition hover:border-ink/20 hover:text-ink disabled:pointer-events-none disabled:opacity-25 dark:border-white/10 dark:text-canvas/50 dark:hover:border-white/20 dark:hover:text-canvas"
+        <IconButton
+          className="border border-outline-variant hover:border-outline-variant "
           disabled={viewMonth <= minMonth}
+          label="Previous month"
           onClick={() => changeMonth(-1)}
-          type="button"
         >
           <ChevronLeft className="size-4" strokeWidth={1.8} />
-        </button>
-        <p className="font-display text-[1.05rem] tracking-[-0.02em] text-ink dark:text-canvas">
+        </IconButton>
+        <p className="font-display text-title-md  text-on-surface ">
           {formatMonthLabel(viewMonth.getFullYear(), viewMonth.getMonth())}
         </p>
-        <button
-          aria-label="Next month"
-          className="grid size-8 place-items-center rounded-full border border-ink/10 text-ink/50 transition hover:border-ink/20 hover:text-ink disabled:pointer-events-none disabled:opacity-25 dark:border-white/10 dark:text-canvas/50 dark:hover:border-white/20 dark:hover:text-canvas"
+        <IconButton
+          className="border border-outline-variant hover:border-outline-variant "
           disabled={viewMonth >= maxMonth}
+          label="Next month"
           onClick={() => changeMonth(1)}
-          type="button"
         >
           <ChevronRight className="size-4" strokeWidth={1.8} />
-        </button>
+        </IconButton>
       </div>
 
       <div className="mt-4 grid grid-cols-7 text-center">
         {WEEKDAY_LABELS.map((label, index) => (
           <span
-            className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/30 dark:text-canvas/25"
+            className="text-label-sm font-bold uppercase  text-muted"
             key={`${label}-${index}`}
           >
             {label}
@@ -97,12 +96,12 @@ export function ViewingCalendar({ selectedDate, onSelect }: ViewingCalendarProps
               aria-label={`${formatLongDate(cell.key)}, ${availabilityLabel}`}
               aria-pressed={selected}
               className={cn(
-                'relative mx-auto grid size-9 place-items-center rounded-full text-[11.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-1 disabled:cursor-not-allowed dark:focus-visible:ring-sun dark:focus-visible:ring-offset-night-card',
+ `relative mx-auto grid size-10 place-items-center rounded-full text-body-md font-semibold transition-colors after:absolute after:-inset-0.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:cursor-not-allowed `,
                 selected
-                  ? 'bg-forest text-white shadow-sm hover:bg-forest dark:bg-sun dark:text-forest-950 dark:hover:bg-sun'
+                  ? 'bg-primary text-on-primary  hover:bg-primary '
                   : bookable
-                    ? 'text-ink/75 hover:bg-forest/[0.07] hover:text-ink dark:text-canvas/70 dark:hover:bg-white/[0.07] dark:hover:text-canvas'
-                    : 'text-ink/20 dark:text-canvas/15',
+                    ? 'text-on-surface-variant hover:bg-primary-container hover:text-on-surface '
+                    : 'text-outline ',
               )}
               data-bookable={bookable}
               data-date={cell.key}
@@ -115,7 +114,7 @@ export function ViewingCalendar({ selectedDate, onSelect }: ViewingCalendarProps
               {isToday && !selected && (
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-1 size-1 rounded-full bg-clay dark:bg-sun"
+                  className="absolute bottom-1 size-1 rounded-full bg-secondary "
                 />
               )}
             </button>
@@ -123,13 +122,13 @@ export function ViewingCalendar({ selectedDate, onSelect }: ViewingCalendarProps
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-ink/[0.06] pt-3 text-[9px] font-medium text-ink/35 dark:border-white/[0.06] dark:text-canvas/30">
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-outline-variant pt-3 text-label-md font-medium text-muted ">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-forest dark:bg-sun" />
+          <span className="size-1.5 rounded-full bg-primary " />
           Available
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-ink/15 dark:bg-canvas/15" />
+          <span className="size-1.5 rounded-full bg-surface-container " />
           Closed or full
         </span>
         <span className="ml-auto">Next {BOOKING_WINDOW_DAYS} days</span>

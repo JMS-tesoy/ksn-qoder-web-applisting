@@ -16,10 +16,10 @@ export function BrandMark({
   return (
     <span
       className={cn(
-        'relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-[13px] shadow-sm',
+ 'relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl',
         inverted
-          ? 'bg-canvas text-forest'
-          : 'bg-forest text-sun dark:bg-forest-100 dark:text-forest-900',
+          ? 'bg-surface text-primary'
+          : 'bg-primary text-on-primary',
         className,
       )}
     >
@@ -47,22 +47,21 @@ export function Logo({ inverted = false, className }: LogoProps) {
       to="/"
     >
       <BrandMark
-        className={cn('transition-transform duration-500 group-hover:-rotate-3')}
         inverted={inverted}
       />
       <span className="flex flex-col">
         <span
           className={cn(
-            'font-display text-[26px] font-medium leading-[0.82] tracking-[-0.045em]',
-            inverted ? 'text-canvas' : 'text-ink dark:text-canvas',
+ 'font-display text-headline-md font-semibold leading-none',
+            inverted ? 'text-white' : 'text-on-surface',
           )}
         >
           KSN
         </span>
         <span
           className={cn(
-            'mt-1.5 text-[7.5px] font-bold uppercase leading-none tracking-[0.3em]',
-            inverted ? 'text-canvas/55' : 'text-moss dark:text-sage',
+ 'mt-1 text-label-sm font-semibold uppercase leading-none ',
+            inverted ? 'text-white/60' : 'text-on-surface-variant',
           )}
         >
           Land Co.

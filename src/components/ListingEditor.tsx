@@ -3,6 +3,7 @@ import { ChevronDown, ImagePlus } from 'lucide-react';
 import type { AgentListing, PropertyType } from '../types';
 import { CITY_LIST, PROPERTY_TYPES } from '../lib/filters';
 import { cn } from '../lib/utils';
+import { imageSrcSet } from '../lib/images';
 import { useAgentListings, type AgentListingInput } from '../context/AgentListingsContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from './Button';
@@ -10,19 +11,19 @@ import { fieldClass, labelClass, textareaClass } from './FormStyles';
 import { Modal } from './Modal';
 
 export const TITLE_STATUS_OPTIONS = [
-  'Clean title · TCT',
-  'Tax Declaration',
-  'Transfer in progress',
-  'Mother title · for segregation',
+ 'Clean title · TCT',
+ 'Tax Declaration',
+ 'Transfer in progress',
+ 'Mother title · for segregation',
 ];
 
 const IMAGE_CHOICES = [
-  '/images/hills-2.jpg',
-  '/images/beach-2.jpg',
-  '/images/farm-sun.jpg',
-  '/images/house-white.jpg',
-  '/images/forest-aerial.jpg',
-  '/images/lawn-house.jpg',
+ '/images/hills-2.jpg',
+ '/images/beach-2.jpg',
+ '/images/farm-sun.jpg',
+ '/images/house-white.jpg',
+ '/images/forest-aerial.jpg',
+ '/images/lawn-house.jpg',
 ];
 
 interface EditorForm {
@@ -106,7 +107,7 @@ export function ListingEditor({
     titleStatus: form.titleStatus,
     description:
       form.description.trim() ||
-      `A newly listed ${form.propertyType.toLowerCase()} in ${form.barangay.trim()}, ${form.city}.`,
+ `A newly listed ${form.propertyType.toLowerCase()} in ${form.barangay.trim()}, ${form.city}.`,
     image: form.image,
   });
 
@@ -139,7 +140,7 @@ export function ListingEditor({
   const selectWrapper = (children: ReactNode) => (
     <div className="relative">
       {children}
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/35 dark:text-canvas/35" />
+      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant " />
     </div>
   );
 
@@ -152,17 +153,17 @@ export function ListingEditor({
     >
       <form className="p-6 sm:p-8" onSubmit={handleSubmit}>
         <div className="pr-9">
-          <p className="eyebrow text-moss dark:text-sage">
+          <p className="eyebrow text-on-surface-variant ">
             {listing ? 'Edit parcel' : 'New parcel'}
           </p>
-          <h2 className="mt-3 font-display text-[1.9rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas sm:text-[2.1rem]">
+          <h2 className="mt-3 font-display text-headline-lg   text-on-surface  sm:text-headline-lg">
             {listing ? (
               <>
-                Refine this <span className="italic text-forest dark:text-sun">listing.</span>
+                Refine this <span className="italic text-primary ">listing.</span>
               </>
             ) : (
               <>
-                Add land to your <span className="italic text-forest dark:text-sun">workspace.</span>
+                Add land to your <span className="italic text-primary ">workspace.</span>
               </>
             )}
           </h2>
@@ -319,18 +320,24 @@ export function ListingEditor({
                     aria-label={`Use photo ${image.split('/').pop()}`}
                     aria-pressed={selected}
                     className={cn(
-                      'relative aspect-[4/3] overflow-hidden rounded-lg border-2 transition',
+ 'relative aspect-[4/3] overflow-hidden rounded-lg border-2 transition',
                       selected
-                        ? 'border-forest dark:border-sun'
+                        ? 'border-primary '
                         : 'border-transparent opacity-75 hover:opacity-100',
                     )}
                     key={image}
                     onClick={() => update('image', image)}
                     type="button"
                   >
-                    <img alt="" className="h-full w-full object-cover" src={image} />
+                    <img
+                      alt=""
+                      className="h-full w-full object-cover"
+                      sizes="(min-width: 640px) 96px, 30vw"
+                      src={image}
+                      srcSet={imageSrcSet(image)}
+                    />
                     {selected && (
-                      <span className="absolute inset-0 bg-forest/15 ring-1 ring-inset ring-white/40" />
+                      <span className="absolute inset-0 bg-primary-container ring-1 ring-inset ring-white/40" />
                     )}
                   </button>
                 );
@@ -340,13 +347,13 @@ export function ListingEditor({
         </div>
 
         {!valid && (
-          <p className="mt-4 flex items-center gap-1.5 text-[9.5px] font-medium text-ink/35 dark:text-canvas/30">
+          <p className="mt-4 flex items-center gap-1.5 text-label-sm font-medium text-on-surface-variant ">
             <ImagePlus className="size-3" strokeWidth={1.8} />
             Add a title, city, barangay, price, and area to continue.
           </p>
         )}
 
-        <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-ink/[0.07] pt-5 dark:border-white/[0.07] sm:flex-row sm:justify-between">
+        <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-5  sm:flex-row sm:justify-between">
           <Button onClick={onClose} type="button" variant="ghost">
             Cancel
           </Button>
@@ -373,7 +380,7 @@ export function ListingEditor({
           </div>
         </div>
 
-        <p className="mt-3 text-center text-[9px] leading-relaxed text-ink/30 dark:text-canvas/25">
+        <p className="mt-3 text-center text-label-sm leading-relaxed text-on-surface-variant ">
           Prototype workspace — saves live in this browser session and do not alter the public catalog.
         </p>
       </form>

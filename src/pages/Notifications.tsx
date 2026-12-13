@@ -18,6 +18,7 @@ import { useNotifications } from '../context/NotificationsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
+import { SessionNote } from '../components/SessionNote';
 
 type Filter = 'all' | 'unread' | NotificationType;
 
@@ -37,22 +38,22 @@ const TYPE_META: Record<
   visit: {
     icon: CalendarDays,
     label: 'Visit',
-    iconClass: 'bg-forest/[0.08] text-forest dark:bg-sun/10 dark:text-sun',
+    iconClass: 'bg-primary-container text-primary ',
   },
   listing: {
     icon: Tag,
     label: 'Listing',
-    iconClass: 'bg-clay/[0.1] text-clay dark:bg-clay/15 dark:text-[#E7A88D]',
+    iconClass: 'bg-secondary/[0.1] text-tertiary ',
   },
   message: {
     icon: MessageCircle,
     label: 'Message',
-    iconClass: 'bg-sage/40 text-forest dark:bg-sage/10 dark:text-sage',
+    iconClass: 'bg-primary-container/40 text-primary ',
   },
   system: {
     icon: ShieldCheck,
     label: 'System',
-    iconClass: 'bg-ink/[0.05] text-ink/60 dark:bg-white/[0.06] dark:text-canvas/60',
+    iconClass: 'bg-surface-container text-on-surface-variant ',
   },
 };
 
@@ -75,7 +76,7 @@ function emptyCopy(filter: Filter) {
       eyebrow: 'Inbox zero',
       title: 'No notifications yet.',
       description:
-        'Price changes, viewing updates, and advisor replies will gather here as you browse the island.',
+ 'Price changes, visit updates, and KSN advisor replies will gather here as you browse the island.',
     };
   }
   const label = FILTERS.find((item) => item.value === filter)?.label.toLowerCase() ?? 'new';
@@ -121,20 +122,20 @@ export function Notifications() {
     <div className="container-wide pb-20 pt-4 sm:pt-9">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end sm:gap-5">
         <div className="min-w-0 max-w-2xl">
-          <p className="eyebrow text-moss dark:text-sage">Your activity</p>
-          <h1 className="mt-3 text-balance font-display text-[2rem] leading-[0.96] tracking-[-0.045em] text-ink dark:text-canvas sm:text-[3.2rem] sm:leading-[0.98]">
+          <p className="eyebrow text-on-surface-variant ">Your activity</p>
+          <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:text-display-lg">
             Notifications{' '}
-            <span className="italic text-moss dark:text-sage">in one place.</span>
+            <span className="italic text-on-surface-variant ">in one place.</span>
           </h1>
-          <p className="mt-2.5 hidden max-w-xl text-[12.5px] leading-relaxed text-ink/50 dark:text-canvas/45 sm:mt-3 sm:block">
-            Price changes on saved parcels, viewing updates, and advisor replies — collected here
+          <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-3 sm:block">
+            Price changes on saved parcels, visit updates, and KSN advisor replies — collected here
             for this browser session.
           </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3.5 text-[11px] font-bold text-ink/55 shadow-sm dark:border-white/10 dark:bg-night-card dark:text-canvas/55">
-            <Bell className="size-3.5 text-clay" strokeWidth={1.9} />
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant ">
+            <Bell className="size-3.5 text-tertiary" strokeWidth={1.9} />
             {unreadCount} unread
           </span>
           <Button disabled={unreadCount === 0} onClick={handleMarkAll} size="md" variant="outline">
@@ -152,10 +153,10 @@ export function Notifications() {
             <button
               aria-pressed={active}
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[10.5px] font-semibold transition-colors',
+ 'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-label-md font-semibold transition-colors',
                 active
-                  ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                  : 'border-ink/10 bg-white text-ink/55 hover:border-forest/25 hover:text-forest dark:border-white/10 dark:bg-white/[0.04] dark:text-canvas/50 dark:hover:border-sun/30 dark:hover:text-sun',
+                  ? 'border-primary bg-primary text-on-primary '
+                  : 'border-outline-variant bg-surface-low text-on-surface-variant hover:border-primary/30 hover:text-primary ',
               )}
               key={value}
               onClick={() => setFilter(value)}
@@ -164,10 +165,10 @@ export function Notifications() {
               {label}
               <span
                 className={cn(
-                  'grid min-w-[16px] place-items-center rounded-full px-1 py-0.5 text-[8.5px] font-bold leading-none',
+ 'grid min-w-[16px] place-items-center rounded-full px-1 py-0.5 text-label-sm font-bold leading-none',
                   active
-                    ? 'bg-white/20 text-white dark:bg-forest-950/15 dark:text-forest-950'
-                    : 'bg-ink/[0.06] text-ink/40 dark:bg-white/[0.08] dark:text-canvas/40',
+                    ? 'bg-surface-low/20 text-white '
+                    : 'bg-surface-container text-on-surface-variant ',
                 )}
               >
                 {count}
@@ -183,7 +184,7 @@ export function Notifications() {
             action={
               filter === 'unread' || filter === 'all' ? (
                 <Link className={buttonStyles('primary', 'md')} to="/listings">
-                  Explore the collection
+                  Browse listings
                   <ArrowRight className="size-4" strokeWidth={1.8} />
                 </Link>
               ) : (
@@ -197,7 +198,7 @@ export function Notifications() {
             title={empty.title}
           />
         ) : (
-          <ul className="overflow-hidden rounded-[1.5rem] border border-ink/[0.08] bg-white shadow-card divide-y divide-ink/[0.06] dark:border-white/[0.08] dark:bg-night-card dark:divide-white/[0.06]">
+          <ul className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low  divide-y divide-outline-variant ">
             {visible.map((notification) => {
               const meta = TYPE_META[notification.type];
               const Icon = meta.icon;
@@ -206,8 +207,8 @@ export function Notifications() {
               return (
                 <li
                   className={cn(
-                    'group relative transition-colors',
-                    !notification.read && 'bg-forest/[0.03] dark:bg-sun/[0.035]',
+ 'group relative transition-colors',
+                    !notification.read && 'bg-primary-container ',
                   )}
                   key={notification.id}
                 >
@@ -218,7 +219,7 @@ export function Notifications() {
                   >
                     <span
                       className={cn(
-                        'mt-0.5 grid size-9 shrink-0 place-items-center rounded-full',
+ 'mt-0.5 grid size-9 shrink-0 place-items-center rounded-full',
                         meta.iconClass,
                       )}
                     >
@@ -228,24 +229,24 @@ export function Notifications() {
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span
                           className={cn(
-                            'text-[12.5px] leading-snug',
+ 'text-body-md leading-snug',
                             notification.read
-                              ? 'font-semibold text-ink/70 dark:text-canvas/65'
-                              : 'font-bold text-ink dark:text-canvas',
+                              ? 'font-semibold text-on-surface-variant '
+                              : 'font-bold text-on-surface ',
                           )}
                         >
                           {notification.title}
                         </span>
                         {!notification.read && (
-                          <span className="size-1.5 shrink-0 rounded-full bg-clay" />
+                          <span className="size-1.5 shrink-0 rounded-full bg-secondary" />
                         )}
                       </span>
-                      <span className="mt-1 block text-[11.5px] leading-relaxed text-ink/45 dark:text-canvas/40">
+                      <span className="mt-1 block text-body-md leading-relaxed text-on-surface-variant ">
                         {notification.body}
                       </span>
-                      <span className="mt-1.5 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.1em] text-ink/30 dark:text-canvas/25">
+                      <span className="mt-1.5 flex items-center gap-1.5 text-label-sm font-semibold uppercase  text-on-surface-variant ">
                         {meta.label}
-                        <span className="size-0.5 rounded-full bg-ink/25 dark:bg-canvas/25" />
+                        <span className="size-0.5 rounded-full bg-on-surface/25 " />
                         <time dateTime={notification.createdAt}>
                           {formatRelativeTime(notification.createdAt)}
                         </time>
@@ -254,7 +255,7 @@ export function Notifications() {
                   </Link>
                   <button
                     aria-label={`Dismiss: ${notification.title}`}
-                    className="absolute right-2.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink/25 transition hover:bg-ink/5 hover:text-clay focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest sm:opacity-0 sm:group-hover:opacity-100 dark:text-canvas/25 dark:hover:bg-white/5 dark:hover:text-[#E7A88D] dark:focus-visible:ring-sun"
+                    className="absolute right-2.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-surface-container hover:text-tertiary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:opacity-0 sm:group-hover:opacity-100 "
                     onClick={() => {
                       dismissNotification(notification.id);
                       showToast('Notification dismissed.', 'info');
@@ -270,10 +271,7 @@ export function Notifications() {
         )}
       </div>
 
-      <p className="mt-4 text-[9.5px] leading-relaxed text-ink/30 dark:text-canvas/25">
-        Prototype only — notifications are simulated in this browser session and reset when you
-        refresh.
-      </p>
+      <SessionNote className="mt-4" />
     </div>
   );
 }

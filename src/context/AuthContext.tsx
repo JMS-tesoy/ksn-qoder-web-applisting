@@ -10,6 +10,7 @@ import {
 import type { AccountIntent, UserPreferences, UserProfile } from '../types';
 
 export const DEMO_EMAIL = 'maria@example.com';
+export const AGENT_DEMO_EMAIL = 'maya@ksnland.ph';
 
 export interface SignUpInput {
   name: string;
@@ -54,12 +55,34 @@ function createDemoProfile(): UserProfile {
     avatarTone: 'forest',
     memberSince: '2026-08-18',
     verified: true,
+    role: 'buyer',
     intent: 'home',
     preferences: {
       ...defaultPreferences,
       propertyTypes: ['Residential Lot', 'Hillside Lot', 'Farm Lot'],
       minBudget: 2_500_000,
       maxBudget: 9_000_000,
+      contactPreference: 'either',
+    },
+  };
+}
+
+function createAgentDemoProfile(): UserProfile {
+  return {
+    id: 'account-demo-maya',
+    name: 'Maya Villanueva',
+    email: AGENT_DEMO_EMAIL,
+    phone: '+63 917 555 0142',
+    location: 'Bacolod City, Negros Occidental',
+    bio: 'Senior Land Advisor at KSN Land Co., stewarding hillside, farm, and coastal parcels across Negros Occidental.',
+    avatarTone: 'clay',
+    memberSince: '2024-03-02',
+    verified: true,
+    role: 'agent',
+    intent: 'browsing',
+    preferences: {
+      ...defaultPreferences,
+      propertyTypes: [...defaultPreferences.propertyTypes],
       contactPreference: 'either',
     },
   };
@@ -85,6 +108,7 @@ function createAccountFromEmail(emailInput: string): UserProfile {
     avatarTone: 'forest',
     memberSince: new Date().toISOString().slice(0, 10),
     verified: false,
+    role: 'buyer',
     intent: 'browsing',
     preferences: {
       ...defaultPreferences,
@@ -100,7 +124,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const accountsRef = useRef<Map<string, UserProfile> | null>(null);
 
   if (!accountsRef.current) {
-    accountsRef.current = new Map([[DEMO_EMAIL, createDemoProfile()]]);
+    accountsRef.current = new Map([
+      [DEMO_EMAIL, createDemoProfile()],
+      [AGENT_DEMO_EMAIL, createAgentDemoProfile()],
+    ]);
   }
 
   const persistAccount = useCallback((profile: UserProfile, previousEmail?: string) => {
@@ -136,6 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         avatarTone: 'forest',
         memberSince: new Date().toISOString().slice(0, 10),
         verified: false,
+        role: 'buyer',
         intent: input.intent,
         preferences: {
           ...defaultPreferences,

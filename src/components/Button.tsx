@@ -11,19 +11,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function buttonStyles(variant: Variant = 'primary', size: Size = 'md', className?: string) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-[-0.01em] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none disabled:opacity-50 active:scale-[0.985] dark:focus-visible:ring-sun dark:focus-visible:ring-offset-night',
+ 'inline-flex items-center justify-center gap-2 rounded-xl font-semibold tracking-normal transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
     {
-      'bg-forest text-canvas shadow-sm hover:bg-forest-700 hover:shadow-md dark:bg-forest-100 dark:text-forest-950 dark:hover:bg-white':
+ 'bg-primary text-on-primary hover:bg-primary/90':
         variant === 'primary',
-      'bg-clay text-white shadow-sm hover:bg-clay-dark hover:shadow-md': variant === 'clay',
-      'border border-ink/15 bg-transparent text-ink hover:border-forest hover:bg-forest/[0.04] dark:border-white/15 dark:text-canvas dark:hover:border-sun/40 dark:hover:bg-white/5':
+ 'bg-secondary-container text-on-secondary-container hover:bg-secondary-container/90':
+        variant === 'clay',
+ 'border border-outline-variant bg-transparent text-primary hover:bg-surface-container':
         variant === 'outline',
-      'text-ink hover:bg-ink/[0.05] dark:text-canvas dark:hover:bg-white/[0.06]': variant === 'ghost',
-      'border border-ink/5 bg-white text-forest shadow-sm hover:bg-canvas dark:border-white/10 dark:bg-night-raised dark:text-canvas dark:hover:bg-white/[0.07]':
+ 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface':
+        variant === 'ghost',
+ 'border border-outline-variant bg-surface text-primary hover:bg-surface-container':
         variant === 'white',
-      'h-9 px-4 text-xs': size === 'sm',
-      'h-11 px-5 text-[13px]': size === 'md',
-      'h-[52px] px-7 text-sm': size === 'lg',
+ 'h-11 px-4 text-label-md': size === 'sm',
+ 'h-[52px] px-4 text-label-lg': size === 'md',
+ 'h-[52px] px-6 text-label-lg': size === 'lg',
     },
     className,
   );

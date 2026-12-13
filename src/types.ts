@@ -130,6 +130,8 @@ export interface Reservation {
 
 export type AccountIntent = 'home' | 'investment' | 'farm' | 'browsing';
 
+export type AccountRole = 'buyer' | 'agent';
+
 export type AvatarTone = 'forest' | 'clay' | 'sun' | 'moss' | 'sage';
 
 export type ContactPreference = 'email' | 'phone' | 'either';
@@ -155,6 +157,7 @@ export interface UserProfile {
   avatarTone: AvatarTone;
   memberSince: string;
   verified: boolean;
+  role: AccountRole;
   intent: AccountIntent;
   preferences: UserPreferences;
 }

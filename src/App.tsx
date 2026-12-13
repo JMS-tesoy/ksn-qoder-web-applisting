@@ -12,6 +12,7 @@ import { SellerModalProvider } from './context/SellerModalContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { ViewingsProvider } from './context/ViewingsContext';
+import { AgentRouteGate } from './components/AgentRouteGate';
 import { Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Account } from './pages/Account';
@@ -69,8 +70,10 @@ export function App() {
                                     <Route element={<OfferDetail />} path="offers/:reference" />
                                     <Route element={<Messages />} path="messages" />
                                     <Route element={<Notifications />} path="notifications" />
-                                    <Route element={<AgentDashboard />} path="agent" />
-                                    <Route element={<AgentLeads />} path="agent/leads" />
+                                    <Route element={<AgentRouteGate />}>
+                                      <Route element={<AgentDashboard />} path="agent" />
+                                      <Route element={<AgentLeads />} path="agent/leads" />
+                                    </Route>
                                     <Route element={<Login />} path="login" />
                                     <Route element={<Signup />} path="signup" />
                                     <Route element={<Account />} path="account" />

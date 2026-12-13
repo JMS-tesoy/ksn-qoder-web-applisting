@@ -1,12 +1,12 @@
 import type { PropertyType } from '../types';
 
 export const PROPERTY_DOT: Record<PropertyType, string> = {
-  'Residential Lot': 'bg-forest-400 dark:bg-forest-300',
-  'Farm Lot': 'bg-sun',
-  Beachfront: 'bg-sky-500',
-  'Commercial Lot': 'bg-clay',
-  'Hillside Lot': 'bg-moss',
-  'Agricultural Land': 'bg-lime-600',
+  'Residential Lot': 'bg-primary',
+  'Farm Lot': 'bg-secondary',
+  Beachfront: 'bg-tertiary',
+  'Commercial Lot': 'bg-outline',
+  'Hillside Lot': 'bg-primary-container',
+  'Agricultural Land': 'bg-on-secondary-container',
 };
 
 export function titleStatusShort(status: string): string {

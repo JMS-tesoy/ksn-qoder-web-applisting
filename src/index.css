@@ -3,6 +3,64 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --background: 255 255 255;
+    --surface: 255 255 255;
+    --surface-low: 246 247 244;
+    --surface-container: 237 238 235;
+    --surface-high: 226 227 224;
+    --on-surface: 25 28 27;
+    --on-surface-variant: 64 73 69;
+    --outline: 112 121 116;
+    --outline-variant: 192 201 195;
+    --primary: 27 77 62;
+    --on-primary: 255 255 255;
+    --primary-container: 186 238 217;
+    --on-primary-container: 0 33 23;
+    --secondary: 106 93 64;
+    --on-secondary: 255 255 255;
+    --secondary-container: 241 222 184;
+    --on-secondary-container: 58 47 22;
+    --warm-sand: 217 199 163;
+    --on-warm-sand: 35 26 4;
+    --tertiary: 76 34 28;
+    --on-tertiary: 255 255 255;
+    --error: 186 26 26;
+    --on-error: 255 255 255;
+    --error-container: 255 218 214;
+    --on-error-container: 147 0 10;
+    --deep: 0 33 23;
+  }
+
+  .dark {
+    --background: 14 20 17;
+    --surface: 20 27 22;
+    --surface-low: 24 33 27;
+    --surface-container: 29 39 31;
+    --surface-high: 37 49 41;
+    --on-surface: 227 233 228;
+    --on-surface-variant: 169 182 173;
+    --outline: 124 140 129;
+    --outline-variant: 58 72 62;
+    --primary: 143 211 179;
+    --on-primary: 6 32 22;
+    --primary-container: 29 70 52;
+    --on-primary-container: 189 239 216;
+    --secondary: 217 199 163;
+    --on-secondary: 44 36 18;
+    --secondary-container: 75 63 40;
+    --on-secondary-container: 241 222 184;
+    --warm-sand: 217 199 163;
+    --on-warm-sand: 35 26 4;
+    --tertiary: 221 186 151;
+    --on-tertiary: 35 26 20;
+    --error: 255 180 171;
+    --on-error: 105 0 5;
+    --error-container: 147 0 10;
+    --on-error-container: 255 218 214;
+    --deep: 0 33 23;
+  }
+
   html {
     color-scheme: light;
     scroll-behavior: smooth;
@@ -16,7 +74,8 @@
   }
 
   body {
-    @apply min-w-[320px] bg-canvas font-sans text-ink antialiased dark:bg-night dark:text-canvas;
+    @apply min-w-[320px] bg-background font-sans text-on-surface antialiased;
+    font-variant-numeric: tabular-nums;
     overscroll-behavior-y: none;
   }
 
@@ -26,11 +85,21 @@
   }
 
   :focus-visible {
-    outline: none;
+    outline: 2px solid rgb(var(--primary));
+    outline-offset: 2px;
+  }
+
+  .empty-illustration {
+    --illus-paper: rgb(var(--surface-low));
+    --illus-hill: rgb(var(--primary-container));
+    --illus-hill-strong: rgb(var(--secondary-container));
+    --illus-ink: rgb(var(--primary));
+    --illus-accent: rgb(var(--secondary));
+    --illus-sun: rgb(var(--warm-sand));
   }
 
   ::selection {
-    @apply bg-clay/20 text-forest dark:text-canvas;
+    @apply bg-primary-container text-on-primary-container;
   }
 
   ::-webkit-scrollbar {
@@ -39,11 +108,11 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-canvas dark:bg-night;
+    @apply bg-background;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full border-[3px] border-solid border-canvas bg-ink/20 dark:border-night dark:bg-white/15;
+    @apply rounded-full border-[3px] border-solid border-background bg-outline-variant;
   }
 }
 
@@ -53,11 +122,19 @@
   }
 
   .eyebrow {
-    @apply text-[10.5px] font-bold uppercase leading-none tracking-[0.2em];
+    @apply text-label-sm font-semibold uppercase leading-none tracking-[0.2em];
+  }
+
+  .text-muted {
+    @apply text-on-surface-variant;
+  }
+
+  .text-subtle {
+    @apply text-on-surface-variant/80;
   }
 
   .surface {
-    @apply border border-ink/[0.07] bg-white shadow-soft dark:border-white/[0.07] dark:bg-night-card;
+    @apply border border-outline-variant bg-surface-low;
   }
 
   .range-slider {
@@ -66,27 +143,16 @@
     appearance: none;
     background: linear-gradient(
         to right,
-        #1d4634 0,
-        #1d4634 var(--range-progress),
-        #e4daca var(--range-progress),
-        #e4daca 100%
+        rgb(var(--primary)) 0,
+        rgb(var(--primary)) var(--range-progress),
+        rgb(var(--outline-variant)) var(--range-progress),
+        rgb(var(--outline-variant)) 100%
       )
       center / 100% 4px no-repeat;
     border-radius: 9999px;
     cursor: pointer;
     height: 28px;
     width: 100%;
-  }
-
-  .dark .range-slider {
-    background: linear-gradient(
-        to right,
-        #dfb35f 0,
-        #dfb35f var(--range-progress),
-        #2a3a2f var(--range-progress),
-        #2a3a2f 100%
-      )
-      center / 100% 4px no-repeat;
   }
 
   .range-slider::-webkit-slider-runnable-track {
@@ -104,50 +170,35 @@
   .range-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    background: #f7f3ea;
-    border: 3px solid #1d4634;
+    background: rgb(var(--surface));
+    border: 3px solid rgb(var(--primary));
     border-radius: 9999px;
-    box-shadow: 0 2px 8px rgba(24, 34, 27, 0.2);
     height: 19px;
     margin-top: -7.5px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.12s ease-out;
     width: 19px;
   }
 
-  .dark .range-slider::-webkit-slider-thumb {
-    background: #dfb35f;
-    border-color: #0e1c16;
-  }
-
   .range-slider::-moz-range-thumb {
-    background: #f7f3ea;
-    border: 3px solid #1d4634;
+    background: rgb(var(--surface));
+    border: 3px solid rgb(var(--primary));
     border-radius: 9999px;
-    box-shadow: 0 2px 8px rgba(24, 34, 27, 0.2);
     height: 13px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.12s ease-out;
     width: 13px;
   }
 
-  .dark .range-slider::-moz-range-thumb {
-    background: #dfb35f;
-    border-color: #0e1c16;
-  }
-
-  .range-slider:hover::-webkit-slider-thumb {
-    transform: scale(1.08);
-  }
-
   .range-slider:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px rgba(29, 70, 52, 0.15);
-  }
-
-  .dark .range-slider:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px rgba(223, 179, 95, 0.15);
+    box-shadow: 0 0 0 4px rgb(var(--primary) / 0.15);
   }
 }
 
 @layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
   .text-balance {
     text-wrap: balance;
   }
@@ -159,10 +210,6 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
-  }
-
-  .mask-fade-right {
-    mask-image: linear-gradient(to right, black 82%, transparent 100%);
   }
 
   .pb-safe {

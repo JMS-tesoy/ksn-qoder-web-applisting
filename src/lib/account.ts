@@ -1,19 +1,19 @@
 import type { AccountIntent, AvatarTone, PropertyType, UserProfile } from '../types';
 
 export const AVATAR_TONES: Array<{ value: AvatarTone; label: string; className: string }> = [
-  { value: 'forest', label: 'Forest', className: 'bg-forest text-canvas' },
-  { value: 'clay', label: 'Clay', className: 'bg-clay text-white' },
-  { value: 'sun', label: 'Sun', className: 'bg-sun text-forest-950' },
-  { value: 'moss', label: 'Moss', className: 'bg-moss text-white' },
-  { value: 'sage', label: 'Sage', className: 'bg-sage text-forest-950' },
+  { value: 'forest', label: 'Forest', className: 'bg-primary text-on-primary' },
+  { value: 'clay', label: 'Clay', className: 'bg-secondary text-on-secondary' },
+  { value: 'sun', label: 'Sun', className: 'bg-warm-sand text-deep' },
+  { value: 'moss', label: 'Moss', className: 'bg-outline text-surface' },
+  { value: 'sage', label: 'Sage', className: 'bg-primary-container text-on-primary-container' },
 ];
 
 export const AVATAR_TONE_CLASSES: Record<AvatarTone, string> = {
-  forest: 'bg-forest text-canvas',
-  clay: 'bg-clay text-white',
-  sun: 'bg-sun text-forest-950',
-  moss: 'bg-moss text-white',
-  sage: 'bg-sage text-forest-950',
+  forest: 'bg-primary text-on-primary',
+  clay: 'bg-secondary text-on-secondary',
+  sun: 'bg-warm-sand text-deep',
+  moss: 'bg-outline text-surface',
+  sage: 'bg-primary-container text-on-primary-container',
 };
 
 export const INTENT_LABELS: Record<AccountIntent, string> = {

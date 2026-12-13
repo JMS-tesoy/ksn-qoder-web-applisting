@@ -29,7 +29,7 @@ import { Button } from '../Button';
 
 export function MobileAccountMenu() {
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { count } = useFavorites();
   const { unreadCount: messageCount } = useMessages();
   const { unreadCount: notificationCount } = useNotifications();
@@ -44,8 +44,12 @@ export function MobileAccountMenu() {
     { label: 'Notifications', to: '/notifications', icon: Bell, count: notificationCount },
     { label: 'Reservations', to: '/reservations', icon: FileCheck2, count: reservationCount },
     { label: 'Offers', to: '/offers', icon: Handshake, count: offerCount },
-    { label: 'Agent workspace', to: '/agent', icon: Briefcase },
-    { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+    ...(user?.role === 'agent'
+      ? [
+          { label: 'Agent workspace', to: '/agent', icon: Briefcase },
+          { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+        ]
+      : []),
     { label: 'Compare lots', to: '/compare', icon: Scale },
     { label: 'Saved', to: '/favorites', icon: Heart, count },
     { label: 'Buying guide', to: '/guide', icon: BookOpen },
@@ -60,25 +64,25 @@ export function MobileAccountMenu() {
 
   return (
     <div className="lg:hidden">
-      <div className="overflow-hidden rounded-2xl border border-ink/[0.08] bg-white shadow-card dark:border-white/[0.08] dark:bg-night-card">
-        <p className="border-b border-ink/[0.06] px-4 py-2.5 text-[9px] font-bold uppercase tracking-[0.13em] text-ink/35 dark:border-white/[0.06] dark:text-canvas/30">
+      <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface">
+        <p className="border-b border-outline-variant px-4 py-2.5 text-label-sm font-semibold uppercase text-on-surface-variant">
           More in your workspace
         </p>
-        <ul className="divide-y divide-ink/[0.05] dark:divide-white/[0.05]">
+        <ul className="divide-y divide-outline-variant">
           {links.map(({ label, to, icon: Icon, count: badgeCount }) => (
             <li key={label}>
               <Link
-                className="flex min-h-[44px] items-center gap-3 px-4 py-2.5 text-[12px] font-semibold text-ink/65 transition-colors hover:bg-canvas hover:text-ink dark:text-canvas/60 dark:hover:bg-white/[0.03] dark:hover:text-canvas"
+                className="flex min-h-[44px] items-center gap-3 px-4 py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface"
                 to={to}
               >
-                <Icon className="size-4 text-ink/35 dark:text-canvas/30" strokeWidth={1.8} />
+                <Icon className="size-4 text-on-surface-variant" strokeWidth={1.8} />
                 <span className="flex-1">{label}</span>
                 {Boolean(badgeCount) && (
-                  <span className="grid min-w-[18px] place-items-center rounded-full bg-forest/[0.07] px-1.5 py-0.5 text-[8.5px] font-bold text-forest dark:bg-sun/10 dark:text-sun">
+                  <span className="grid min-w-[18px] place-items-center rounded-full bg-primary-container px-1.5 py-0.5 text-label-sm font-semibold text-on-primary-container">
                     {badgeCount}
                   </span>
                 )}
-                <ChevronRight className="size-3.5 text-ink/25 dark:text-canvas/20" strokeWidth={1.9} />
+                <ChevronRight className="size-3.5 text-on-surface-variant" strokeWidth={1.9} />
               </Link>
             </li>
           ))}
@@ -92,7 +96,7 @@ export function MobileAccountMenu() {
         </Button>
         <button
           className={cn(
-            'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-ink/10 px-4 text-[11px] font-semibold text-ink/50 transition hover:border-clay/30 hover:text-clay dark:border-white/10 dark:text-canvas/45 dark:hover:border-clay/30 dark:hover:text-[#E7A88D]',
+ 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-outline-variant px-4 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-error-container hover:text-on-error-container',
           )}
           onClick={handleSignOut}
           type="button"

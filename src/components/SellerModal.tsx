@@ -30,28 +30,27 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
   return (
     <Modal className="sm:max-w-[620px]" label="List your land with KSN" onClose={onClose} open={open}>
       <div className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-sun/15 blur-3xl dark:bg-sun/10" />
         <div className="relative p-6 sm:p-8">
           {submitted ? (
             <div className="py-8 text-center">
-              <div className="mx-auto grid size-16 place-items-center rounded-full bg-forest/[0.08] text-forest dark:bg-sun/10 dark:text-sun">
+              <div className="mx-auto grid size-16 place-items-center rounded-full bg-primary-container text-primary ">
                 <CalendarCheck2 className="size-7" strokeWidth={1.6} />
               </div>
-              <p className="eyebrow mt-6 flex justify-center text-center text-moss dark:text-sage">Request received</p>
-              <h2 className="mx-auto mt-3 max-w-md font-display text-[2.2rem] leading-[1.02] tracking-[-0.04em] text-ink dark:text-canvas">
+              <p className="eyebrow mt-6 flex justify-center text-center text-on-surface-variant ">Request received</p>
+              <h2 className="mx-auto mt-3 max-w-md font-display text-headline-lg   text-on-surface ">
                 Your land is on our radar{name ? `, ${name.split(' ')[0]}` : ''}.
               </h2>
-              <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-ink/55 dark:text-canvas/50">
+              <p className="mx-auto mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
                 A local advisor will reach out within one business day to arrange a walk-through and prepare a
                 complimentary valuation.
               </p>
-              <div className="mx-auto mt-6 flex max-w-sm items-center gap-3 rounded-2xl bg-canvas p-4 text-left dark:bg-white/[0.04]">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-forest shadow-sm dark:bg-night-raised dark:text-sun">
+              <div className="mx-auto mt-6 flex max-w-sm items-center gap-3 rounded-2xl bg-surface-container p-4 text-left ">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-low text-primary ">
                   <MapPin className="size-[18px]" strokeWidth={1.8} />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold text-ink dark:text-canvas">{city || 'Negros Island'}</p>
-                  <p className="mt-0.5 text-[11px] text-ink/45 dark:text-canvas/40">
+                  <p className="text-xs font-semibold text-on-surface ">{city || 'Negros Island'}</p>
+                  <p className="mt-0.5 text-body-md text-on-surface-variant ">
                     Complimentary title &amp; boundary pre-check included
                   </p>
                 </div>
@@ -64,11 +63,11 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
           ) : (
             <>
               <div className="pr-10">
-                <p className="eyebrow text-moss dark:text-sage">For landowners</p>
-                <h2 className="mt-3 font-display text-[2.25rem] leading-[1] tracking-[-0.045em] text-ink dark:text-canvas">
+                <p className="eyebrow text-on-surface-variant ">For landowners</p>
+                <h2 className="mt-3 font-display text-headline-lg   text-on-surface ">
                   List your land with KSN.
                 </h2>
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/55 dark:text-canvas/50">
+                <p className="mt-3 max-w-md text-body-md leading-relaxed text-on-surface-variant ">
                   Tell us a little about your property. We&apos;ll handle the title check, photography, and the search
                   for the right buyer.
                 </p>
@@ -77,10 +76,10 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
                 {['Free valuation', 'No upfront fee', 'Local buyers'].map((item) => (
                   <span
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink/60 dark:text-canvas/55"
+                    className="inline-flex items-center gap-1.5 text-body-md font-semibold text-on-surface-variant "
                     key={item}
                   >
-                    <span className="grid size-4 place-items-center rounded-full bg-forest/10 text-forest dark:bg-sun/10 dark:text-sun">
+                    <span className="grid size-4 place-items-center rounded-full bg-primary-container text-primary ">
                       <Check className="size-2.5" strokeWidth={2.5} />
                     </span>
                     {item}
@@ -138,7 +137,7 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/35 dark:text-canvas/35" />
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant " />
                     </div>
                   </div>
                   <div>
@@ -156,7 +155,7 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/35 dark:text-canvas/35" />
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant " />
                     </div>
                   </div>
                 </div>
@@ -186,7 +185,7 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                   <ArrowRight className="size-4" strokeWidth={1.8} />
                 </Button>
 
-                <p className="flex items-center justify-center gap-1.5 text-center text-[10px] leading-relaxed text-ink/35 dark:text-canvas/30">
+                <p className="flex items-center justify-center gap-1.5 text-center text-label-md leading-relaxed text-on-surface-variant ">
                   <ShieldCheck className="size-3" />
                   Your details stay private. No obligation, no listing fee until sold.
                 </p>

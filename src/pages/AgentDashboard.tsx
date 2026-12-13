@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -49,7 +49,7 @@ const STATUS_ORDER: Record<AgentListingStatus, number> = {
 };
 
 const actionClass =
-  'grid size-10 place-items-center rounded-full border border-ink/10 text-ink/45 transition hover:border-forest/30 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:border-white/10 dark:text-canvas/40 dark:hover:border-sun/30 dark:hover:text-sun dark:focus-visible:ring-sun sm:size-8';
+ 'grid size-10 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary      sm:size-8';
 
 export function AgentDashboard() {
   usePageTitle('Agent workspace');
@@ -107,9 +107,7 @@ export function AgentDashboard() {
     [agentListings],
   );
 
-  if (!user) {
-    return <Navigate replace state={{ from: '/agent' }} to="/login" />;
-  }
+  if (!user) return null;
 
   const openCreate = () => {
     setEditing(null);
@@ -158,18 +156,18 @@ export function AgentDashboard() {
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <p className="eyebrow text-moss dark:text-sage">Agent workspace</p>
-              <span className="inline-flex items-center gap-1 rounded-full border border-forest/15 bg-forest/[0.05] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-forest dark:border-sun/20 dark:bg-sun/[0.07] dark:text-sun">
+              <p className="eyebrow text-on-surface-variant ">Agent workspace</p>
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-primary-container px-2.5 py-1 text-label-sm font-bold uppercase  text-primary ">
                 <ShieldCheck className="size-3" strokeWidth={2} />
-                Demo steward · {firstName}
+                Signed in · {firstName}
               </span>
             </div>
-            <h1 className="mt-3 text-balance font-display text-[2rem] leading-[0.98] tracking-[-0.045em] text-ink dark:text-canvas sm:text-[3.2rem]">
-              Your parcels, <span className="italic text-moss dark:text-sage">in hand.</span>
+            <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:text-display-lg">
+              Your parcels, <span className="italic text-on-surface-variant ">in hand.</span>
             </h1>
-            <p className="mt-3 hidden max-w-xl text-[12.5px] leading-relaxed text-ink/50 dark:text-canvas/45 sm:block">
-              Publish, pause, and close the listings you steward. Engagement numbers are simulated
-              for this prototype workspace.
+            <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:block">
+              Publish, pause, and close your listings. Engagement numbers are simulated in this
+              session.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
@@ -184,13 +182,13 @@ export function AgentDashboard() {
               <Inbox className="size-3.5" strokeWidth={1.9} />
               Leads inbox
               {leadCount > 0 && (
-                <span className="grid min-w-[16px] place-items-center rounded-full bg-clay px-1 py-0.5 text-[8px] font-bold leading-none text-white">
+                <span className="grid min-w-[16px] place-items-center rounded-full bg-tertiary px-1 py-0.5 text-label-sm font-bold leading-none text-on-tertiary">
                   {leadCount}
                 </span>
               )}
             </Link>
             <Link
-              className="inline-flex items-center justify-center gap-1.5 py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-forest/70 transition hover:text-forest dark:text-sun/70 dark:hover:text-sun sm:hidden"
+              className="inline-flex items-center justify-center gap-1.5 py-2 text-label-md font-bold uppercase  text-primary/70 transition hover:text-primary   sm:hidden"
               to="/listings"
             >
               View public catalog
@@ -226,22 +224,22 @@ export function AgentDashboard() {
             {
               icon: CalendarDays,
               value: totals.viewings,
-              label: 'Viewings booked',
-              note: 'Walk-through requests',
+              label: 'Visits booked',
+              note: 'Visit requests',
             },
           ].map(({ icon: Icon, value, label, note }) => (
             <div
-              className="rounded-[1.3rem] border border-ink/[0.08] bg-white p-3 shadow-card dark:border-white/[0.08] dark:bg-night-card sm:p-5"
+              className="rounded-2xl border border-outline-variant bg-surface-low p-3    sm:p-5"
               key={label}
             >
-              <Icon className="size-3.5 text-moss dark:text-sage" strokeWidth={1.9} />
-              <p className="mt-2 font-display text-[1.45rem] leading-none tracking-[-0.03em] text-ink dark:text-canvas sm:mt-2.5 sm:text-[1.7rem]">
+              <Icon className="size-3.5 text-on-surface-variant " strokeWidth={1.9} />
+              <p className="mt-2 font-display text-headline-sm leading-none  text-on-surface  sm:mt-2.5 sm:text-headline-md">
                 {value}
               </p>
-              <p className="mt-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-ink/35 dark:text-canvas/30">
+              <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                 {label}
               </p>
-              <p className="mt-1 hidden text-[9.5px] text-ink/35 dark:text-canvas/30 sm:block">{note}</p>
+              <p className="mt-1 hidden text-label-sm text-on-surface-variant  sm:block">{note}</p>
             </div>
           ))}
         </div>
@@ -250,10 +248,10 @@ export function AgentDashboard() {
           <section className="min-w-0">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="font-display text-[1.3rem] tracking-[-0.02em] text-ink dark:text-canvas sm:text-[1.5rem]">
+                <h2 className="font-display text-headline-sm  text-on-surface  sm:text-headline-md">
                   Your parcels
                 </h2>
-                <p className="mt-1 text-[10px] text-ink/35 dark:text-canvas/30">
+                <p className="mt-1 text-label-md text-on-surface-variant ">
                   Everything in this session workspace · {counts.all}{' '}
                   {counts.all === 1 ? 'listing' : 'listings'}
                 </p>
@@ -265,10 +263,10 @@ export function AgentDashboard() {
                     <button
                       aria-pressed={active}
                       className={cn(
-                        'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[10px] font-bold transition',
+ 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-label-md font-bold transition',
                         active
-                          ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                          : 'border-ink/10 text-ink/45 hover:border-forest/30 hover:text-forest dark:border-white/10 dark:text-canvas/40 dark:hover:border-sun/30 dark:hover:text-sun',
+                          ? 'border-primary bg-primary text-on-primary '
+                          : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary ',
                       )}
                       key={option.value}
                       onClick={() => setFilter(option.value)}
@@ -277,10 +275,10 @@ export function AgentDashboard() {
                       {option.label}
                       <span
                         className={cn(
-                          'grid min-w-[16px] place-items-center rounded-full px-1 text-[8px] leading-none',
+ 'grid min-w-[16px] place-items-center rounded-full px-1 text-label-sm leading-none',
                           active
-                            ? 'bg-white/20 text-canvas dark:bg-forest-950/15 dark:text-forest-950'
-                            : 'bg-ink/[0.05] text-ink/40 dark:bg-white/[0.07] dark:text-canvas/35',
+                            ? 'bg-surface-low/20 text-white '
+                            : 'bg-surface-container text-on-surface-variant ',
                         )}
                       >
                         {counts[option.value]}
@@ -292,14 +290,14 @@ export function AgentDashboard() {
             </div>
 
             {(counts.draft > 0 || counts.paused > 0) && (
-              <div className="mt-4 rounded-2xl border border-clay/20 bg-clay/[0.05] p-3 dark:border-clay/25 dark:bg-clay/[0.08] lg:hidden">
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-clay dark:text-[#E7A88D]">
+              <div className="mt-4 rounded-2xl border border-secondary/40 bg-secondary-container p-3   lg:hidden">
+                <p className="text-label-sm font-bold uppercase  text-tertiary ">
                   Needs attention
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {counts.draft > 0 && (
                     <button
-                      className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[10.5px] font-semibold text-ink/60 shadow-sm transition hover:text-forest dark:bg-night-raised dark:text-canvas/60 dark:hover:text-sun"
+                      className="inline-flex items-center gap-1 rounded-full bg-surface-low px-3 py-1.5 text-label-md font-semibold text-on-surface-variant  transition hover:text-primary "
                       onClick={() => setFilter('draft')}
                       type="button"
                     >
@@ -308,7 +306,7 @@ export function AgentDashboard() {
                   )}
                   {counts.paused > 0 && (
                     <button
-                      className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[10.5px] font-semibold text-ink/60 shadow-sm transition hover:text-forest dark:bg-night-raised dark:text-canvas/60 dark:hover:text-sun"
+                      className="inline-flex items-center gap-1 rounded-full bg-surface-low px-3 py-1.5 text-label-md font-semibold text-on-surface-variant  transition hover:text-primary "
                       onClick={() => setFilter('paused')}
                       type="button"
                     >
@@ -334,47 +332,47 @@ export function AgentDashboard() {
                 />
               </div>
             ) : (
-              <ul className="mt-3 divide-y divide-ink/[0.06] overflow-hidden rounded-[1.4rem] border border-ink/[0.08] bg-white shadow-card dark:divide-white/[0.06] dark:border-white/[0.08] dark:bg-night-card sm:mt-5">
+              <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low     sm:mt-5">
                 {visible.map((listing) => (
                   <li
-                    className="flex flex-col gap-3 p-3 transition hover:bg-canvas/60 dark:hover:bg-white/[0.02] sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+                    className="flex flex-col gap-3 p-3 transition hover:bg-surface-container/60  sm:flex-row sm:items-center sm:gap-5 sm:p-5"
                     key={listing.id}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
-                      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-canvas dark:bg-night sm:size-20">
-                        <PropertyImage alt={listing.title} src={listing.image} />
+                      <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-surface-container  sm:size-20">
+                        <PropertyImage alt={listing.title} sizes="80px" src={listing.image} />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <AgentListingStatusBadge status={listing.status} />
-                          <span className="text-[8.5px] font-bold uppercase tracking-[0.12em] text-ink/30 dark:text-canvas/25">
+                          <span className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                             {listing.id}
                           </span>
                         </div>
-                        <h3 className="mt-1.5 truncate font-display text-[1.05rem] leading-tight tracking-[-0.02em] text-ink dark:text-canvas sm:text-[1.15rem]">
+                        <h3 className="mt-1.5 truncate font-display text-title-md leading-tight  text-on-surface  sm:text-title-md">
                           {listing.title}
                         </h3>
-                        <p className="mt-1 truncate text-[10px] text-ink/40 dark:text-canvas/35">
+                        <p className="mt-1 truncate text-label-md text-on-surface-variant ">
                           {listing.barangay}, {listing.city} · {listing.propertyType} ·{' '}
                           {formatArea(listing.areaSqm)}
                         </p>
-                        <p className="mt-1.5 text-[12px] font-bold text-forest dark:text-sun">
+                        <p className="mt-1.5 text-body-md font-bold text-primary ">
                           {formatPeso(listing.price)}
                         </p>
                       </div>
                     </div>
 
-                    <dl className="grid w-full grid-cols-3 gap-3 border-y border-ink/[0.05] py-2 text-center dark:border-white/[0.05] sm:w-[172px] sm:border-0 sm:py-0">
+                    <dl className="grid w-full grid-cols-3 gap-3 border-y border-outline-variant py-2 text-center  sm:w-[172px] sm:border-0 sm:py-0">
                       {[
                         ['Views', listing.views],
                         ['Inquiries', listing.inquiries],
-                        ['Viewings', listing.viewings],
+                        ['Visits', listing.viewings],
                       ].map(([label, value]) => (
                         <div className="flex flex-col-reverse" key={label}>
-                          <dt className="mt-0.5 text-[8px] font-bold uppercase tracking-[0.1em] text-ink/30 dark:text-canvas/25">
+                          <dt className="mt-0.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                             {label}
                           </dt>
-                          <dd className="text-[12px] font-bold text-ink dark:text-canvas">
+                          <dd className="text-body-md font-bold text-on-surface ">
                             {formatNumber(value as number)}
                           </dd>
                         </div>
@@ -444,7 +442,7 @@ export function AgentDashboard() {
                           aria-label={`Delete draft ${listing.title}`}
                           className={cn(
                             actionClass,
-                            'hover:border-clay/30 hover:text-clay dark:hover:border-clay/30 dark:hover:text-[#E7A88D]',
+ 'hover:border-secondary/40 hover:text-tertiary ',
                           )}
                           onClick={() => setConfirmAction({ kind: 'delete', listing })}
                           type="button"
@@ -460,12 +458,12 @@ export function AgentDashboard() {
           </section>
 
           <aside className="space-y-4">
-            <section className="rounded-[1.3rem] border border-ink/[0.08] bg-white p-5 shadow-card dark:border-white/[0.08] dark:bg-night-card">
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink/40 dark:text-canvas/35">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 ">
+              <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Top performers
               </h2>
               {topPerformers.length === 0 ? (
-                <p className="mt-3 text-[10.5px] leading-relaxed text-ink/40 dark:text-canvas/35">
+                <p className="mt-3 text-label-md leading-relaxed text-on-surface-variant ">
                   Publish a listing to start collecting views.
                 </p>
               ) : (
@@ -473,16 +471,16 @@ export function AgentDashboard() {
                   {topPerformers.map((listing) => (
                     <li key={listing.id}>
                       <div className="flex items-baseline justify-between gap-3">
-                        <span className="truncate text-[10.5px] font-semibold text-ink dark:text-canvas">
+                        <span className="truncate text-label-md font-semibold text-on-surface ">
                           {listing.title}
                         </span>
-                        <span className="shrink-0 text-[9.5px] font-bold text-ink/45 dark:text-canvas/40">
+                        <span className="shrink-0 text-label-sm font-bold text-on-surface-variant ">
                           {formatNumber(listing.views)} views
                         </span>
                       </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink/[0.06] dark:bg-white/[0.07]">
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-container ">
                         <div
-                          className="h-full rounded-full bg-forest dark:bg-sun"
+                          className="h-full rounded-full bg-primary "
                           style={{ width: `${Math.max(8, Math.round((listing.views / maxViews) * 100))}%` }}
                         />
                       </div>
@@ -490,18 +488,18 @@ export function AgentDashboard() {
                   ))}
                 </ul>
               )}
-              <p className="mt-4 border-t border-ink/[0.06] pt-3 text-[8.5px] leading-relaxed text-ink/30 dark:border-white/[0.06] dark:text-canvas/25">
+              <p className="mt-4 border-t border-outline-variant pt-3 text-label-sm leading-relaxed text-on-surface-variant ">
                 Engagement counts are mock data for the prototype.
               </p>
             </section>
 
-            <section className="hidden rounded-[1.3rem] border border-ink/[0.08] bg-white p-5 shadow-card dark:border-white/[0.08] dark:bg-night-card lg:block">
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink/40 dark:text-canvas/35">
+            <section className="hidden rounded-2xl border border-outline-variant bg-surface-low p-5    lg:block">
+              <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Needs attention
               </h2>
               {counts.draft + counts.paused === 0 ? (
-                <p className="mt-3 flex items-start gap-2 text-[10.5px] leading-relaxed text-ink/45 dark:text-canvas/40">
-                  <Check className="mt-0.5 size-3.5 shrink-0 text-forest dark:text-sun" strokeWidth={2.4} />
+                <p className="mt-3 flex items-start gap-2 text-label-md leading-relaxed text-on-surface-variant ">
+                  <Check className="mt-0.5 size-3.5 shrink-0 text-primary " strokeWidth={2.4} />
                   Everything is tidy — all parcels are live or closed.
                 </p>
               ) : (
@@ -509,7 +507,7 @@ export function AgentDashboard() {
                   {counts.draft > 0 && (
                     <li>
                       <button
-                        className="flex w-full items-center justify-between rounded-xl bg-canvas px-3 py-2.5 text-left text-[10.5px] font-semibold text-ink/60 transition hover:text-forest dark:bg-white/[0.04] dark:text-canvas/55 dark:hover:text-sun"
+                        className="flex w-full items-center justify-between rounded-xl bg-surface-container px-3 py-2.5 text-left text-label-md font-semibold text-on-surface-variant transition hover:text-primary "
                         onClick={() => setFilter('draft')}
                         type="button"
                       >
@@ -521,7 +519,7 @@ export function AgentDashboard() {
                   {counts.paused > 0 && (
                     <li>
                       <button
-                        className="flex w-full items-center justify-between rounded-xl bg-canvas px-3 py-2.5 text-left text-[10.5px] font-semibold text-ink/60 transition hover:text-forest dark:bg-white/[0.04] dark:text-canvas/55 dark:hover:text-sun"
+                        className="flex w-full items-center justify-between rounded-xl bg-surface-container px-3 py-2.5 text-left text-label-md font-semibold text-on-surface-variant transition hover:text-primary "
                         onClick={() => setFilter('paused')}
                         type="button"
                       >
@@ -534,7 +532,7 @@ export function AgentDashboard() {
               )}
             </section>
 
-            <p className="px-1 text-[8.5px] leading-relaxed text-ink/30 dark:text-canvas/25">
+            <p className="px-1 text-label-sm leading-relaxed text-on-surface-variant ">
               Prototype workspace — listings and statuses reset when you refresh. Public catalog
               pages remain read-only mock data.
             </p>
@@ -555,15 +553,15 @@ export function AgentDashboard() {
         open={Boolean(confirmAction)}
       >
         <div className="p-6 sm:p-8">
-          <p className="eyebrow text-clay dark:text-[#E7A88D]">
+          <p className="eyebrow text-tertiary ">
             {confirmAction?.kind === 'delete' ? 'Remove draft' : 'Close the sale'}
           </p>
-          <h2 className="mt-3 font-display text-[1.8rem] leading-[1.03] tracking-[-0.04em] text-ink dark:text-canvas">
+          <h2 className="mt-3 font-display text-headline-md   text-on-surface ">
             {confirmAction?.kind === 'delete'
               ? 'Delete this draft?'
               : `Mark ${confirmAction?.listing.title ?? 'this parcel'} sold?`}
           </h2>
-          <p className="mt-2.5 text-[12px] leading-relaxed text-ink/50 dark:text-canvas/45">
+          <p className="mt-2.5 text-body-md leading-relaxed text-on-surface-variant ">
             {confirmAction?.kind === 'delete'
               ? 'This draft will be removed from your session workspace. This cannot be undone here.'
               : 'The parcel moves to your sold history and stops collecting new inquiries in this workspace.'}

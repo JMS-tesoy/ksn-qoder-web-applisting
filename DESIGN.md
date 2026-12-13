@@ -1,0 +1,279 @@
+# KSN Land Co. — Design System
+
+Last updated: 2026-12-12
+
+Reference for the visual language used across the prototype. Values are mirrored from `tailwind.config.js`, `src/index.css`, and the shared component styles; if code and this document disagree, the code wins.
+
+## 1. Visual direction
+
+**Warm editorial minimalism with quiet-luxury land-brand character.**
+
+The interface should feel calm, local, trustworthy, and understatedly premium — closer to a boutique land advisory than a high-volume property portal.
+
+What carries that feel:
+
+- Cream paper backgrounds instead of stark white.
+- Deep forest green as the brand anchor, with terracotta and sun as warm accents.
+- Fraunces serif for display copy and Manrope for UI text.
+- Large, warm photography with dark legibility gradients.
+- Generous whitespace, oversized radii, and low-contrast borders.
+- Fine topographic line motifs and wide-tracked uppercase micro-labels.
+
+What to avoid:
+
+- Metallic gold, pure black, or glossy beveled surfaces.
+- Hard drop shadows or heavy borders.
+- Decorative gradients unrelated to imagery or legibility.
+- Serif body copy or all-caps paragraphs.
+
+## 2. Color
+
+### Core palette
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| `canvas` | `#F7F3EA` | Default page background |
+| `canvas-50` | `#FCFAF6` | Lightest cream surface |
+| `canvas-200` | `#EFE8DA` | Soft cream fill |
+| `canvas-300` | `#E4DACA` | Cream border/track |
+| `forest` | `#1D4634` | Primary brand, primary buttons, headings on light |
+| `forest-700` | `#244635` | Primary button hover |
+| `forest-950` | `#0E1C16` | Deepest green, text on pale green |
+| `clay` | `#BC6745` | Warm secondary accent |
+| `clay-light` | `#D98E6B` | Clay accent on dark backgrounds |
+| `clay-dark` | `#9B4F33` | Accessible clay fill and text |
+| `clay-700` | `#87452D` | Clay hover |
+| `sun` | `#DFB35F` | Golden accent, dark-mode focus ring |
+| `ochre` | `#8A6218` | Deep golden text/labels |
+| `moss` | `#647A65` | Muted green labels |
+| `sage` | `#AABAA0` | Soft green illustration fill |
+| `sand` | `#EAE1D0` | Neutral warm fill |
+| `ink` | `#18221B` | Default body text |
+| `night` | `#0C1511` | Dark-mode page background |
+| `night-card` | `#111D16` | Dark-mode card surface |
+| `night-raised` | `#18261D` | Raised dark surface |
+| `night-border` | `#28382D` | Dark-mode border |
+
+### Forest ramp
+
+`50 #F0F5F1 · 100 #DCE8DF · 200 #BBD1C1 · 300 #91B09D · 400 #65896F · 500 #456C52 · 600 #305641 · 700 #244635 · 800 #1D382C · 900 #172D24 · 950 #0E1C16`
+
+### Semantic usage
+
+- **Page:** cream `canvas`; dark mode `night`. White is reserved for cards and raised surfaces, not the page.
+- **Primary action:** `forest` background with `canvas` text. In dark mode, invert to `forest-100` with `forest-950` text.
+- **Secondary action:** `clay-dark` to meet contrast on white.
+- **Accent details:** `sun` for ratings, highlights, and dark-mode focus; `clay` for eyebrow rules and warm emphasis.
+- **Text:** full `ink` for headings and primary copy; `ink/70` for muted copy; `ink/60` for the lowest helper tier.
+- **Borders:** 7% ink on light, 7% white on dark. Avoid solid gray borders.
+- **Property-type dots:** Residential `forest-400`, Farm `sun`, Beachfront `sky-500`, Commercial `clay`, Hillside `moss`, Agricultural `lime-600`. The last two are Tailwind defaults, not brand tokens.
+
+### Dark mode
+
+Dark mode is a green-black inversion, not pure black:
+
+- Page `#0C1511`, cards `#111D16`, raised surfaces `#18261D`, borders `#28382D`.
+- Text flips to cream `canvas`.
+- Primary buttons flip to pale green `forest-100` on `forest-950`.
+- Focus outlines and slider accents switch from forest to `sun`.
+- Clay accents shift to the lighter `clay-light` where needed for contrast.
+
+## 3. Typography
+
+| Role | Family | Fallback |
+| --- | --- | --- |
+| Display | Fraunces Variable | Georgia, serif |
+| UI/body | Manrope Variable | system-ui, sans-serif |
+
+### Type scale
+
+| Token | Size | Line height | Use |
+| --- | --- | --- | --- |
+| `micro` | 11px | 1.4 | Eyebrows, uppercase labels, map labels, fine print |
+| `caption` | 12px | 1.5 | Metadata, small buttons, helper text |
+| `body-sm` | 13px | 1.55 | Default UI copy, form text, card details |
+| `body` | 15px | 1.6 | Long-form and primary body copy |
+
+### Display rules
+
+- Display headings are Fraunces, regular weight, with tight tracking from `-0.04em` to `-0.055em` and line heights around `0.91`–`1.03`.
+- Home hero: `2.6rem` on mobile, `clamp(3.35rem, 7.8vw, 6.1rem)` from `sm`.
+- Standard page H1: `2rem` mobile, typically `3.2rem`–`3.8rem` desktop.
+- Section H2: roughly `2.5rem` → `3.15rem` on desktop.
+- Section numbers and prices reuse the display face at large sizes.
+- Italic Fraunces is reserved for editorial emphasis, e.g. “in the sun.”
+- The `eyebrow` helper is 11px, bold, uppercase, `letter-spacing: 0.2em`, `line-height: 1`.
+- Body copy never uses Fraunces.
+
+## 4. Shape and elevation
+
+### Radii
+
+| Element | Radius |
+| --- | --- |
+| Buttons, badges, chips, avatars, pills | `9999px` (fully round) |
+| Inputs and selects | `12px` (`rounded-xl`) |
+| Dominant card radius | `1.6rem` (25.6px) |
+| Compact cards | `1.2rem`–`1.5rem` |
+| Large panels, empty states | `2rem`–`2.5rem` |
+| Hero and gallery media | up to `2.75rem` |
+
+`rounded-[1.6rem]` is the most common card radius. Avoid mixing in small 4–8px card corners; the language depends on soft, oversized curves.
+
+### Buttons
+
+All buttons are pill-shaped (`rounded-full`), semibold, with `letter-spacing: -0.01em`, a 300ms transition, and `active:scale-[0.985]`.
+
+| Size | Height | Horizontal padding | Text |
+| --- | --- | --- | --- |
+| `sm` | 36px, with an invisible 44px hit area | 16px | `caption` (12px) |
+| `md` | 44px | 20px | `body-sm` (13px) |
+| `lg` | 52px | 28px | `body` (15px) |
+
+Variants:
+
+- **Primary:** forest fill, cream text, `shadow-sm`; hover `forest-700` + `shadow-md`. Dark mode: pale green fill, deepest green text, hover white.
+- **Clay:** `clay-dark` fill, white text; hover `clay-700`.
+- **Outline:** transparent, 15% ink border; hover forest border with a 4% forest wash.
+- **Ghost:** text only; hover 5% ink wash.
+- **White:** white surface, forest text, `shadow-sm`; dark mode uses `night-raised`.
+
+Focus treatment: 2px forest ring with a 2px canvas offset; dark mode uses a sun ring with a night offset. Icon buttons are 44×44px circles with a required accessible label.
+
+### Inputs
+
+- Height 48px, `rounded-xl`, white surface or 4% white in dark mode.
+- 10% ink border, 70% ink placeholder.
+- Focus: forest border plus a 4px forest ring at 6% opacity; dark mode uses sun.
+- Textareas share the same treatment, minimum height 108px, no resize.
+
+### Shadows
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `soft` | `0 1px 2px rgba(24,34,27,.04), 0 8px 30px rgba(24,34,27,.06)` | Default cards and surfaces |
+| `card` | `0 2px 4px rgba(24,34,27,.03), 0 18px 40px -12px rgba(24,34,27,.14)` | Hovered cards, raised panels |
+| `lift` | `0 24px 60px -20px rgba(23,45,36,.35)` | Hero media, dropdowns, modals |
+
+Elevation is border-first. The shared `.surface` is a white/night-card fill with a 7% border and `shadow-soft`; `shadow-card` appears on interaction or emphasis, and `shadow-lift` is reserved for floating or cinematic layers.
+
+### Shared surfaces
+
+- Listing grid cards have no outer card shell: image at 4:3 with `1.6rem` radius, content below, price separated by a top border.
+- Listing list rows use a bordered `1.75rem` card with `shadow-soft`, lifting slightly on hover.
+- Empty states use a `2rem` panel, soft shadow, and theme-aware topographic illustration.
+- Badges are pill-shaped, often with a translucent dark or light fill and backdrop blur over imagery.
+
+## 5. Layout and spacing
+
+### Container and shell
+
+- Max content width: `1360px` via `.container-wide`.
+- Gutters: 16px mobile, 32px tablet (`sm`), 48px desktop (`lg`).
+- Desktop navbar: 72px sticky with backdrop blur.
+- Mobile app header: 52px sticky, below `lg`.
+- Mobile tab bar: minimum 56px plus safe-area inset, fixed bottom, hidden at `lg` and above.
+- The tab bar hides on auth pages, listing detail, and message threads; those screens use contextual headers and sticky action bars instead.
+- Desktop keeps the full navbar and footer; mobile hides the announcement bar and footer.
+
+### Spacing rhythm
+
+- Home editorial sections: 40px mobile, 80px tablet, 96px desktop vertical padding.
+- Listing grids: 24px column gap, 40px row gap.
+- Standard panel padding: 20px mobile, 24px tablet, 28px desktop.
+- Common internal gaps: 8px, 12px, 16px, 20px, 24px.
+- Sidebar widths: listings filters 276px → 290px at `xl`; detail and tracker rails 370px; agent dashboard rail 320px.
+- Sticky detail rail offset: 92px from the top.
+
+Use a 4px base unit. Keep headings closer to their supporting copy than to the previous block.
+
+## 6. Page compositions
+
+### Home
+
+1. Split hero: headline, supporting copy, three-field search panel, and trust row on the left; large photographic showcase card with overlays and a “Verified before listing” floating card on the right. Stacks on mobile.
+2. Four-column market stat strip.
+3. Featured properties: 3-column grid on desktop; category tabs plus horizontal snap carousel on mobile.
+4. Dark forest location panel with four photographic location tiles.
+5. Editorial trust split: portrait image beside three numbered standards.
+6. Dark seller CTA split with farmland photography and a testimonial.
+
+### Listings
+
+- Header band with breadcrumb, eyebrow, H1, and intro.
+- Filters sidebar (276–290px) plus results toolbar and grid.
+- Result grid: 1 column mobile, 2 at `sm`, 3 at `xl`; alternate list view and map view.
+- Mobile replaces the sidebar with a sticky filter strip and drawer.
+
+### Listing detail
+
+- Badges, H1, location, listing date, and listing ID.
+- Full-width gallery.
+- Two-column body: tabbed content on the left, sticky advisor/price/CTA rail (370px) on the right.
+- Tabs: Overview, Location, Financing, Documents.
+- Similar listings in a 3-column grid.
+- Mobile: swipeable gallery plus a sticky price/reserve bar.
+
+### Reservation and offer trackers
+
+- Same editorial header, then a wide tracker column plus a 370px sticky summary rail.
+- Stage timelines, document checklists, payment schedules, and negotiation history use bordered cards and pill status badges.
+
+### Account
+
+- Summary-led account hub with profile, preferences, security, visits, and saved-property sections.
+- Forms use the shared 48px input treatment and pill actions.
+
+### Agent workspace
+
+- Signed-in header with a “New listing” CTA.
+- Four portfolio stat cards.
+- Main listing table plus a 320px sidebar for top performers and needs-attention items.
+- Status tabs and row actions use compact pill controls and badges.
+
+### Auth
+
+- Split-screen: photographic brand panel on one side, focused form on the other.
+- Stacks on mobile; includes a back-to-home link.
+
+### Buying guide
+
+- Editorial article layout with a sticky desktop table of contents, alternating sections, finance/title tables, and a closing CTA.
+
+## 7. Motion
+
+| Token | Behavior |
+| --- | --- |
+| `fade-up` | 0.7s `cubic-bezier(.22,1,.36,1)`, 18px rise |
+| `fade-in` | 0.4s ease |
+| `scale-in` | 0.25s ease-out, 0.96 → 1 |
+| `sheet-up` | 0.35s `cubic-bezier(.22,1,.36,1)` |
+| `slide-in-right` | 0.35s `cubic-bezier(.22,1,.36,1)` |
+| `float` | 5s ease-in-out loop, 8px travel |
+| `shimmer` | 1.8s infinite skeleton sweep |
+
+Motion is restrained: entrances and sheets, not continuous decoration. `prefers-reduced-motion` collapses animations, transitions, and smooth scrolling to near-zero duration.
+
+## 8. Implementation map
+
+| Concern | Source |
+| --- | --- |
+| Colors, fonts, type scale, shadows, keyframes | `tailwind.config.js` |
+| Base background, focus ring, container, eyebrow, surface, sliders | `src/index.css` |
+| Button variants and sizes | `src/components/Button.tsx` |
+| Icon button shape and focus | `src/components/IconButton.tsx` |
+| Input, textarea, and label classes | `src/components/FormStyles.ts` |
+| Listing card composition | `src/components/ListingCard.tsx` |
+| Section heading rhythm | `src/components/SectionHeading.tsx` |
+| Empty-state art | `src/components/EmptyState.tsx` |
+| Property-type dot colors | `src/lib/property.ts` |
+
+### Rules of thumb
+
+1. Use theme tokens, not raw hex, in new components. Raw hex belongs only in base CSS where Tailwind utilities cannot reach.
+2. Keep all interactive controls pill-shaped and at least 44px tall or wide for touch.
+3. Prefer borders and spacing over shadows; when elevation is needed, use `soft` → `card` → `lift` in that order.
+4. Keep metadata at 11px or larger and body copy at 13px or larger.
+5. Use Fraunces only for display, prices, and editorial emphasis; Manrope handles everything functional.
+6. Preserve the cream/forest identity in light mode and the green-black identity in dark mode. Do not introduce pure black or generic gray palettes.
+7. Reuse `container-wide`, `eyebrow`, `surface`, `text-muted`, and the shared form/button styles before writing new utility strings.

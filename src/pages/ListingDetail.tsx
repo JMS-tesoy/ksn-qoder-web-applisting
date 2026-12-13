@@ -80,7 +80,7 @@ export function ListingDetail() {
         <EmptyState
           action={
             <Link className={buttonStyles('primary', 'md')} to="/listings">
-              Browse all listings
+              Browse listings
               <ArrowRight className="size-4" strokeWidth={1.8} />
             </Link>
           }
@@ -112,8 +112,8 @@ export function ListingDetail() {
     toggleFavorite(listing.id);
     showToast(
       saved
-        ? `${listing.title} removed from your shortlist.`
-        : `${listing.title} saved to your shortlist.`,
+        ? `${listing.title} removed from Saved.`
+        : `${listing.title} saved.`,
     );
   };
 
@@ -121,7 +121,7 @@ export function ListingDetail() {
     const result = toggleCompare(listing.id);
     if (result === 'added') {
       showToast(
-        `${listing.title} added to compare (${compareIds.length + 1} of ${maxCompare}).`,
+ `${listing.title} added to compare (${compareIds.length + 1} of ${maxCompare}).`,
       );
     } else if (result === 'removed') {
       showToast(`${listing.title} removed from compare.`);
@@ -143,53 +143,53 @@ export function ListingDetail() {
     <>
       <div className="container-wide pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 sm:pt-9 lg:pb-20">
         <Link
-          className="group mb-6 hidden items-center gap-2 text-[11px] font-semibold text-ink/45 transition hover:text-forest dark:text-canvas/40 dark:hover:text-sun lg:inline-flex"
+          className="group mb-6 hidden items-center gap-2 text-body-md font-semibold text-on-surface-variant transition hover:text-primary   lg:inline-flex"
           to="/listings"
         >
-          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
+          <ArrowLeft className="size-3.5 transition-transform " strokeWidth={2} />
           Back to listings
         </Link>
 
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div className="min-w-0 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[10px] font-bold text-forest shadow-sm dark:border-white/10 dark:bg-night-card dark:text-canvas">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3 py-1.5 text-label-md font-bold text-primary ">
                 <span className={cn('size-1.5 rounded-full', PROPERTY_DOT[listing.propertyType])} />
                 {listing.propertyType}
               </span>
-              <span className="rounded-full bg-sage/35 px-3 py-1.5 text-[10px] font-bold text-forest dark:bg-sun/10 dark:text-sun">
+              <span className="rounded-full bg-primary-container/35 px-3 py-1.5 text-label-md font-bold text-primary ">
                 {listing.titleStatus}
               </span>
               {listing.featured && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-clay/[0.1] px-3 py-1.5 text-[10px] font-bold text-clay dark:bg-clay/15 dark:text-[#E7A88D]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-secondary/[0.1] px-3 py-1.5 text-label-md font-bold text-tertiary ">
                   <Sparkles className="size-3" strokeWidth={2} />
                   Featured
                 </span>
               )}
               {listing.isNew && (
-                <span className="rounded-full bg-clay px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+                <span className="rounded-full bg-tertiary px-3 py-1.5 text-label-md font-bold uppercase  text-on-tertiary">
                   New listing
                 </span>
               )}
             </div>
-            <h1 className="mt-3 text-balance font-display text-[2rem] leading-[0.98] tracking-[-0.045em] text-ink dark:text-canvas sm:mt-4 sm:text-[3.4rem] lg:text-[3.8rem]">
+            <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:mt-4 sm:text-display-lg lg:text-display-lg">
               {listing.title}
             </h1>
-            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] font-medium text-ink/55 dark:text-canvas/50">
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body-md font-medium text-on-surface-variant ">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-3.5 text-clay dark:text-sun" strokeWidth={1.9} />
+                <MapPin className="size-3.5 text-tertiary " strokeWidth={1.9} />
                 {listing.barangay}, {listing.city}, {listing.province}
               </span>
-              <span className="size-1 rounded-full bg-ink/20 dark:bg-canvas/20" />
+              <span className="size-1 rounded-full bg-surface-container " />
               <span>Listed {formatDate(listing.listedAt)}</span>
-              <span className="size-1 rounded-full bg-ink/20 dark:bg-canvas/20" />
+              <span className="size-1 rounded-full bg-surface-container " />
               <span>Listing {listing.id}</span>
             </p>
           </div>
 
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <button
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-ink/12 bg-white px-4 text-[12px] font-semibold text-ink/65 shadow-sm transition hover:border-forest/30 hover:text-forest dark:border-white/12 dark:bg-night-card dark:text-canvas/65 dark:hover:border-sun/30 dark:hover:text-sun"
+              className="inline-flex h-11 items-center gap-2 rounded-xl border border-outline-variant bg-surface-low px-4 text-body-md font-semibold text-on-surface-variant  transition hover:border-primary/30 hover:text-primary "
               onClick={handleShare}
               type="button"
             >
@@ -199,10 +199,10 @@ export function ListingDetail() {
             <button
               aria-pressed={comparing}
               className={cn(
-                'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[12px] font-semibold shadow-sm transition',
+ 'inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-body-md font-semibold  transition',
                 comparing
-                  ? 'border-forest/20 bg-forest/[0.08] text-forest dark:border-sun/25 dark:bg-sun/10 dark:text-sun'
-                  : 'border-ink/12 bg-white text-ink/65 hover:border-forest/30 hover:text-forest dark:border-white/12 dark:bg-night-card dark:text-canvas/65 dark:hover:border-sun/30 dark:hover:text-sun',
+                  ? 'border-primary/30 bg-primary-container text-primary '
+                  : 'border-outline-variant bg-surface-low text-on-surface-variant hover:border-primary/30 hover:text-primary ',
               )}
               onClick={handleCompare}
               type="button"
@@ -213,10 +213,10 @@ export function ListingDetail() {
             <button
               aria-pressed={saved}
               className={cn(
-                'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[12px] font-semibold shadow-sm transition',
+ 'inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-body-md font-semibold  transition',
                 saved
-                  ? 'border-clay/20 bg-clay/[0.08] text-clay'
-                  : 'border-ink/12 bg-white text-ink/65 hover:border-clay/30 hover:text-clay dark:border-white/12 dark:bg-night-card dark:text-canvas/65 dark:hover:text-[#E7A88D]',
+                  ? 'border-secondary/40 bg-secondary-container text-tertiary'
+                  : 'border-outline-variant bg-surface-low text-on-surface-variant hover:border-secondary/40 hover:text-tertiary ',
               )}
               onClick={handleSave}
               type="button"
@@ -233,14 +233,14 @@ export function ListingDetail() {
 
         <div className="mt-6 grid gap-10 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_370px] lg:gap-14">
           <div className="min-w-0">
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[1.4rem] border border-ink/[0.08] bg-ink/[0.08] dark:border-white/[0.08] dark:bg-white/[0.08] sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-outline-variant bg-surface-container   sm:grid-cols-4">
               {highlights.map(({ icon: Icon, label, value }) => (
-                <div className="min-w-0 bg-white px-4 py-4 dark:bg-night-card" key={label}>
-                  <Icon className="size-4 text-moss dark:text-sage" strokeWidth={1.7} />
-                  <p className="mt-2.5 text-[9px] font-bold uppercase tracking-[0.13em] text-ink/35 dark:text-canvas/30">
+                <div className="min-w-0 bg-surface-low px-4 py-4 " key={label}>
+                  <Icon className="size-4 text-on-surface-variant " strokeWidth={1.7} />
+                  <p className="mt-2.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                     {label}
                   </p>
-                  <p className="mt-1 truncate text-[12.5px] font-semibold text-ink dark:text-canvas/85">
+                  <p className="mt-1 truncate text-body-md font-semibold text-on-surface ">
                     {value}
                   </p>
                 </div>
@@ -254,31 +254,31 @@ export function ListingDetail() {
 
           <aside className="order-first lg:order-last">
             <div className="lg:sticky lg:top-[92px]">
-              <div className="overflow-hidden rounded-[1.7rem] border border-ink/[0.08] bg-white shadow-card dark:border-white/[0.08] dark:bg-night-card">
+              <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low ">
                 <div className="p-5 sm:p-7">
                   <div className="hidden lg:block">
-                    <p className="eyebrow text-moss dark:text-sage">Asking price</p>
-                    <p className="mt-2.5 font-display text-[2.45rem] leading-none tracking-[-0.045em] text-forest dark:text-canvas">
+                    <p className="eyebrow text-on-surface-variant ">Asking price</p>
+                    <p className="mt-2.5 font-display text-headline-lg leading-none  text-primary ">
                       {formatPeso(listing.price)}
                     </p>
-                    <p className="mt-2 text-[11px] font-medium text-ink/40 dark:text-canvas/35">
+                    <p className="mt-2 text-body-md font-medium text-on-surface-variant ">
                       {formatPricePerSqm(listing.price, listing.areaSqm)} · {formatArea(listing.areaSqm)}
                     </p>
 
-                    <div className="my-5 grid grid-cols-2 gap-3 border-y border-ink/[0.07] py-4 dark:border-white/[0.07]">
+                    <div className="my-5 grid grid-cols-2 gap-3 border-y border-outline-variant py-4 ">
                       <div>
-                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink/35 dark:text-canvas/30">
+                        <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                           Lot area
                         </p>
-                        <p className="mt-1 text-[13px] font-semibold text-ink dark:text-canvas/85">
+                        <p className="mt-1 text-body-md font-semibold text-on-surface ">
                           {formatArea(listing.areaSqm)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-ink/35 dark:text-canvas/30">
+                        <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                           Type
                         </p>
-                        <p className="mt-1 text-[13px] font-semibold text-ink dark:text-canvas/85">
+                        <p className="mt-1 text-body-md font-semibold text-on-surface ">
                           {listing.propertyType}
                         </p>
                       </div>
@@ -288,16 +288,16 @@ export function ListingDetail() {
                   <div className="flex items-center gap-3">
                     <img
                       alt={listing.agent.name}
-                      className="size-12 rounded-full border-2 border-white object-cover shadow-sm dark:border-white/10"
+                      className="size-12 rounded-full border-2 border-white object-cover "
                       src={listing.agent.avatar}
                     />
                     <div className="min-w-0">
-                      <p className="flex items-center gap-1 text-[12.5px] font-bold text-ink dark:text-canvas">
+                      <p className="flex items-center gap-1 text-body-md font-bold text-on-surface ">
                         {listing.agent.name}
-                        <ShieldCheck className="size-3.5 text-forest dark:text-sun" strokeWidth={2} />
+                        <ShieldCheck className="size-3.5 text-primary " strokeWidth={2} />
                       </p>
-                      <p className="mt-0.5 text-[10px] text-ink/45 dark:text-canvas/40">{listing.agent.role}</p>
-                      <p className="mt-0.5 text-[9.5px] font-medium text-moss dark:text-sage">
+                      <p className="mt-0.5 text-label-md text-on-surface-variant ">{listing.agent.role}</p>
+                      <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant ">
                         {listing.agent.responseTime}
                       </p>
                     </div>
@@ -306,7 +306,7 @@ export function ListingDetail() {
                   <div className="mt-5 hidden space-y-2.5 lg:block">
                     <Button className="w-full" onClick={() => setSchedulerOpen(true)} size="lg">
                       <CalendarDays className="size-4" strokeWidth={1.9} />
-                      Request a viewing
+                      Request a visit
                     </Button>
                     {activeReservation ? (
                       <Link
@@ -334,10 +334,10 @@ export function ListingDetail() {
                       variant="outline"
                     >
                       <Mail className="size-4" strokeWidth={1.9} />
-                      Message your advisor
+                      Message your KSN advisor
                     </Button>
                     <button
-                      className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-[11px] font-semibold text-clay transition hover:text-clay-dark dark:text-[#E7A88D] dark:hover:text-white"
+                      className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-body-md font-semibold text-tertiary transition hover:text-tertiary "
                       onClick={() => setOfferOpen(true)}
                       type="button"
                     >
@@ -345,7 +345,7 @@ export function ListingDetail() {
                       Make an offer instead
                     </button>
                   </div>
-                  <p className="mt-2.5 hidden text-center text-[9px] font-medium leading-relaxed text-ink/35 dark:text-canvas/30 lg:block">
+                  <p className="mt-2.5 hidden text-center text-label-sm font-medium leading-relaxed text-on-surface-variant  lg:block">
                     {activeReservation
                       ? `On hold under ${activeReservation.reference}`
                       : 'Reservation holds this parcel 30 days · ₱50,000 refundable fee'}
@@ -358,7 +358,7 @@ export function ListingDetail() {
                     variant="outline"
                   >
                     <Mail className="size-3.5" strokeWidth={1.9} />
-                    Message your advisor
+                    Message your KSN advisor
                   </Button>
                   <Button
                     className="mt-2 w-full lg:hidden"
@@ -372,14 +372,14 @@ export function ListingDetail() {
 
                   <div className="mt-3 grid grid-cols-2 gap-2.5">
                     <a
-                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-canvas text-[10.5px] font-semibold text-ink/60 transition hover:bg-sage/40 hover:text-forest dark:bg-white/[0.05] dark:text-canvas/55 dark:hover:bg-white/[0.09]"
+                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
                       href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
                     >
                       <Phone className="size-3" strokeWidth={1.9} />
                       Call
                     </a>
                     <a
-                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-canvas text-[10.5px] font-semibold text-ink/60 transition hover:bg-sage/40 hover:text-forest dark:bg-white/[0.05] dark:text-canvas/55 dark:hover:bg-white/[0.09]"
+                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
                       href={`mailto:${listing.agent.email}`}
                     >
                       <Mail className="size-3" strokeWidth={1.9} />
@@ -387,21 +387,21 @@ export function ListingDetail() {
                     </a>
                   </div>
 
-                  <p className="mt-4 text-center text-[9px] leading-relaxed text-ink/30 dark:text-canvas/25">
+                  <p className="mt-4 text-center text-label-sm leading-relaxed text-on-surface-variant ">
                     Licensed broker {listing.agent.license}
                   </p>
                 </div>
 
-                <div className="flex items-start gap-2.5 border-t border-ink/[0.07] bg-canvas px-6 py-4 dark:border-white/[0.07] dark:bg-white/[0.025] sm:px-7">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-forest dark:text-sun" strokeWidth={1.8} />
-                  <p className="text-[10px] leading-relaxed text-ink/45 dark:text-canvas/40">
+                <div className="flex items-start gap-2.5 border-t border-outline-variant bg-surface-container px-6 py-4   sm:px-7">
+                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary " strokeWidth={1.8} />
+                  <p className="text-label-md leading-relaxed text-on-surface-variant ">
                     Title documents are pre-checked by our team. No buyer fees — the asking price is
                     what you pay.
                   </p>
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-center gap-2 text-[10px] text-ink/35 dark:text-canvas/30">
+              <div className="mt-4 flex items-center justify-center gap-2 text-label-md text-on-surface-variant ">
                 <Trees className="size-3.5" strokeWidth={1.8} />
                 <span>Rooted on Negros Island since 2016</span>
               </div>
@@ -409,7 +409,7 @@ export function ListingDetail() {
           </aside>
         </div>
 
-        <section className="mt-16 border-t border-ink/[0.08] pt-12 dark:border-white/[0.08] sm:mt-20 sm:pt-14">
+        <section className="mt-16 border-t border-outline-variant pt-12  sm:mt-20 sm:pt-14">
           <SectionHeading
             action={
               <Link
@@ -424,7 +424,7 @@ export function ListingDetail() {
             eyebrow="Keep exploring"
             title={
               <>
-                You may also <span className="italic text-moss dark:text-sage">like these.</span>
+                You may also <span className="italic text-on-surface-variant ">like these.</span>
               </>
             }
           />
@@ -441,10 +441,10 @@ export function ListingDetail() {
       <MobileBottomBar
         left={
           <div>
-            <p className="font-display text-[1.1rem] leading-none tracking-[-0.03em] text-forest dark:text-sun">
+            <p className="font-display text-title-md leading-none  text-primary ">
               {formatPeso(listing.price)}
             </p>
-            <p className="mt-1 truncate text-[9px] font-medium text-ink/40 dark:text-canvas/35">
+            <p className="mt-1 truncate text-label-sm font-medium text-on-surface-variant ">
               {formatArea(listing.areaSqm)} · {formatPricePerSqm(listing.price, listing.areaSqm)}
             </p>
           </div>
@@ -454,10 +454,10 @@ export function ListingDetail() {
           aria-label={saved ? 'Remove from saved parcels' : 'Save this parcel'}
           aria-pressed={saved}
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full border transition',
+ 'grid size-11 shrink-0 place-items-center rounded-full border transition',
             saved
-              ? 'border-clay/25 bg-clay/[0.08] text-clay'
-              : 'border-ink/12 bg-white text-ink/55 dark:border-white/12 dark:bg-night-card dark:text-canvas/55',
+              ? 'border-secondary/40 bg-secondary-container text-tertiary'
+              : 'border-outline-variant bg-surface-low text-on-surface-variant ',
           )}
           onClick={handleSave}
           type="button"

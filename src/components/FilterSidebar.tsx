@@ -63,19 +63,19 @@ export function FilterSidebar({
   return (
     <div
       className={cn(
-        'flex flex-col',
+ 'flex flex-col',
         mobile
           ? 'min-h-full'
-          : 'sticky top-[92px] max-h-[calc(100dvh-112px)] overflow-y-auto rounded-[1.5rem] border border-ink/[0.07] bg-white shadow-soft no-scrollbar dark:border-white/[0.07] dark:bg-night-card',
+          : 'sticky top-[92px] max-h-[calc(100dvh-112px)] overflow-y-auto rounded-2xl border border-outline-variant bg-surface-low  no-scrollbar ',
         className,
       )}
     >
-      <div className="flex items-center justify-between border-b border-ink/[0.07] px-5 py-4 dark:border-white/[0.07]">
+      <div className="flex items-center justify-between border-b border-outline-variant px-5 py-4 ">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal className="size-4 text-forest dark:text-sage" strokeWidth={1.8} />
-          <h2 className="text-[12.5px] font-bold tracking-[-0.01em] text-ink dark:text-canvas">Refine your search</h2>
+          <SlidersHorizontal className="size-4 text-primary " strokeWidth={1.8} />
+          <h2 className="text-body-md font-bold  text-on-surface ">Refine your search</h2>
           {activeCount > 0 && (
-            <span className="grid size-5 place-items-center rounded-full bg-clay text-[9px] font-bold text-white">
+            <span className="grid size-5 place-items-center rounded-full bg-tertiary text-label-sm font-bold text-on-tertiary">
               {activeCount}
             </span>
           )}
@@ -83,10 +83,10 @@ export function FilterSidebar({
         <div className="flex items-center gap-3">
           <button
             className={cn(
-              'flex items-center gap-1.5 text-[10px] font-semibold transition',
+ 'flex items-center gap-1.5 text-label-md font-semibold transition',
               activeCount > 0
-                ? 'text-ink/45 hover:text-clay dark:text-canvas/40 dark:hover:text-clay-light'
-                : 'pointer-events-none text-ink/20 dark:text-canvas/15',
+                ? 'text-on-surface-variant hover:text-tertiary '
+                : 'pointer-events-none text-outline ',
             )}
             disabled={activeCount === 0}
             onClick={onReset}
@@ -98,7 +98,7 @@ export function FilterSidebar({
           {mobile && onClose && (
             <button
               aria-label="Close filters"
-              className="grid size-8 place-items-center rounded-full border border-ink/10 text-ink/50 transition hover:text-ink dark:border-white/10 dark:text-canvas/50 dark:hover:text-canvas"
+              className="relative grid size-8 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition after:absolute after:-inset-1.5 after:content-[''] hover:text-on-surface "
               onClick={onClose}
               type="button"
             >
@@ -108,15 +108,15 @@ export function FilterSidebar({
         </div>
       </div>
 
-      <div className="flex-1 divide-y divide-ink/[0.07] dark:divide-white/[0.07]">
+      <div className="flex-1 divide-y divide-outline-variant ">
         <section className="px-5 py-4">
-          <h3 className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/40 dark:text-canvas/35">Location</h3>
+          <h3 className="text-label-sm font-bold uppercase  text-on-surface-variant ">Location</h3>
           <div className="mt-3 space-y-2">
             {CITY_LIST.map((city) => {
               const checked = filters.cities.includes(city);
               return (
                 <label
-                  className="group flex cursor-pointer items-center gap-2.5 text-[12px]"
+                  className="group flex cursor-pointer items-center gap-2.5 text-body-md"
                   key={city}
                 >
                   <input
@@ -127,25 +127,25 @@ export function FilterSidebar({
                   />
                   <span
                     className={cn(
-                      'grid size-4 shrink-0 place-items-center rounded-[4px] border transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-forest/30',
+ 'grid size-4 shrink-0 place-items-center rounded-lg border transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30',
                       checked
-                        ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                        : 'border-ink/20 bg-transparent text-transparent group-hover:border-forest/40 dark:border-white/20',
+                        ? 'border-primary bg-primary text-on-primary '
+                        : 'border-outline-variant bg-transparent text-transparent group-hover:border-primary/40 ',
                     )}
                   >
                     <Check className="size-2.5" strokeWidth={3} />
                   </span>
                   <span
                     className={cn(
-                      'flex-1 transition-colors',
+ 'flex-1 transition-colors',
                       checked
-                        ? 'font-semibold text-ink dark:text-canvas'
-                        : 'font-medium text-ink/60 group-hover:text-ink dark:text-canvas/55 dark:group-hover:text-canvas',
+                        ? 'font-semibold text-on-surface '
+                        : 'font-medium text-on-surface-variant group-hover:text-on-surface ',
                     )}
                   >
                     {city}
                   </span>
-                  <span className="text-[10px] font-medium tabular-nums text-ink/30 dark:text-canvas/25">
+                  <span className="text-label-md font-medium tabular-nums text-on-surface-variant ">
                     {cityCount(city)}
                   </span>
                 </label>
@@ -156,10 +156,10 @@ export function FilterSidebar({
 
         <section className="px-5 py-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/40 dark:text-canvas/35">
+            <h3 className="text-label-sm font-bold uppercase  text-on-surface-variant ">
               Price range
             </h3>
-            <span className="rounded-full bg-canvas px-2.5 py-1 text-[10px] font-bold text-forest dark:bg-white/[0.06] dark:text-sun">
+            <span className="rounded-full bg-surface-container px-2.5 py-1 text-label-md font-bold text-primary ">
               {filters.maxPrice >= MAX_PRICE ? 'Any budget' : `Up to ${formatCompactPeso(filters.maxPrice)}`}
             </span>
           </div>
@@ -176,7 +176,7 @@ export function FilterSidebar({
             type="range"
             value={filters.maxPrice}
           />
-          <div className="flex items-center justify-between text-[9.5px] font-medium text-ink/30 dark:text-canvas/30">
+          <div className="flex items-center justify-between text-label-sm font-medium text-on-surface-variant ">
             <span>₱1M</span>
             <span>₱20M</span>
           </div>
@@ -184,10 +184,10 @@ export function FilterSidebar({
             {[3_000_000, 6_000_000, 10_000_000, MAX_PRICE].map((price) => (
               <button
                 className={cn(
-                  'rounded-lg border px-2 py-2 text-[10px] font-semibold transition',
+ 'rounded-lg border px-2 py-2 text-label-md font-semibold transition',
                   filters.maxPrice === price
-                    ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                    : 'border-ink/[0.08] text-ink/55 hover:border-forest/30 hover:text-forest dark:border-white/[0.08] dark:text-canvas/50 dark:hover:border-sun/30 dark:hover:text-sun',
+                    ? 'border-primary bg-primary text-on-primary '
+                    : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary ',
                 )}
                 key={price}
                 onClick={() => onChange({ ...filters, maxPrice: price })}
@@ -200,7 +200,7 @@ export function FilterSidebar({
         </section>
 
         <section className="px-5 py-4">
-          <h3 className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/40 dark:text-canvas/35">
+          <h3 className="text-label-sm font-bold uppercase  text-on-surface-variant ">
             Land area
           </h3>
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -209,10 +209,10 @@ export function FilterSidebar({
               return (
                 <button
                   className={cn(
-                    'rounded-lg border px-2.5 py-2 text-[10px] font-semibold transition',
+ 'rounded-lg border px-2.5 py-2 text-label-md font-semibold transition',
                     active
-                      ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                      : 'border-ink/[0.08] text-ink/55 hover:border-forest/30 hover:text-forest dark:border-white/[0.08] dark:text-canvas/50 dark:hover:border-sun/30 dark:hover:text-sun',
+                      ? 'border-primary bg-primary text-on-primary '
+                      : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary ',
                   )}
                   key={option.value}
                   onClick={() => onChange({ ...filters, minArea: option.value })}
@@ -224,14 +224,14 @@ export function FilterSidebar({
             })}
           </div>
           {filters.minArea > 0 && (
-            <p className="mt-2.5 text-[10px] text-ink/35 dark:text-canvas/30">
+            <p className="mt-2.5 text-label-md text-on-surface-variant ">
               Showing parcels of {formatNumber(filters.minArea)} m² or larger
             </p>
           )}
         </section>
 
         <section className="px-5 py-4">
-          <h3 className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/40 dark:text-canvas/35">
+          <h3 className="text-label-sm font-bold uppercase  text-on-surface-variant ">
             Property type
           </h3>
           <div className="mt-3 space-y-2">
@@ -239,7 +239,7 @@ export function FilterSidebar({
               const checked = filters.types.includes(type);
               return (
                 <label
-                  className="group flex cursor-pointer items-center gap-2.5 text-[12px]"
+                  className="group flex cursor-pointer items-center gap-2.5 text-body-md"
                   key={type}
                 >
                   <input
@@ -250,26 +250,26 @@ export function FilterSidebar({
                   />
                   <span
                     className={cn(
-                      'grid size-4 shrink-0 place-items-center rounded-[4px] border transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-forest/30',
+ 'grid size-4 shrink-0 place-items-center rounded-lg border transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-primary/30',
                       checked
-                        ? 'border-forest bg-forest text-canvas dark:border-sun dark:bg-sun dark:text-forest-950'
-                        : 'border-ink/20 bg-transparent text-transparent group-hover:border-forest/40 dark:border-white/20',
+                        ? 'border-primary bg-primary text-on-primary '
+                        : 'border-outline-variant bg-transparent text-transparent group-hover:border-primary/40 ',
                     )}
                   >
                     <Check className="size-2.5" strokeWidth={3} />
                   </span>
                   <span
                     className={cn(
-                      'flex flex-1 items-center gap-1.5 transition-colors',
+ 'flex flex-1 items-center gap-1.5 transition-colors',
                       checked
-                        ? 'font-semibold text-ink dark:text-canvas'
-                        : 'font-medium text-ink/60 group-hover:text-ink dark:text-canvas/55 dark:group-hover:text-canvas',
+                        ? 'font-semibold text-on-surface '
+                        : 'font-medium text-on-surface-variant group-hover:text-on-surface ',
                     )}
                   >
                     <span className={cn('size-1.5 rounded-full', PROPERTY_DOT[type])} />
                     {type}
                   </span>
-                  <span className="text-[10px] font-medium tabular-nums text-ink/30 dark:text-canvas/25">
+                  <span className="text-label-md font-medium tabular-nums text-on-surface-variant ">
                     {typeCount(type)}
                   </span>
                 </label>
@@ -279,15 +279,15 @@ export function FilterSidebar({
         </section>
 
         <div className="flex items-start gap-2.5 px-5 py-4">
-          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-forest/60 dark:text-sage/60" strokeWidth={1.8} />
-          <p className="text-[9.5px] leading-relaxed text-ink/35 dark:text-canvas/30">
+          <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-primary/60 " strokeWidth={1.8} />
+          <p className="text-label-sm leading-relaxed text-on-surface-variant ">
             Every parcel is screened for title status before it reaches the marketplace.
           </p>
         </div>
       </div>
 
       {mobile && (
-        <div className="sticky bottom-0 border-t border-ink/[0.07] bg-canvas/95 p-4 backdrop-blur dark:border-white/[0.07] dark:bg-night/95">
+        <div className="sticky bottom-0 border-t border-outline-variant bg-surface/95 p-4 ">
           <Button className="w-full" onClick={onApply} size="lg">
             Show {resultCount} {resultCount === 1 ? 'parcel' : 'parcels'}
           </Button>
@@ -295,9 +295,9 @@ export function FilterSidebar({
       )}
 
       {!mobile && activeCount > 0 && (
-        <div className="border-t border-ink/[0.07] p-4 dark:border-white/[0.07]">
+        <div className="border-t border-outline-variant p-4 ">
           <button
-            className={cn(buttonStyles('ghost', 'sm'), 'w-full text-ink/50 hover:text-clay dark:text-canvas/45')}
+            className={cn(buttonStyles('ghost', 'sm'), 'w-full text-on-surface-variant hover:text-tertiary ')}
             onClick={onReset}
             type="button"
           >

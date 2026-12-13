@@ -10,12 +10,12 @@ interface UserAvatarProps {
 }
 
 const SIZE_CLASSES = {
-  xxs: 'size-6 text-[9px]',
-  xs: 'size-9 text-[11px]',
-  sm: 'size-11 text-[13px]',
-  md: 'size-14 text-[17px]',
-  lg: 'size-20 text-[25px]',
-  xl: 'size-24 text-[31px]',
+  xxs: 'size-6 text-label-sm',
+  xs: 'size-9 text-label-md',
+  sm: 'size-11 text-body-md',
+  md: 'size-14 text-title-md',
+  lg: 'size-20 text-headline-md',
+  xl: 'size-24 text-headline-lg',
 } as const;
 
 export function UserAvatar({ name, tone = 'forest', size = 'md', className }: UserAvatarProps) {
@@ -23,7 +23,7 @@ export function UserAvatar({ name, tone = 'forest', size = 'md', className }: Us
     <span
       aria-hidden="true"
       className={cn(
-        'inline-grid shrink-0 place-items-center rounded-full font-display font-medium tracking-[-0.04em] shadow-inner',
+ 'inline-grid shrink-0 place-items-center rounded-full font-display font-semibold',
         AVATAR_TONE_CLASSES[tone],
         SIZE_CLASSES[size],
         className,

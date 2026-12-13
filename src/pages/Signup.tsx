@@ -31,7 +31,7 @@ const INTENT_ICONS = {
 } as const;
 
 function getPasswordStrength(value: string) {
-  if (!value) return { score: 0, label: 'Use 8 or more characters', color: 'bg-ink/10 dark:bg-white/10' };
+  if (!value) return { score: 0, label: 'Use 8 or more characters', color: 'bg-surface-container ' };
 
   let score = 0;
   if (value.length >= 8) score += 1;
@@ -39,10 +39,10 @@ function getPasswordStrength(value: string) {
   if (/\d/.test(value)) score += 1;
   if (/[^A-Za-z0-9]/.test(value)) score += 1;
 
-  if (score <= 1) return { score, label: 'A little more length', color: 'bg-clay' };
-  if (score === 2) return { score, label: 'Fair — add a number or symbol', color: 'bg-sun' };
-  if (score === 3) return { score, label: 'Good password', color: 'bg-forest-300' };
-  return { score, label: 'Strong password', color: 'bg-forest' };
+  if (score <= 1) return { score, label: 'A little more length', color: 'bg-secondary' };
+  if (score === 2) return { score, label: 'Fair — add a number or symbol', color: 'bg-warm-sand' };
+  if (score === 3) return { score, label: 'Good password', color: 'bg-primary/70' };
+  return { score, label: 'Strong password', color: 'bg-primary' };
 }
 
 export function Signup() {
@@ -74,11 +74,11 @@ export function Signup() {
 
   return (
     <AuthShell>
-      <p className="eyebrow text-moss dark:text-sage">Create your account</p>
-      <h1 className="mt-3 font-display text-[clamp(2.45rem,4.7vw,3.35rem)] font-normal leading-[0.96] tracking-[-0.05em] text-ink dark:text-canvas">
+      <p className="eyebrow text-on-surface-variant ">Create your account</p>
+      <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
         Begin your <span className="italic">land story.</span>
       </h1>
-      <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-ink/50 dark:text-canvas/45">
+      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
         Save the parcels that catch your eye and plan private walks with people who know the
         ground.
       </p>
@@ -91,7 +91,7 @@ export function Signup() {
             </label>
             <div className="relative">
               <UserRound
-                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-ink/30 dark:text-canvas/25"
+                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-on-surface-variant "
                 strokeWidth={1.8}
               />
               <input
@@ -112,7 +112,7 @@ export function Signup() {
             </label>
             <div className="relative">
               <Mail
-                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-ink/30 dark:text-canvas/25"
+                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-on-surface-variant "
                 strokeWidth={1.8}
               />
               <input
@@ -133,7 +133,7 @@ export function Signup() {
             </label>
             <div className="relative">
               <Phone
-                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-ink/30 dark:text-canvas/25"
+                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-on-surface-variant "
                 strokeWidth={1.8}
               />
               <input
@@ -154,7 +154,7 @@ export function Signup() {
             </label>
             <div className="relative">
               <LockKeyhole
-                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-ink/30 dark:text-canvas/25"
+                className="pointer-events-none absolute left-4 top-1/2 size-[15px] -translate-y-1/2 text-on-surface-variant "
                 strokeWidth={1.8}
               />
               <input
@@ -170,7 +170,8 @@ export function Signup() {
               />
               <button
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink/35 transition hover:bg-ink/[0.04] hover:text-ink dark:text-canvas/30 dark:hover:bg-white/[0.05] dark:hover:text-canvas"
+                aria-pressed={showPassword}
+                className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary "
                 onClick={() => setShowPassword((visible) => !visible)}
                 type="button"
               >
@@ -189,20 +190,20 @@ export function Signup() {
             {[1, 2, 3, 4].map((step) => (
               <span
                 className={cn(
-                  'h-1 flex-1 rounded-full transition-colors',
-                  strength.score >= step ? strength.color : 'bg-ink/[0.07] dark:bg-white/[0.08]',
+ 'h-1 flex-1 rounded-full transition-colors',
+                  strength.score >= step ? strength.color : 'bg-surface-container ',
                 )}
                 key={step}
               />
             ))}
           </div>
-          <span className="w-[145px] text-right text-[8.5px] font-semibold text-ink/35 dark:text-canvas/30">
+          <span className="w-[145px] text-right text-label-sm font-semibold text-on-surface-variant ">
             {strength.label}
           </span>
         </div>
 
         <fieldset className="mt-7">
-          <legend className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55 dark:text-canvas/45">
+          <legend className="text-label-md font-bold uppercase  text-on-surface-variant ">
             What brings you to KSN?
           </legend>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
@@ -214,10 +215,10 @@ export function Signup() {
                 <button
                   aria-pressed={active}
                   className={cn(
-                    'group rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-sun',
+ 'group rounded-xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ',
                     active
-                      ? 'border-forest bg-forest/[0.055] text-forest dark:border-sun/45 dark:bg-sun/[0.07] dark:text-sun'
-                      : 'border-ink/10 bg-white text-ink hover:border-forest/25 dark:border-white/10 dark:bg-white/[0.025] dark:text-canvas dark:hover:border-sun/25',
+                      ? 'border-primary bg-primary-container text-primary '
+                      : 'border-outline-variant bg-surface-low text-on-surface hover:border-primary/30 ',
                   )}
                   key={option.value}
                   onClick={() => setIntent(option.value)}
@@ -225,9 +226,9 @@ export function Signup() {
                 >
                   <span className="flex items-center gap-2">
                     <Icon className="size-3.5 shrink-0" strokeWidth={1.8} />
-                    <span className="text-[11px] font-bold">{option.label}</span>
+                    <span className="text-body-md font-bold">{option.label}</span>
                   </span>
-                  <span className="mt-1 block text-[9px] leading-relaxed text-ink/40 dark:text-canvas/35">
+                  <span className="mt-1 block text-label-sm leading-relaxed text-on-surface-variant ">
                     {option.description}
                   </span>
                 </button>
@@ -236,9 +237,9 @@ export function Signup() {
           </div>
         </fieldset>
 
-        <label className="mt-6 flex items-start gap-2.5 rounded-xl bg-canvas/70 p-3 text-[10.5px] leading-relaxed text-ink/45 dark:bg-white/[0.025] dark:text-canvas/40">
+        <label className="mt-6 flex items-start gap-2.5 rounded-xl bg-surface-container/70 p-3 text-label-md leading-relaxed text-on-surface-variant ">
           <input
-            className="mt-0.5 size-4 shrink-0 rounded border-ink/20 accent-forest dark:border-white/20 dark:accent-sun"
+            className="mt-0.5 size-4 shrink-0 rounded border-outline-variant accent-primary "
             required
             type="checkbox"
           />
@@ -254,10 +255,10 @@ export function Signup() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-[12px] text-ink/45 dark:text-canvas/40">
+      <p className="mt-6 text-center text-body-md text-on-surface-variant ">
         Already have an account?{' '}
         <Link
-          className="font-bold text-forest underline decoration-forest/20 underline-offset-4 transition hover:decoration-forest dark:text-sun dark:decoration-sun/25 dark:hover:decoration-sun"
+          className="font-bold text-primary underline decoration-primary/30 underline-offset-4 transition hover:decoration-primary "
           state={{ from: nextPath }}
           to="/login"
         >

@@ -7,33 +7,28 @@ const STATUS_META: Record<
 > = {
   reserved: {
     label: 'Reserved',
-    className:
-      'border-forest/20 bg-forest/[0.07] text-forest dark:border-sun/25 dark:bg-sun/10 dark:text-sun',
-    dotClassName: 'bg-forest dark:bg-sun',
+    className: 'bg-primary-container text-on-primary-container',
+    dotClassName: 'bg-primary',
   },
-  'due-diligence': {
+ 'due-diligence': {
     label: 'Verifying documents',
-    className:
-      'border-clay/20 bg-clay/[0.08] text-clay dark:border-clay/25 dark:bg-clay/10 dark:text-[#E7A88D]',
-    dotClassName: 'bg-clay',
+    className: 'bg-secondary-container text-on-secondary-container',
+    dotClassName: 'bg-secondary',
   },
   payments: {
     label: 'Down payment',
-    className:
-      'border-forest/20 bg-forest/[0.07] text-forest dark:border-sun/25 dark:bg-sun/10 dark:text-sun',
-    dotClassName: 'bg-forest dark:bg-sun',
+    className: 'bg-primary-container text-on-primary-container',
+    dotClassName: 'bg-primary',
   },
   completed: {
     label: 'Turned over',
-    className:
-      'border-ink/10 bg-ink/[0.04] text-ink/55 dark:border-white/10 dark:bg-white/[0.05] dark:text-canvas/50',
-    dotClassName: 'bg-moss dark:bg-sage',
+    className: 'bg-surface-container text-on-surface-variant',
+    dotClassName: 'bg-outline',
   },
   cancelled: {
     label: 'Released',
-    className:
-      'border-ink/10 bg-transparent text-ink/40 dark:border-white/10 dark:text-canvas/35',
-    dotClassName: 'bg-ink/25 dark:bg-canvas/25',
+    className: 'bg-error-container text-on-error-container',
+    dotClassName: 'bg-error',
   },
 };
 
@@ -49,7 +44,7 @@ export function ReservationStatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em]',
+ 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-semibold uppercase',
         meta.className,
         className,
       )}

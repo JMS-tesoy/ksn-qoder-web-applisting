@@ -20,7 +20,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     const meta = document.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute('content', theme === 'dark' ? '#0C1511' : '#1D4634');
+    const channels = getComputedStyle(document.documentElement)
+      .getPropertyValue('--background')
+      .trim()
+      .split(/\s+/)
+      .map((channel) => Number(channel));
+    if (channels.length === 3 && channels.every(Number.isFinite)) {
+      const hex = `#${channels.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+      meta?.setAttribute('content', hex);
+    }
   }, [theme]);
 
   const toggleTheme = useCallback(() => {

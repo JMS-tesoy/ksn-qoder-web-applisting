@@ -12,12 +12,12 @@ export function Layout() {
   const hideTabBar = shouldHideTabBar(pathname, search);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-canvas text-ink dark:bg-night dark:text-canvas">
+    <div className="flex min-h-dvh flex-col bg-background text-on-surface">
       <Navbar />
       <MobileAppHeader />
       <main
         className={cn(
-          'flex-1',
+ 'flex-1',
           !hideTabBar && 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0',
         )}
         id="main-content"

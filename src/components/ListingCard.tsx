@@ -1,7 +1,22 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Heart, Images, MapPin, Maximize2, Scale, ShieldCheck } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Heart,
+  Images,
+  MapPin,
+  Maximize2,
+  Scale,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import type { Listing } from '../types';
-import { cn, formatArea, formatPeso, formatPricePerSqm } from '../lib/utils';
+import {
+  cn,
+  formatArea,
+  formatListingRate,
+  formatPeso,
+  listingLocation,
+} from '../lib/utils';
 import { PROPERTY_DOT } from '../lib/property';
 import { useCompare } from '../context/CompareContext';
 import { useFavorites } from '../context/FavoritesContext';
@@ -22,6 +37,8 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
   const saved = isFavorite(listing.id);
   const comparing = isComparing(listing.id);
   const isList = variant === 'list';
+  const needsVerification = listing.verificationStatus === 'needs_verification';
+  const locationLabel = listingLocation(listing);
 
   const handleSave = () => {
     toggleFavorite(listing.id);
@@ -53,6 +70,18 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
         </span>
       )}
     </div>
+  );
+
+  const verificationBadge = needsVerification ? (
+    <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-secondary/50 bg-secondary-container/95 px-2.5 py-1.5 text-label-sm font-semibold text-on-secondary-container">
+      <ShieldAlert className="size-3" strokeWidth={2} />
+      Needs verification
+    </span>
+  ) : (
+    <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-deep/45 px-2.5 py-1.5 text-label-sm font-semibold text-white">
+      <ShieldCheck className="size-3" strokeWidth={2} />
+      Title verified
+    </span>
   );
 
   const saveButton = (
@@ -108,10 +137,7 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
             />
             {badges}
             <div className="absolute inset-x-0 bottom-0 h-24 bg-deep/35 sm:hidden" />
-            <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-deep/45 px-2.5 py-1.5 text-label-sm font-semibold text-white">
-              <ShieldCheck className="size-3" strokeWidth={2} />
-              Title verified
-            </span>
+            {verificationBadge}
           </div>
 
           <div className="flex flex-1 flex-col p-5 pr-14 sm:p-6 sm:pr-14 lg:p-7 lg:pr-16">
@@ -120,7 +146,7 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
             </h3>
             <p className="mt-2 flex items-center gap-1.5 text-label-md text-on-surface-variant">
               <MapPin className="size-3.5" strokeWidth={2} />
-              {listing.barangay}, {listing.city}
+              {locationLabel}
             </p>
             <p className="mt-3 line-clamp-2 max-w-xl text-body-md leading-relaxed text-on-surface-variant">
               {listing.description}
@@ -132,7 +158,8 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
                   {formatPeso(listing.price)}
                 </p>
                 <p className="mt-1 text-label-md text-on-surface-variant">
-                  {formatPricePerSqm(listing.price, listing.areaSqm)} · {listing.titleStatus}
+                  {formatListingRate(listing)} ·{' '}
+                  {listing.titleStatus ?? (needsVerification ? 'Details unverified' : 'Title verified')}
                 </p>
               </div>
               <div className="flex items-center gap-2.5">
@@ -165,14 +192,13 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-deep/40" />
           {badges}
-          <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-deep/45 px-2.5 py-1.5 text-label-sm font-semibold text-white">
-            <ShieldCheck className="size-3" strokeWidth={2} />
-            Title verified
-          </span>
-          <span className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/25 bg-deep/45 px-2.5 py-1.5 text-label-sm font-semibold text-white">
-            <Images className="size-3" strokeWidth={1.9} />
-            {listing.images.length}
-          </span>
+          {verificationBadge}
+          {listing.images.length > 0 && (
+            <span className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1 rounded-full border border-white/25 bg-deep/45 px-2.5 py-1.5 text-label-sm font-semibold text-white">
+              <Images className="size-3" strokeWidth={1.9} />
+              {listing.images.length}
+            </span>
+          )}
           <span className="absolute left-1/2 top-1/2 z-20 hidden size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-surface text-primary opacity-0 transition-opacity duration-tap ease-stitch group-hover:opacity-100 sm:grid">
             <ArrowUpRight className="size-4" strokeWidth={1.8} />
           </span>
@@ -181,7 +207,7 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
         <div className="px-0.5 pt-4">
           <p className="flex items-center gap-1.5 text-label-sm font-semibold uppercase text-on-surface-variant">
             <MapPin className="size-3" strokeWidth={2} />
-            {listing.city} · {listing.barangay}
+            {locationLabel}
           </p>
           <h3 className="mt-2 font-display text-headline-sm text-on-surface transition-colors duration-tap group-hover:text-primary">
             {listing.title}
@@ -192,7 +218,7 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
                 {formatPeso(listing.price)}
               </p>
               <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant">
-                {formatPricePerSqm(listing.price, listing.areaSqm)}
+                {formatListingRate(listing)}
               </p>
             </div>
             <span className="tabular inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1.5 text-label-sm font-semibold text-on-surface-variant">

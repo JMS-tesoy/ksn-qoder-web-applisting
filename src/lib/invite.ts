@@ -21,18 +21,23 @@ function escapeIcs(value: string) {
 export function downloadViewingInvite(listing: Listing, viewing: Viewing) {
   const start = manilaToUtc(viewing.dateKey, viewing.time);
   const end = new Date(start.getTime() + 60 * 60 * 1000);
+  const advisor = listing.agent;
   const description = [
-    `A private land visit with ${listing.agent.name}.`,
+    advisor
+      ? `A private land visit with ${advisor.name}.`
+      : 'A private land visit arranged through the KSN advisory desk.',
     `Reference: ${viewing.reference}`,
-    `Advisor: ${listing.agent.name} · ${listing.agent.phone} · ${listing.agent.email}`,
+    ...(advisor
+      ? [`Advisor: ${advisor.name} · ${advisor.phone} · ${advisor.email}`]
+      : ['An advisor will be confirmed before your visit.']),
     '',
-    'Prototype invite from KSN Land Co.',
+    'Prototype invite from KSN Property Finder.',
   ].join('\n');
 
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//KSN Land Co//Visit Planner//EN',
+    'PRODID:-//KSN Property Finder//Visit Planner//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -42,7 +47,9 @@ export function downloadViewingInvite(listing: Listing, viewing: Viewing) {
     `DTEND:${toIcsDate(end)}`,
     `SUMMARY:${escapeIcs(`Land visit — ${listing.title}`)}`,
     `DESCRIPTION:${escapeIcs(description)}`,
-    `LOCATION:${escapeIcs(`${listing.barangay}, ${listing.city}, ${listing.province}`)}`,
+    `LOCATION:${escapeIcs(
+      [listing.barangay, listing.city, listing.province].filter(Boolean).join(', '),
+    )}`,
     `STATUS:${viewing.status === 'confirmed' ? 'CONFIRMED' : 'TENTATIVE'}`,
     'END:VEVENT',
     'END:VCALENDAR',

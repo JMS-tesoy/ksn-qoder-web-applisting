@@ -286,7 +286,7 @@ export function Listings() {
                       : `Showing ${results.length} of ${listings.length} parcels`}
                   </p>
                   <p className="mt-1 hidden text-label-md font-medium text-on-surface-variant  sm:block">
-                    {loading ? 'Walking the island as we speak' : 'Every listing pre-screened for title status'}
+                    {loading ? 'Walking the island as we speak' : 'Verification status shown on every parcel'}
                   </p>
                 </div>
 

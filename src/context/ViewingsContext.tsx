@@ -47,14 +47,14 @@ function findSeedDate() {
 }
 
 function createSeedViewings(): Viewing[] {
-  const listingId = listings.some((listing) => listing.id === 'ISL-1042')
-    ? 'ISL-1042'
+  const listingId = listings.some((listing) => listing.id === 'KSN01')
+    ? 'KSN01'
     : listings[0].id;
 
   return [
     {
       id: 'viewing-seed-confirmed',
-      reference: 'ISL-V-2048',
+      reference: 'KSN-V-2048',
       listingId,
       dateKey: findSeedDate(),
       time: '10:30',
@@ -62,7 +62,7 @@ function createSeedViewings(): Viewing[] {
       contactName: 'Guest visitor',
       contactEmail: 'guest@ksnland.ph',
       contactPhone: '+63 917 000 0000',
-      note: 'Meet at the barangay hall. Boundaries will be walked with the seller.',
+      note: 'Meet in Bunga. Boundaries will be walked with the sellers — bring a copy of the tax declaration.',
       createdAt: new Date().toISOString(),
     },
   ];
@@ -73,7 +73,7 @@ export function ViewingsProvider({ children }: { children: ReactNode }) {
   const referenceCounter = useRef(2049);
 
   const addViewing = useCallback((input: ViewingInput) => {
-    const reference = `ISL-V-${referenceCounter.current}`;
+    const reference = `KSN-V-${referenceCounter.current}`;
     referenceCounter.current += 1;
 
     const viewing: Viewing = {

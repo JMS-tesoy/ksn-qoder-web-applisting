@@ -2,6 +2,6 @@ import { useEffect } from 'react';
 
 export function usePageTitle(title: string) {
   useEffect(() => {
-    document.title = `${title} · KSN Land Co.`;
+    document.title = `${title} · KSN Property Finder`;
   }, [title]);
 }

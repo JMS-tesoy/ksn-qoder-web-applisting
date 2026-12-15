@@ -13,17 +13,17 @@ import {
   cn,
   formatArea,
   formatDate,
+  formatListingRate,
   formatPeso,
-  formatPricePerSqm,
   pluralize,
 } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
-import { imageSrcSet } from '../lib/images';
 import { PROPERTY_DOT } from '../lib/property';
 import { useCompare } from '../context/CompareContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
+import { PropertyImage } from '../components/PropertyImage';
 import { TopographicLines } from '../components/TopographicLines';
 import { ViewingSchedulerModal } from '../components/ViewingScheduler';
 
@@ -43,9 +43,19 @@ export function Compare() {
 
   const showBests = items.length > 1;
   const perSqm = (listing: Listing) =>
-    listing.areaSqm ? Math.round(listing.price / listing.areaSqm) : 0;
-  const lowestPrice = showBests ? Math.min(...items.map((item) => item.price)) : null;
-  const lowestPerSqm = showBests ? Math.min(...items.map(perSqm)) : null;
+    listing.pricePerSqm ?? (listing.price !== null && listing.areaSqm
+      ? Math.round(listing.price / listing.areaSqm)
+      : null);
+  const pricedItems = items.filter(
+    (item): item is Listing & { price: number } => item.price !== null,
+  );
+  const perSqmValues = items
+    .map(perSqm)
+    .filter((value): value is number => value !== null);
+  const lowestPrice = showBests && pricedItems.length
+    ? Math.min(...pricedItems.map((item) => item.price))
+    : null;
+  const lowestPerSqm = showBests && perSqmValues.length ? Math.min(...perSqmValues) : null;
   const largestArea = showBests ? Math.max(...items.map((item) => item.areaSqm)) : null;
 
   const rows: Array<{
@@ -57,13 +67,13 @@ export function Compare() {
     {
       label: 'Asking price',
       value: (listing) => formatPeso(listing.price),
-      best: (listing) => listing.price === lowestPrice,
+      best: (listing) => listing.price !== null && listing.price === lowestPrice,
       flag: 'Lowest price',
     },
     {
       label: 'Price per m²',
-      value: (listing) => formatPricePerSqm(listing.price, listing.areaSqm),
-      best: (listing) => perSqm(listing) === lowestPerSqm,
+      value: (listing) => formatListingRate(listing),
+      best: (listing) => perSqm(listing) !== null && perSqm(listing) === lowestPerSqm,
       flag: 'Best per m²',
     },
     {
@@ -73,14 +83,31 @@ export function Compare() {
       flag: 'Largest',
     },
     { label: 'Property type', value: (listing) => listing.propertyType },
-    { label: 'Title status', value: (listing) => listing.titleStatus },
-    { label: 'Zoning', value: (listing) => listing.zoning },
-    { label: 'Terrain', value: (listing) => listing.terrain },
-    { label: 'Road access', value: (listing) => listing.roadAccess },
-    { label: 'Utilities', value: (listing) => listing.utilities },
-    { label: 'Outlook', value: (listing) => listing.view },
+    {
+      label: 'Verification',
+      value: (listing) =>
+        listing.titleStatus ??
+        (listing.verificationStatus === 'verified' ? 'Verified' : 'Needs verification'),
+    },
+    {
+      label: 'Access',
+      value: (listing) => listing.accessibility.join(' · ') || 'Not provided',
+    },
+    {
+      label: 'Legal details',
+      value: (listing) =>
+        listing.legalDetails.length
+          ? `${listing.legalDetails[0]}${
+              listing.legalDetails.length > 1 ? ` (+${listing.legalDetails.length - 1} more)` : ''
+            }`
+          : 'Not provided',
+    },
+    {
+      label: 'Payment terms',
+      value: (listing) => listing.paymentTerms.join(' · ') || 'Not provided',
+    },
     { label: 'Listed on', value: (listing) => formatDate(listing.listedAt) },
-    { label: 'Advisor', value: (listing) => listing.agent.name },
+    { label: 'Advisor', value: (listing) => listing.agent?.name ?? 'KSN advisory desk' },
   ];
 
   const template = `minmax(148px, 176px) repeat(${items.length}, minmax(216px, 1fr))`;
@@ -218,13 +245,13 @@ export function Compare() {
                         key={item.id}
                       >
                         <div className="relative overflow-hidden rounded-xl">
-                          <img
-                            alt={`${item.title} in ${item.city}`}
-                            className="aspect-[4/3] w-full object-cover"
-                            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 70vw"
-                            src={item.images[0]}
-                            srcSet={imageSrcSet(item.images[0])}
-                          />
+                          <div className="relative aspect-[4/3] w-full">
+                            <PropertyImage
+                              alt={`${item.title} in ${item.city}`}
+                              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 70vw"
+                              src={item.images[0]}
+                            />
+                          </div>
                           <button
                             aria-label={`Remove ${item.title} from compare`}
                             className="absolute right-2 top-2 grid size-7 place-items-center rounded-full border border-white/60 bg-surface/90 text-on-surface-variant   transition after:absolute after:-inset-2 after:content-[''] hover:text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary "

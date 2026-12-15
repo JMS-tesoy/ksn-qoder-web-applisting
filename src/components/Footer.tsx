@@ -9,9 +9,9 @@ import { TopographicLines } from './TopographicLines';
 
 const EXPLORE_LINKS = [
   { label: 'All land', to: '/listings' },
-  { label: 'Beachfront land', to: '/listings?type=Beachfront' },
-  { label: 'Farm & orchard', to: '/listings?type=Farm%20Lot,Agricultural%20Land' },
-  { label: 'Hillside views', to: '/listings?type=Hillside%20Lot' },
+  { label: 'Coastal land', to: '/listings?type=Coastal%20Land' },
+  { label: 'Farm & agricultural', to: '/listings?type=Agricultural%20Land,Vacant%20Land' },
+  { label: 'Residential lots', to: '/listings?type=Residential%20Lot' },
   { label: 'Commercial parcels', to: '/listings?type=Commercial%20Lot' },
 ];
 
@@ -190,7 +190,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-label-md text-white/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 KSN Land Co. · Fictional listings, made for demonstration.</p>
+          <p>© 2026 KSN Property Finder · Fictional listings, made for demonstration.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <button className="transition-colors duration-tap hover:text-white" onClick={() => prototypeLink('Privacy policy')} type="button">
               Privacy

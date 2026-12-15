@@ -4,7 +4,7 @@ import { cn } from '../lib/utils';
 import { imageSrcSet } from '../lib/images';
 
 interface PropertyImageProps {
-  src: string;
+  src?: string;
   alt: string;
   className?: string;
   imgClassName?: string;
@@ -31,6 +31,20 @@ export function PropertyImage({
     setErrored(false);
     if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setLoaded(true);
   }, [src]);
+
+  if (!src) {
+    return (
+      <div
+        aria-label={`${alt} — photo not provided`}
+        className={cn('relative h-full w-full overflow-hidden bg-surface-container', className)}
+        role="img"
+      >
+        <div className="absolute inset-0 flex items-center justify-center text-on-surface-variant/40">
+          <Mountain className="size-10" strokeWidth={1.1} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={cn('relative h-full w-full overflow-hidden bg-surface-container', className)}>

@@ -42,7 +42,7 @@ const SEED_META: Array<{
   updatedAt: string;
 }> = [
   {
-    catalogId: 'ISL-1042',
+    catalogId: 'KSNOAC',
     status: 'active',
     views: 482,
     inquiries: 7,
@@ -50,7 +50,7 @@ const SEED_META: Array<{
     updatedAt: '2026-12-09',
   },
   {
-    catalogId: 'ISL-1031',
+    catalogId: 'KSN01',
     status: 'active',
     views: 361,
     inquiries: 5,
@@ -58,7 +58,7 @@ const SEED_META: Array<{
     updatedAt: '2026-12-04',
   },
   {
-    catalogId: 'ISL-1045',
+    catalogId: 'KSNMTD-1',
     status: 'paused',
     views: 148,
     inquiries: 2,
@@ -66,7 +66,7 @@ const SEED_META: Array<{
     updatedAt: '2026-11-28',
   },
   {
-    catalogId: 'ISL-1027',
+    catalogId: 'KSNA',
     status: 'sold',
     views: 904,
     inquiries: 11,

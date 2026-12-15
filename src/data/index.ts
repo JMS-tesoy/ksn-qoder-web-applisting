@@ -1,8 +1,8 @@
-import listingsJson from './listings.json';
 import locationsJson from './locations.json';
+import { properties, toListing } from './properties';
 import type { Listing, Location } from '../types';
 
-export const listings = listingsJson as Listing[];
+export const listings: Listing[] = properties.map(toListing);
 export const locations = locationsJson as Location[];
 
 export const listingBySlug = (slug: string) => listings.find((listing) => listing.slug === slug);
@@ -15,7 +15,13 @@ export const cityCounts = locations.reduce<Record<string, number>>((counts, loca
 }, {});
 
 export const totalArea = listings.reduce((total, listing) => total + listing.areaSqm, 0);
-export const averagePricePerSqm = Math.round(
-  listings.reduce((total, listing) => total + listing.price, 0) / totalArea,
+const pricedListings = listings.filter(
+  (listing): listing is Listing & { price: number } => listing.price !== null,
 );
+const pricedArea = pricedListings.reduce((total, listing) => total + listing.areaSqm, 0);
+export const averagePricePerSqm = pricedArea
+  ? Math.round(
+      pricedListings.reduce((total, listing) => total + listing.price, 0) / pricedArea,
+    )
+  : 0;
 export const totalListedHectares = totalArea / 10_000;

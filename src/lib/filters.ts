@@ -8,11 +8,10 @@ export const CITY_LIST = locations.map((location) => location.city);
 
 export const PROPERTY_TYPES: PropertyType[] = [
   'Residential Lot',
-  'Farm Lot',
-  'Beachfront',
-  'Commercial Lot',
-  'Hillside Lot',
   'Agricultural Land',
+  'Vacant Land',
+  'Coastal Land',
+  'Commercial Lot',
 ];
 
 export const AREA_OPTIONS = [
@@ -83,7 +82,7 @@ export function applyFilters(items: Listing[], filters: Filters, sort: SortOptio
     .filter((listing) => {
       if (
         query &&
-        !`${listing.title} ${listing.city} ${listing.barangay} ${listing.propertyType} ${listing.description}`
+        !`${listing.title} ${listing.city} ${listing.barangay ?? ''} ${listing.propertyType} ${listing.description}`
           .toLowerCase()
           .includes(query)
       ) {
@@ -91,21 +90,23 @@ export function applyFilters(items: Listing[], filters: Filters, sort: SortOptio
       }
       if (filters.cities.length && !filters.cities.includes(listing.city)) return false;
       if (filters.types.length && !filters.types.includes(listing.propertyType)) return false;
-      if (listing.price > filters.maxPrice) return false;
+      if (listing.price !== null && listing.price > filters.maxPrice) return false;
       if (listing.areaSqm < filters.minArea) return false;
       return true;
     })
     .sort((a, b) => {
       switch (sort) {
         case 'price-asc':
-          return a.price - b.price;
+          return (a.price ?? Number.POSITIVE_INFINITY) - (b.price ?? Number.POSITIVE_INFINITY);
         case 'price-desc':
-          return b.price - a.price;
+          return (b.price ?? Number.NEGATIVE_INFINITY) - (a.price ?? Number.NEGATIVE_INFINITY);
         case 'area-desc':
           return b.areaSqm - a.areaSqm;
         case 'newest':
         default:
-          return new Date(b.listedAt).getTime() - new Date(a.listedAt).getTime();
+          return (
+            new Date(b.listedAt ?? 0).getTime() - new Date(a.listedAt ?? 0).getTime()
+          );
       }
     });
 }

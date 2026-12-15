@@ -174,7 +174,7 @@ export function Navbar() {
         <div className="container-wide flex h-9 items-center justify-between gap-4 text-label-sm font-medium">
           <p className="flex min-w-0 items-center gap-2 text-on-primary/75">
             <Sparkles className="size-3 shrink-0 text-on-primary/80" strokeWidth={1.8} />
-            <span className="truncate">8 new land parcels just listed across Negros</span>
+            <span className="truncate">10 seller-advertised parcels across Dauin and Bacong</span>
           </p>
           <Link
             className="group hidden shrink-0 items-center gap-1.5 font-semibold text-on-primary/85 transition-colors duration-tap hover:text-on-primary sm:flex"

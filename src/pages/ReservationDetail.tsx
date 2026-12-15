@@ -22,7 +22,7 @@ import {
   RESERVATION_STAGES,
   stageIndex,
 } from '../lib/reservations';
-import { cn, formatArea, formatDate, formatPeso } from '../lib/utils';
+import { cn, formatArea, formatDate, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
@@ -83,8 +83,8 @@ export function ReservationDetail() {
   const closed = cancelled || completed;
   const currentIndex = cancelled ? 0 : stageIndex(reservation.status);
 
-  const down = downPayment(listing.price);
-  const balance = listing.price - down;
+  const down = listing.price === null ? null : downPayment(listing.price);
+  const balance = listing.price === null || down === null ? null : listing.price - down;
   const holdDate = formatDate(holdUntil(reservation.reservedAt).toISOString().slice(0, 10));
   const MethodIcon = METHOD_ICONS[reservation.method];
 
@@ -131,7 +131,7 @@ export function ReservationDetail() {
           <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body-md font-medium text-on-surface-variant ">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-3.5 text-tertiary " strokeWidth={1.9} />
-              {listing.barangay}, {listing.city}
+              {listingLocation(listing)}
             </span>
             <span className="size-1 rounded-full bg-surface-container " />
             <span className="inline-flex items-center gap-1.5">
@@ -385,27 +385,43 @@ export function ReservationDetail() {
                 </div>
 
                 <div className="mt-4 flex items-center gap-3 border-t border-outline-variant pt-4 ">
-                  <img
-                    alt={listing.agent.name}
-                    className="size-10 rounded-full border-2 border-white object-cover "
-                    src={listing.agent.avatar}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1 truncate text-body-md font-bold text-on-surface ">
-                      {listing.agent.name}
-                      <ShieldCheck className="size-3 text-primary " strokeWidth={2} />
-                    </p>
-                    <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
-                      {listing.agent.role}
-                    </p>
-                  </div>
-                  <a
-                    aria-label={`Call ${listing.agent.name}`}
-                    className="grid size-8 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary "
-                    href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
-                  >
-                    <Phone className="size-3.5" strokeWidth={1.9} />
-                  </a>
+                  {listing.agent ? (
+                    <>
+                      <img
+                        alt={listing.agent.name}
+                        className="size-10 rounded-full border-2 border-white object-cover "
+                        src={listing.agent.avatar}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex items-center gap-1 truncate text-body-md font-bold text-on-surface ">
+                          {listing.agent.name}
+                          <ShieldCheck className="size-3 text-primary " strokeWidth={2} />
+                        </p>
+                        <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
+                          {listing.agent.role}
+                        </p>
+                      </div>
+                      <a
+                        aria-label={`Call ${listing.agent.name}`}
+                        className="grid size-8 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary "
+                        href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
+                      >
+                        <Phone className="size-3.5" strokeWidth={1.9} />
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary ">
+                        <ShieldCheck className="size-4" strokeWidth={1.8} />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-body-md font-bold text-on-surface ">KSN advisory desk</p>
+                        <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
+                          Assigned after your reservation
+                        </p>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="mt-5 space-y-2.5">

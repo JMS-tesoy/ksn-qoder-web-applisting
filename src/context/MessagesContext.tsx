@@ -21,8 +21,8 @@ interface MessagesContextValue {
 const MessagesContext = createContext<MessagesContextValue | null>(null);
 
 function createSeedThreads(): InquiryThread[] {
-  const listingId = listings.some((listing) => listing.id === 'ISL-1042')
-    ? 'ISL-1042'
+  const listingId = listings.some((listing) => listing.id === 'KSN01')
+    ? 'KSN01'
     : listings[0].id;
   const now = Date.now();
 
@@ -30,19 +30,19 @@ function createSeedThreads(): InquiryThread[] {
     {
       id: 'msg-seed-1',
       author: 'advisor',
-      body: 'Hi there! I saw you were looking at Sunrise Ridge Estate Lot. Happy to walk you through the title and access before you visit.',
+      body: 'Hi there! I saw you were looking at the overlooking land in Bunga. Happy to walk you through the paperwork and access before you visit.',
       sentAt: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
     },
     {
       id: 'msg-seed-2',
       author: 'buyer',
-      body: 'That would help. Is the 10 m access road concrete all the way to the lot?',
+      body: 'That would help. The listing says the title is still being processed — what should I review before visiting?',
       sentAt: new Date(now - 110 * 60 * 1000).toISOString(),
     },
     {
       id: 'msg-seed-3',
       author: 'advisor',
-      body: 'Yes — fully concrete up to the property line. I can share the survey plan and meet you at the barangay hall this week if you would like.',
+      body: 'I can share the tax declaration and walk the boundaries with you this week. Anything beyond that has to come from the owners directly.',
       sentAt: new Date(now - 105 * 60 * 1000).toISOString(),
     },
   ];

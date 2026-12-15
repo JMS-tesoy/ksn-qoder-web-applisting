@@ -28,7 +28,8 @@ export function InquiryComposer({
   const { showToast } = useToast();
   const navigate = useNavigate();
   const [body, setBody] = useState('');
-  const firstName = listing.agent.name.trim().split(/\s+/)[0];
+  const agent = listing.agent;
+  const firstName = agent ? agent.name.trim().split(/\s+/)[0] : 'KSN desk';
   const hasThread = threads.some((thread) => thread.listingId === listing.id);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -52,7 +53,7 @@ export function InquiryComposer({
   };
 
   return (
-    <Modal className="sm:max-w-lg" label={`Message ${listing.agent.name}`} onClose={onClose} open={open}>
+    <Modal className="sm:max-w-lg" label={`Message ${agent?.name ?? 'the KSN advisory desk'}`} onClose={onClose} open={open}>
       <form className="p-6 sm:p-8" onSubmit={handleSubmit}>
         <div className="pr-9">
           <p className="eyebrow flex items-center gap-1.5 text-on-surface-variant ">
@@ -69,18 +70,26 @@ export function InquiryComposer({
         </p>
 
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-container/60 p-3 ">
-          <img
-            alt={listing.agent.name}
-            className="size-10 rounded-full border-2 border-white object-cover "
-            src={listing.agent.avatar}
-          />
+          {agent ? (
+            <img
+              alt={agent.name}
+              className="size-10 rounded-full border-2 border-white object-cover "
+              src={agent.avatar}
+            />
+          ) : (
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-low text-primary ">
+              <MessageCircle className="size-4" strokeWidth={1.8} />
+            </span>
+          )}
           <div className="min-w-0">
             <p className="flex items-center gap-1 text-body-md font-bold text-on-surface ">
-              {listing.agent.name}
-              <ShieldCheck className="size-3 text-primary " strokeWidth={2} />
+              {agent?.name ?? 'KSN advisory desk'}
+              {agent && <ShieldCheck className="size-3 text-primary " strokeWidth={2} />}
             </p>
             <p className="mt-0.5 text-label-sm text-on-surface-variant ">
-              {listing.agent.role} · {listing.agent.responseTime}
+              {agent
+                ? `${agent.role} · ${agent.responseTime}`
+                : 'A local advisor is assigned when you send this inquiry'}
             </p>
           </div>
         </div>

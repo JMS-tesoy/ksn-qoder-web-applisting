@@ -34,6 +34,17 @@ export function Gallery({ images, title }: GalleryProps) {
 
   const activeIndex = lightboxIndex ?? 0;
 
+  if (images.length === 0) {
+    return (
+      <div className="relative h-[260px] overflow-hidden rounded-2xl border border-outline-variant bg-surface-container sm:h-[440px] lg:h-[520px]">
+        <PropertyImage alt={title} sizes="(min-width: 640px) 100vw, 100vw" />
+        <div className="absolute inset-x-0 bottom-0 bg-deep/45 px-4 py-3 text-label-md font-semibold text-white">
+          Photos not provided by the seller — verify the site in person.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="relative hidden h-[440px] grid-cols-[1.6fr_0.8fr] grid-rows-2 gap-2 sm:grid lg:h-[520px]">

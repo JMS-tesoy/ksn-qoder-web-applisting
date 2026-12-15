@@ -1,66 +1,18 @@
 [
   {
-    "city": "Bacolod City",
-    "province": "Negros Occidental",
-    "tagline": "City ease, garden calm",
-    "description": "The island's lively capital, with established neighborhoods, good schools, and land minutes from the sea.",
-    "image": "/images/suburban-house.jpg",
-    "coordinates": { "x": 30, "y": 28 }
-  },
-  {
-    "city": "Bago City",
-    "province": "Negros Occidental",
-    "tagline": "Sweet country living",
-    "description": "Fertile river plains and working cane fields, just south of Bacolod and close to the mountains.",
-    "image": "/images/rice-terraces.jpg",
-    "coordinates": { "x": 38, "y": 42 }
-  },
-  {
-    "city": "San Carlos City",
-    "province": "Negros Occidental",
-    "tagline": "Where highlands meet the sea",
-    "description": "Cool uplands, coastal ridges, and a compact city center on the island's eastern edge.",
-    "image": "/images/hills-2.jpg",
-    "coordinates": { "x": 64, "y": 25 }
-  },
-  {
-    "city": "Kabankalan City",
-    "province": "Negros Occidental",
-    "tagline": "The generous south",
-    "description": "A green agricultural heartland with wide rivers, open farmland, and a slower pace of life.",
-    "image": "/images/farm-green.jpg",
-    "coordinates": { "x": 39, "y": 64 }
-  },
-  {
-    "city": "Dumaguete City",
+    "city": "Dauin",
     "province": "Negros Oriental",
-    "tagline": "A university by the sea",
-    "description": "Walkable, cultured, and coastal, with mountain views and a famously warm small-city rhythm.",
+    "tagline": "Dive coast and upland views",
+    "description": "A coastal municipality south of Dumaguete, known for its marine sanctuaries, beachfront lanes, and lots overlooking Apo Island.",
     "image": "/images/island-cliff.jpg",
-    "coordinates": { "x": 74, "y": 64 }
+    "coordinates": { "x": 76, "y": 70 }
   },
   {
-    "city": "Tanjay City",
+    "city": "Bacong",
     "province": "Negros Oriental",
-    "tagline": "At the foot of Cuernos",
-    "description": "Riverside neighborhoods and cool mountain foothills beneath the dramatic Cuernos de Negros range.",
-    "image": "/images/mountains.jpg",
-    "coordinates": { "x": 70, "y": 55 }
-  },
-  {
-    "city": "Bayawan City",
-    "province": "Negros Oriental",
-    "tagline": "A slower shore",
-    "description": "A coastal city with broad skies, unhurried streets, and easy access to quiet beaches.",
-    "image": "/images/beach-1.jpg",
-    "coordinates": { "x": 63, "y": 82 }
-  },
-  {
-    "city": "Sipalay City",
-    "province": "Negros Occidental",
-    "tagline": "The Sugar Beach coast",
-    "description": "Limestone coves, golden sand, and a low-key resort culture along the island's southwest shore.",
-    "image": "/images/palms.jpg",
-    "coordinates": { "x": 26, "y": 72 }
+    "tagline": "A quiet coastal edge",
+    "description": "A small seaside town just south of Dumaguete, with coconut-lined roads and easy access to the National Highway.",
+    "image": "/images/beach-2.jpg",
+    "coordinates": { "x": 75, "y": 67 }
   }
 ]

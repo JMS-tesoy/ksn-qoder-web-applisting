@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,17 +15,25 @@ import {
   Phone,
   Scale,
   Share2,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Tag,
   Trees,
-  Zap,
 } from 'lucide-react';
 import type { Listing } from '../types';
 import { listingBySlug, listings } from '../data';
-import { cn, formatArea, formatDate, formatPeso, formatPricePerSqm } from '../lib/utils';
+import {
+  cn,
+  formatArea,
+  formatDate,
+  formatListingRate,
+  formatPeso,
+  listingLocation,
+} from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { PROPERTY_DOT } from '../lib/property';
+import { useAuth } from '../context/AuthContext';
 import { useCompare } from '../context/CompareContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useReservations } from '../context/ReservationsContext';
@@ -65,12 +73,29 @@ export function ListingDetail() {
   const { compareIds, maxCompare, isComparing, toggleCompare } = useCompare();
   const { reservations } = useReservations();
   const { showToast } = useToast();
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [schedulerOpen, setSchedulerOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
 
   usePageTitle(listing?.title ?? 'Listing not found');
+
+  useEffect(() => {
+    if (!listing || !user || searchParams.get('reserve') !== '1') return;
+    const held = reservations.some(
+      (reservation) =>
+        reservation.listingId === listing.id &&
+        (reservation.status === 'reserved' ||
+          reservation.status === 'due-diligence' ||
+          reservation.status === 'payments'),
+    );
+    if (!held) setCheckoutOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('reserve');
+    setSearchParams(next, { replace: true });
+  }, [listing, reservations, searchParams, setSearchParams, user]);
 
   const related = useMemo(() => (listing ? relatedToListing(listing) : []), [listing]);
 
@@ -94,6 +119,8 @@ export function ListingDetail() {
 
   const saved = isFavorite(listing.id);
   const comparing = isComparing(listing.id);
+  const agent = listing.agent;
+  const needsVerification = listing.verificationStatus === 'needs_verification';
   const activeReservation = reservations.find(
     (reservation) =>
       reservation.listingId === listing.id &&
@@ -103,9 +130,17 @@ export function ListingDetail() {
   );
   const highlights = [
     { icon: Maximize2, label: 'Lot area', value: formatArea(listing.areaSqm) },
-    { icon: Tag, label: 'Price per m²', value: formatPricePerSqm(listing.price, listing.areaSqm) },
-    { icon: ShieldCheck, label: 'Title status', value: listing.titleStatus },
-    { icon: FileText, label: 'Zoning', value: listing.zoning },
+    { icon: Tag, label: 'Price per m²', value: formatListingRate(listing) },
+    {
+      icon: needsVerification ? ShieldAlert : ShieldCheck,
+      label: 'Verification',
+      value: needsVerification ? 'Needs verification' : 'Title verified',
+    },
+    {
+      icon: FileText,
+      label: 'Access',
+      value: listing.accessibility[0] ?? 'Confirm with advisor',
+    },
   ];
 
   const handleSave = () => {
@@ -158,7 +193,7 @@ export function ListingDetail() {
                 {listing.propertyType}
               </span>
               <span className="rounded-full bg-primary-container/35 px-3 py-1.5 text-label-md font-bold text-primary ">
-                {listing.titleStatus}
+                {needsVerification ? 'Seller-advertised · unverified' : 'Details verified'}
               </span>
               {listing.featured && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-secondary/[0.1] px-3 py-1.5 text-label-md font-bold text-tertiary ">
@@ -178,10 +213,14 @@ export function ListingDetail() {
             <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body-md font-medium text-on-surface-variant ">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="size-3.5 text-tertiary " strokeWidth={1.9} />
-                {listing.barangay}, {listing.city}, {listing.province}
+                {listingLocation(listing)}, {listing.province}
               </span>
-              <span className="size-1 rounded-full bg-surface-container " />
-              <span>Listed {formatDate(listing.listedAt)}</span>
+              {listing.listedAt && (
+                <>
+                  <span className="size-1 rounded-full bg-surface-container " />
+                  <span>Listed {formatDate(listing.listedAt)}</span>
+                </>
+              )}
               <span className="size-1 rounded-full bg-surface-container " />
               <span>Listing {listing.id}</span>
             </p>
@@ -227,6 +266,21 @@ export function ListingDetail() {
           </div>
         </div>
 
+        {needsVerification && (
+          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-secondary/40 bg-secondary-container/40 px-4 py-3 sm:mt-7">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0 text-on-secondary-container" strokeWidth={1.9} />
+            <div>
+              <p className="text-label-md font-bold text-on-secondary-container">
+                Seller-provided listing — details not independently verified
+              </p>
+              <p className="mt-0.5 text-label-sm leading-relaxed text-on-secondary-container/80">
+                Confirm title, boundaries, price and availability before committing. Specific gaps
+                for this parcel are listed under Documents.
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="mt-5 sm:mt-7">
           <Gallery images={listing.images} title={listing.title} />
         </div>
@@ -262,7 +316,7 @@ export function ListingDetail() {
                       {formatPeso(listing.price)}
                     </p>
                     <p className="mt-2 text-body-md font-medium text-on-surface-variant ">
-                      {formatPricePerSqm(listing.price, listing.areaSqm)} · {formatArea(listing.areaSqm)}
+                      {formatListingRate(listing)} · {formatArea(listing.areaSqm)}
                     </p>
 
                     <div className="my-5 grid grid-cols-2 gap-3 border-y border-outline-variant py-4 ">
@@ -286,21 +340,42 @@ export function ListingDetail() {
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <img
-                      alt={listing.agent.name}
-                      className="size-12 rounded-full border-2 border-white object-cover "
-                      src={listing.agent.avatar}
-                    />
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-1 text-body-md font-bold text-on-surface ">
-                        {listing.agent.name}
-                        <ShieldCheck className="size-3.5 text-primary " strokeWidth={2} />
-                      </p>
-                      <p className="mt-0.5 text-label-md text-on-surface-variant ">{listing.agent.role}</p>
-                      <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant ">
-                        {listing.agent.responseTime}
-                      </p>
-                    </div>
+                    {agent ? (
+                      <>
+                        <img
+                          alt={agent.name}
+                          className="size-12 rounded-full border-2 border-white object-cover "
+                          src={agent.avatar}
+                        />
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-1 text-body-md font-bold text-on-surface ">
+                            {agent.name}
+                            <ShieldCheck className="size-3.5 text-primary " strokeWidth={2} />
+                          </p>
+                          <p className="mt-0.5 text-label-md text-on-surface-variant ">{agent.role}</p>
+                          <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant ">
+                            {agent.responseTime}
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-surface-container text-primary ">
+                          <Mail className="size-5" strokeWidth={1.7} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-body-md font-bold text-on-surface ">
+                            KSN advisory desk
+                          </p>
+                          <p className="mt-0.5 text-label-md text-on-surface-variant ">
+                            An advisor is assigned when you inquire
+                          </p>
+                          <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant ">
+                            Replies within one business day
+                          </p>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <div className="mt-5 hidden space-y-2.5 lg:block">
@@ -334,7 +409,7 @@ export function ListingDetail() {
                       variant="outline"
                     >
                       <Mail className="size-4" strokeWidth={1.9} />
-                      Message your KSN advisor
+                      {agent ? 'Message your KSN advisor' : 'Ask about this parcel'}
                     </Button>
                     <button
                       className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-body-md font-semibold text-tertiary transition hover:text-tertiary "
@@ -358,7 +433,7 @@ export function ListingDetail() {
                     variant="outline"
                   >
                     <Mail className="size-3.5" strokeWidth={1.9} />
-                    Message your KSN advisor
+                    {agent ? 'Message your KSN advisor' : 'Ask about this parcel'}
                   </Button>
                   <Button
                     className="mt-2 w-full lg:hidden"
@@ -370,33 +445,42 @@ export function ListingDetail() {
                     Make an offer
                   </Button>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2.5">
-                    <a
-                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
-                      href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
-                    >
-                      <Phone className="size-3" strokeWidth={1.9} />
-                      Call
-                    </a>
-                    <a
-                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
-                      href={`mailto:${listing.agent.email}`}
-                    >
-                      <Mail className="size-3" strokeWidth={1.9} />
-                      Email
-                    </a>
-                  </div>
+                  {agent && (
+                    <>
+                      <div className="mt-3 grid grid-cols-2 gap-2.5">
+                        <a
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
+                          href={`tel:${agent.phone.replace(/\s/g, '')}`}
+                        >
+                          <Phone className="size-3" strokeWidth={1.9} />
+                          Call
+                        </a>
+                        <a
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
+                          href={`mailto:${agent.email}`}
+                        >
+                          <Mail className="size-3" strokeWidth={1.9} />
+                          Email
+                        </a>
+                      </div>
 
-                  <p className="mt-4 text-center text-label-sm leading-relaxed text-on-surface-variant ">
-                    Licensed broker {listing.agent.license}
-                  </p>
+                      <p className="mt-4 text-center text-label-sm leading-relaxed text-on-surface-variant ">
+                        Licensed broker {agent.license}
+                      </p>
+                    </>
+                  )}
                 </div>
 
                 <div className="flex items-start gap-2.5 border-t border-outline-variant bg-surface-container px-6 py-4   sm:px-7">
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary " strokeWidth={1.8} />
+                  {needsVerification ? (
+                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-tertiary " strokeWidth={1.8} />
+                  ) : (
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary " strokeWidth={1.8} />
+                  )}
                   <p className="text-label-md leading-relaxed text-on-surface-variant ">
-                    Title documents are pre-checked by our team. No buyer fees — the asking price is
-                    what you pay.
+                    {needsVerification
+                      ? 'Seller-advertised listing. Title, ownership and boundaries have not been independently verified — confirm everything before paying.'
+                      : 'Title documents are pre-checked by our team. No buyer fees — the asking price is what you pay.'}
                   </p>
                 </div>
               </div>
@@ -445,7 +529,7 @@ export function ListingDetail() {
               {formatPeso(listing.price)}
             </p>
             <p className="mt-1 truncate text-label-sm font-medium text-on-surface-variant ">
-              {formatArea(listing.areaSqm)} · {formatPricePerSqm(listing.price, listing.areaSqm)}
+              {formatArea(listing.areaSqm)} · {formatListingRate(listing)}
             </p>
           </div>
         }

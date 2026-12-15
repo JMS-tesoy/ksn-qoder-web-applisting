@@ -32,11 +32,10 @@ export const INTENT_OPTIONS: Array<{ value: AccountIntent; label: string; descri
 
 export const PROPERTY_TYPE_OPTIONS: PropertyType[] = [
   'Residential Lot',
-  'Hillside Lot',
-  'Farm Lot',
-  'Beachfront',
-  'Commercial Lot',
   'Agricultural Land',
+  'Vacant Land',
+  'Coastal Land',
+  'Commercial Lot',
 ];
 
 export function getInitials(name: string) {

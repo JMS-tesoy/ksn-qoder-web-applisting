@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Handshake, MapPin } from 'lucide-react';
 import type { Listing, Offer } from '../types';
 import { listings } from '../data';
 import { offerTermsLabel } from '../lib/offers';
-import { formatDate, formatPeso, pluralize } from '../lib/utils';
+import { formatDate, formatPeso, listingLocation, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useOffers } from '../context/OffersContext';
 import { buttonStyles } from '../components/Button';
@@ -35,7 +35,7 @@ function OfferCard({ offer, listing }: { offer: Offer; listing: Listing }) {
         </h3>
         <p className="mt-1.5 flex items-center gap-1 text-label-md font-medium text-on-surface-variant ">
           <MapPin className="size-3 text-tertiary " strokeWidth={1.9} />
-          {listing.barangay}, {listing.city}
+          {listingLocation(listing)}
         </p>
 
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-outline-variant pt-3 ">

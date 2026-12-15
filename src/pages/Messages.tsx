@@ -11,12 +11,12 @@ import {
 } from 'lucide-react';
 import type { Listing } from '../types';
 import { listings } from '../data';
-import { cn, formatPeso, pluralize } from '../lib/utils';
+import { cn, formatPeso, listingLocation, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
-import { imageSrcSet } from '../lib/images';
 import { useMessages } from '../context/MessagesContext';
 import { buttonStyles } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
+import { PropertyImage } from '../components/PropertyImage';
 import { TopographicLines } from '../components/TopographicLines';
 
 const timeFormatter = new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit' });
@@ -61,7 +61,7 @@ export function Messages() {
   const selected = rows.find((row) => row.thread.id === searchParams.get('thread')) ?? null;
   const selectedId = selected?.thread.id;
   const messageCount = selected?.thread.messages.length ?? 0;
-  const agentFirstName = selected?.listing.agent.name.trim().split(/\s+/)[0] ?? '';
+  const agentFirstName = selected?.listing.agent?.name.trim().split(/\s+/)[0] ?? 'KSN desk';
 
   useEffect(() => {
     if (selectedId) markRead(selectedId);
@@ -96,7 +96,12 @@ export function Messages() {
         )}
       >
         <TopographicLines className="absolute -right-52 -top-64 h-[720px] w-[720px] text-primary/[0.045] " />
-        <div className="container-wide relative pb-6 pt-4 sm:pb-12 sm:pt-9">
+        <div
+          className={cn(
+            'container-wide relative',
+            selected ? 'pb-3 pt-3 lg:pb-4' : 'pb-6 pt-4 sm:pb-12 sm:pt-9',
+          )}
+        >
           <nav
             aria-label="Breadcrumb"
             className="hidden items-center gap-2 text-label-md font-medium text-on-surface-variant  lg:flex"
@@ -112,9 +117,14 @@ export function Messages() {
             </span>
           </nav>
 
-          <div className="mt-0 flex flex-col gap-7 sm:mt-6 sm:flex-row sm:items-end sm:justify-between">
+          <div
+            className={cn(
+              'flex flex-col gap-7 sm:flex-row sm:items-end sm:justify-between',
+              selected ? 'mt-3 sm:mt-2.5' : 'mt-0 sm:mt-6',
+            )}
+          >
             <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className={cn('flex flex-wrap items-center gap-3', selected && 'hidden')}>
                 <p className="eyebrow text-on-surface-variant ">Advisor conversations</p>
                 {unreadCount > 0 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-secondary/40 bg-secondary-container px-2.5 py-1 text-label-sm font-bold text-tertiary ">
@@ -123,17 +133,35 @@ export function Messages() {
                   </span>
                 )}
               </div>
-              <h1 className="mt-2 font-display text-headline-lg font-normal   text-on-surface  sm:mt-3 sm:text-display-lg">
+              <h1
+                className={cn(
+                  'font-display font-normal text-on-surface ',
+                  selected
+                    ? 'mt-2 text-headline-md sm:mt-2 sm:text-headline-md'
+                    : 'mt-2 text-headline-lg sm:mt-3 sm:text-display-lg',
+                )}
+              >
                 Your inquiries, <span className="italic">in one place.</span>
               </h1>
-              <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-4 sm:block sm:text-body-md">
+              <p
+                className={cn(
+                  'hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block',
+                  selected ? 'sm:hidden' : 'mt-2.5 sm:mt-4',
+                )}
+              >
                 Ask a KSN advisor about access, paperwork, or timing. Every conversation stays tied to its
                 parcel so nothing gets lost between visits.
               </p>
             </div>
 
             <div className="flex shrink-0 flex-wrap items-center gap-2 pb-1">
-              <Link className={cn(buttonStyles('primary', 'md'), 'w-full sm:w-auto')} to="/listings">
+              <Link
+                className={cn(
+                  selected ? buttonStyles('outline', 'sm') : buttonStyles('primary', 'md'),
+                  'w-full sm:w-auto',
+                )}
+                to="/listings"
+              >
                 Browse listings
                 <ArrowRight className="size-4" strokeWidth={1.8} />
               </Link>
@@ -142,7 +170,7 @@ export function Messages() {
         </div>
       </section>
 
-      <section className="container-wide py-4 sm:py-12">
+      <section className={cn('container-wide py-4 sm:py-12', selected && 'max-lg:py-0 lg:pt-6')}>
         {rows.length === 0 ? (
           <EmptyState
             action={
@@ -159,8 +187,8 @@ export function Messages() {
           <>
             <div
               className={cn(
- 'mb-4 flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-4  sm:flex',
-                selected ? 'hidden lg:flex' : 'flex',
+                'mb-4 flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-4',
+                selected ? 'hidden' : 'flex sm:flex',
               )}
             >
               <div>
@@ -177,14 +205,22 @@ export function Messages() {
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low    max-lg:flex max-lg:min-h-[calc(100dvh-5.5rem)] max-lg:flex-col lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]">
+            <div
+              className={cn(
+                'overflow-hidden bg-surface-low',
+                selected
+                  ? 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-[calc(3.25rem+env(safe-area-inset-top))] max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:border-t max-lg:border-outline-variant lg:grid lg:h-[calc(100dvh-16rem)] lg:min-h-[520px] lg:grid-cols-[330px_minmax(0,1fr)] lg:rounded-3xl lg:border lg:border-outline-variant'
+                  : 'max-lg:flex max-lg:min-h-[calc(100dvh-5.5rem)] max-lg:flex-col rounded-3xl border border-outline-variant lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]',
+              )}
+            >
               <div
                 className={cn(
  'border-outline-variant ',
                   selected ? 'hidden lg:block lg:border-r' : 'block lg:border-r',
+                  'lg:min-h-0 lg:overflow-y-auto',
                 )}
               >
-                <div className="hidden items-center justify-between border-b border-outline-variant px-4 py-3.5  lg:flex">
+                <div className="sticky top-0 hidden items-center justify-between border-b border-outline-variant bg-surface-low px-4 py-3.5 lg:flex">
                   <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
                     Conversations
                   </p>
@@ -195,9 +231,10 @@ export function Messages() {
                 <div className="divide-y divide-outline-variant ">
                   {rows.map(({ thread, listing, last }) => {
                     const active = selected?.thread.id === thread.id;
+                    const agentName = listing.agent?.name ?? 'KSN advisory desk';
                     return (
                       <Link
-                        aria-label={`Conversation with ${listing.agent.name} about ${listing.title}`}
+                        aria-label={`Conversation about ${listing.title}`}
                         className={cn(
  'flex w-full gap-3 px-4 py-4 text-left transition-colors',
                           active
@@ -207,15 +244,21 @@ export function Messages() {
                         key={thread.id}
                         to={`/messages?thread=${thread.id}`}
                       >
-                        <img
-                          alt=""
-                          className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
-                          src={listing.agent.avatar}
-                        />
+                        {listing.agent ? (
+                          <img
+                            alt=""
+                            className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
+                            src={listing.agent.avatar}
+                          />
+                        ) : (
+                          <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary ">
+                            <MessageCircle className="size-4" strokeWidth={1.8} />
+                          </span>
+                        )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-baseline justify-between gap-2">
                             <p className="truncate text-body-md font-bold text-on-surface ">
-                              {listing.agent.name}
+                              {agentName}
                             </p>
                             <span className="shrink-0 text-label-sm font-semibold text-on-surface-variant ">
                               {threadStamp(last.sentAt)}
@@ -250,10 +293,15 @@ export function Messages() {
                 </div>
               </div>
 
-              <div className={cn('min-w-0 flex-col max-lg:flex-1', selected ? 'flex' : 'hidden lg:flex')}>
+              <div
+                className={cn(
+                  'min-h-0 min-w-0 flex-col',
+                  selected ? 'flex max-lg:flex-1' : 'hidden lg:flex',
+                )}
+              >
                 {selected ? (
                   <>
-                    <div className="flex items-center gap-3 border-b border-outline-variant px-4 py-3.5  sm:px-5">
+                    <div className="flex shrink-0 items-center gap-3 border-b border-outline-variant px-4 py-3.5 sm:px-5">
                       <button
                         aria-label="Back to all conversations"
                         className="grid size-8 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary     lg:hidden"
@@ -262,18 +310,26 @@ export function Messages() {
                       >
                         <ArrowLeft className="size-3.5" strokeWidth={2} />
                       </button>
-                      <img
-                        alt={selected.listing.agent.name}
-                        className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
-                        src={selected.listing.agent.avatar}
-                      />
+                      {selected.listing.agent ? (
+                        <img
+                          alt={selected.listing.agent.name}
+                          className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
+                          src={selected.listing.agent.avatar}
+                        />
+                      ) : (
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary ">
+                          <MessageCircle className="size-4" strokeWidth={1.8} />
+                        </span>
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-1 text-body-md font-bold text-on-surface ">
-                          {selected.listing.agent.name}
+                          {selected.listing.agent?.name ?? 'KSN advisory desk'}
                           <ShieldCheck className="size-3 text-primary " strokeWidth={2} />
                         </p>
                         <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
-                          {selected.listing.agent.role} · {selected.listing.agent.responseTime}
+                          {selected.listing.agent
+                            ? `${selected.listing.agent.role} · ${selected.listing.agent.responseTime}`
+                            : 'Assigned when you send an inquiry'}
                         </p>
                       </div>
                       <Link
@@ -286,24 +342,23 @@ export function Messages() {
                     </div>
 
                     <Link
-                      className="flex items-center gap-3 border-b border-outline-variant bg-surface-low px-4 py-2.5 transition-colors hover:bg-surface-container    sm:px-5"
+                      className="flex shrink-0 items-center gap-3 border-b border-outline-variant bg-surface-low px-4 py-2.5 transition-colors hover:bg-surface-container sm:px-5"
                       to={`/listings/${selected.listing.slug}`}
                     >
-                      <img
-                        alt=""
-                        className="h-11 w-14 shrink-0 rounded-xl object-cover"
-                        loading="lazy"
-                        sizes="56px"
-                        src={selected.listing.images[0]}
-                        srcSet={imageSrcSet(selected.listing.images[0])}
-                      />
+                      <div className="relative h-11 w-14 shrink-0 overflow-hidden rounded-xl">
+                        <PropertyImage
+                          alt={selected.listing.title}
+                          sizes="56px"
+                          src={selected.listing.images[0]}
+                        />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-body-md font-bold text-on-surface ">
                           {selected.listing.title}
                         </p>
                         <p className="mt-0.5 flex items-center gap-1 text-label-sm text-on-surface-variant ">
                           <MapPin className="size-2.5" strokeWidth={1.9} />
-                          {selected.listing.city}, {selected.listing.province}
+                          {listingLocation(selected.listing)}
                           <span className="size-0.5 rounded-full bg-on-surface/25 " />
                           {formatPeso(selected.listing.price)}
                         </p>
@@ -315,7 +370,7 @@ export function Messages() {
 
                     <div
                       aria-live="polite"
-                      className="max-h-[380px] min-h-[220px] flex-1 space-y-4 overflow-y-auto px-4 py-5 max-lg:max-h-none sm:px-5"
+                      className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 sm:px-5"
                       ref={messagesRef}
                       role="log"
                     >
@@ -345,7 +400,7 @@ export function Messages() {
                     </div>
 
                     <form
-                      className="border-t border-outline-variant px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3  max-lg:mt-auto sm:p-4"
+                      className="shrink-0 border-t border-outline-variant px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:p-4"
                       onSubmit={handleSubmit}
                     >
                       <div className="flex items-end gap-2">

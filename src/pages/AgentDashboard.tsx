@@ -18,7 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { AgentListing, AgentListingStatus } from '../types';
-import { cn, formatArea, formatNumber, formatPeso } from '../lib/utils';
+import { cn, formatArea, formatNumber, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAuth } from '../context/AuthContext';
 import { useAgentListings } from '../context/AgentListingsContext';
@@ -353,7 +353,7 @@ export function AgentDashboard() {
                           {listing.title}
                         </h3>
                         <p className="mt-1 truncate text-label-md text-on-surface-variant ">
-                          {listing.barangay}, {listing.city} · {listing.propertyType} ·{' '}
+                          {listingLocation(listing)} · {listing.propertyType} ·{' '}
                           {formatArea(listing.areaSqm)}
                         </p>
                         <p className="mt-1.5 text-body-md font-bold text-primary ">

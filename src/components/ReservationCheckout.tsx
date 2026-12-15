@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,16 +7,18 @@ import {
   Check,
   CreditCard,
   Landmark,
+  LockKeyhole,
   ShieldCheck,
   Smartphone,
+  UserPlus,
 } from 'lucide-react';
 import type { Listing, PaymentMethod } from '../types';
 import { PAYMENT_METHODS, RESERVATION_FEE } from '../lib/reservations';
-import { cn, formatPeso } from '../lib/utils';
+import { cn, formatPeso, listingLocation } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
-import { Button } from './Button';
+import { Button, buttonStyles } from './Button';
 import { fieldClass, labelClass } from './FormStyles';
 import { Modal } from './Modal';
 
@@ -38,6 +40,7 @@ export function ReservationCheckout({
   onClose: () => void;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuth();
   const { createReservation } = useReservations();
   const { showToast } = useToast();
@@ -66,6 +69,7 @@ export function ReservationCheckout({
   };
 
   const confirm = () => {
+    if (!user) return;
     const reservation = createReservation({
       listingId: listing.id,
       method,
@@ -94,6 +98,69 @@ export function ReservationCheckout({
   };
 
   const methodLabel = PAYMENT_METHODS.find((option) => option.value === method)?.label ?? method;
+  const returnTo = `${location.pathname}?reserve=1`;
+
+  if (!user) {
+    return (
+      <Modal
+        className="sm:max-w-md"
+        label={`Sign in to reserve ${listing.title}`}
+        onClose={onClose}
+        open={open}
+      >
+        <div className="p-6 sm:p-8">
+          <div className="pr-9">
+            <p className="eyebrow flex items-center gap-1.5 text-on-surface-variant ">
+              <LockKeyhole className="size-3" strokeWidth={2} />
+              Account required
+            </p>
+            <h2 className="mt-3 font-display text-headline-lg   text-on-surface ">
+              Sign in to{' '}
+              <span className="italic text-primary ">reserve this lot.</span>
+            </h2>
+            <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant ">
+              A reservation holds {listing.title} for 30 days and needs a signed-in account.
+              Sign in, or create one in a few seconds, and we will bring you straight back to
+              the reservation.
+            </p>
+          </div>
+
+          <div className="mt-5 rounded-2xl border border-outline-variant bg-surface-container/60 p-4 text-body-md ">
+            <p className="font-semibold text-on-surface ">{listing.title}</p>
+            <p className="mt-1 text-label-md text-on-surface-variant ">
+              {listingLocation(listing)} · {formatPeso(listing.price)}
+            </p>
+          </div>
+
+          <div className="mt-6 space-y-2.5">
+            <Link
+              className={buttonStyles('primary', 'lg', 'w-full')}
+              state={{ from: returnTo }}
+              to="/login"
+            >
+              Sign in
+              <ArrowRight className="size-4" strokeWidth={1.8} />
+            </Link>
+            <Link
+              className={buttonStyles('outline', 'lg', 'w-full')}
+              state={{ from: returnTo }}
+              to="/signup"
+            >
+              <UserPlus className="size-4" strokeWidth={1.8} />
+              Create account
+            </Link>
+            <Button className="w-full" onClick={onClose} type="button" variant="ghost">
+              Not now
+            </Button>
+          </div>
+
+          <p className="mt-4 text-center text-label-sm leading-relaxed text-on-surface-variant ">
+            Prototype sign-in — nothing is stored, sent, or verified.
+          </p>
+        </div>
+      </Modal>
+    );
+  }
 
   return (
     <Modal
@@ -113,7 +180,7 @@ export function ReservationCheckout({
             <span className="italic text-primary ">for 30 days.</span>
           </h2>
           <p className="mt-2 line-clamp-2 text-body-md text-on-surface-variant ">
-            {listing.barangay}, {listing.city} · {formatPeso(listing.price)}
+            {listingLocation(listing)} · {formatPeso(listing.price)}
           </p>
         </div>
 

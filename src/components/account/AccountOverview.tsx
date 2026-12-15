@@ -22,7 +22,7 @@ import {
   relativeDayLabel,
   todayKey,
 } from '../../lib/schedule';
-import { formatCompactPeso, formatPeso } from '../../lib/utils';
+import { formatCompactPeso, formatPeso, listingLocation } from '../../lib/utils';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useViewings } from '../../context/ViewingsContext';
 import { buttonStyles } from '../Button';
@@ -54,8 +54,11 @@ export function AccountOverview({ user }: { user: UserProfile }) {
   const nextListing = nextViewing
     ? listings.find((listing) => listing.id === nextViewing.listingId)
     : undefined;
-  const agent = savedListings[0]?.agent ?? nextListing?.agent ?? listings[0].agent;
-  const shortlistValue = savedListings.reduce((total, listing) => total + listing.price, 0);
+  const agent = savedListings[0]?.agent ?? nextListing?.agent;
+  const shortlistValue = savedListings.reduce(
+    (total, listing) => total + (listing.price ?? 0),
+    0,
+  );
   const completion = getProfileCompletion(user);
 
   return (
@@ -111,7 +114,7 @@ export function AccountOverview({ user }: { user: UserProfile }) {
                   </Link>
                   <p className="mt-1 flex items-center gap-1 text-label-md text-on-surface-variant ">
                     <MapPin className="size-3" strokeWidth={1.8} />
-                    {nextListing.barangay}, {nextListing.city}
+                    {listingLocation(nextListing)}
                   </p>
 
                   <div className="mt-4 grid grid-cols-2 gap-2.5">
@@ -136,21 +139,27 @@ export function AccountOverview({ user }: { user: UserProfile }) {
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <img
-                        alt=""
-                        className="size-7 rounded-full object-cover"
-                        src={nextListing.agent.avatar}
-                      />
-                      <div>
-                        <p className="text-label-sm font-bold text-on-surface ">
-                          {nextListing.agent.name}
-                        </p>
-                        <p className="text-label-sm text-on-surface-variant ">
-                          {nextListing.agent.role}
-                        </p>
+                    {nextListing.agent ? (
+                      <div className="flex items-center gap-2">
+                        <img
+                          alt=""
+                          className="size-7 rounded-full object-cover"
+                          src={nextListing.agent.avatar}
+                        />
+                        <div>
+                          <p className="text-label-sm font-bold text-on-surface ">
+                            {nextListing.agent.name}
+                          </p>
+                          <p className="text-label-sm text-on-surface-variant ">
+                            {nextListing.agent.role}
+                          </p>
+                        </div>
                       </div>
-                    </div>
+                    ) : (
+                      <p className="text-label-sm font-semibold text-on-surface-variant ">
+                        Advisor assigned after your first inquiry
+                      </p>
+                    )}
                     <Link
                       className="inline-flex items-center gap-1 text-label-md font-bold text-primary transition hover:text-primary "
                       to="/visits"
@@ -254,52 +263,84 @@ export function AccountOverview({ user }: { user: UserProfile }) {
       </div>
 
       <aside className="space-y-5">
-        <section className="relative overflow-hidden rounded-2xl bg-deep p-5 text-white ">
-          <TopographicLines className="absolute -right-28 -top-32 h-[420px] w-[420px] text-white/[0.055]" />
-          <div className="relative">
-            <p className="eyebrow text-warm-sand">Your KSN advisor</p>
-            <div className="mt-4 flex items-center gap-3">
-              <img
-                alt={agent.name}
-                className="size-14 rounded-full border-2 border-white/20 object-cover"
-                src={agent.avatar}
-              />
-              <div className="min-w-0">
-                <p className="font-display text-headline-sm leading-tight ">
-                  {agent.name}
-                </p>
-                <p className="mt-0.5 text-label-sm text-white/60">{agent.role}</p>
-                <p className="mt-1 flex items-center gap-1 text-label-sm text-warm-sand/80">
-                  <ShieldCheck className="size-2.5" strokeWidth={2} />
-                  {agent.license}
-                </p>
+        {agent ? (
+          <section className="relative overflow-hidden rounded-2xl bg-deep p-5 text-white ">
+            <TopographicLines className="absolute -right-28 -top-32 h-[420px] w-[420px] text-white/[0.055]" />
+            <div className="relative">
+              <p className="eyebrow text-warm-sand">Your KSN advisor</p>
+              <div className="mt-4 flex items-center gap-3">
+                <img
+                  alt={agent.name}
+                  className="size-14 rounded-full border-2 border-white/20 object-cover"
+                  src={agent.avatar}
+                />
+                <div className="min-w-0">
+                  <p className="font-display text-headline-sm leading-tight ">
+                    {agent.name}
+                  </p>
+                  <p className="mt-0.5 text-label-sm text-white/60">{agent.role}</p>
+                  <p className="mt-1 flex items-center gap-1 text-label-sm text-warm-sand/80">
+                    <ShieldCheck className="size-2.5" strokeWidth={2} />
+                    {agent.license}
+                  </p>
+                </div>
               </div>
+              <p className="mt-4 text-body-md leading-relaxed text-white/60">
+                “I can walk you through title, access, and the boundaries that matter before you
+                decide.”
+              </p>
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <a
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-surface-container text-label-md font-bold text-primary transition hover:bg-warm-sand hover:text-deep"
+                  href={`tel:${agent.phone.replace(/\s/g, '')}`}
+                >
+                  <Phone className="size-3" strokeWidth={1.9} />
+                  Call
+                </a>
+                <a
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/15 text-label-md font-bold text-white/75 transition hover:border-white/30 hover:bg-surface-low/[0.06] hover:text-white"
+                  href={`mailto:${agent.email}`}
+                >
+                  <Mail className="size-3" strokeWidth={1.9} />
+                  Email
+                </a>
+              </div>
+              <p className="mt-3 text-center text-label-sm text-white/60">
+                {agent.responseTime} · Mon–Sat
+              </p>
             </div>
-            <p className="mt-4 text-body-md leading-relaxed text-white/60">
-              “I can walk you through title, access, and the boundaries that matter before you
-              decide.”
-            </p>
-            <div className="mt-5 grid grid-cols-2 gap-2">
-              <a
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-surface-container text-label-md font-bold text-primary transition hover:bg-warm-sand hover:text-deep"
-                href={`tel:${agent.phone.replace(/\s/g, '')}`}
+          </section>
+        ) : (
+          <section className="relative overflow-hidden rounded-2xl bg-deep p-5 text-white ">
+            <TopographicLines className="absolute -right-28 -top-32 h-[420px] w-[420px] text-white/[0.055]" />
+            <div className="relative">
+              <p className="eyebrow text-warm-sand">Your KSN advisor</p>
+              <div className="mt-4 flex items-center gap-3">
+                <span className="grid size-14 shrink-0 place-items-center rounded-full bg-surface-low/[0.07] text-warm-sand">
+                  <ShieldCheck className="size-5" strokeWidth={1.7} />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-headline-sm leading-tight ">
+                    Assigned on inquiry
+                  </p>
+                  <p className="mt-0.5 text-label-sm text-white/60">
+                    We pair you with a local advisor when you ask about a parcel.
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 text-body-md leading-relaxed text-white/60">
+                “Ask us to walk the land with you — title, access and boundaries first.”
+              </p>
+              <Link
+                className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-surface-container text-body-md font-bold text-primary transition hover:bg-warm-sand hover:text-deep"
+                to="/listings"
               >
-                <Phone className="size-3" strokeWidth={1.9} />
-                Call
-              </a>
-              <a
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/15 text-label-md font-bold text-white/75 transition hover:border-white/30 hover:bg-surface-low/[0.06] hover:text-white"
-                href={`mailto:${agent.email}`}
-              >
-                <Mail className="size-3" strokeWidth={1.9} />
-                Email
-              </a>
+                Browse parcels
+                <ArrowRight className="size-3.5" strokeWidth={2} />
+              </Link>
             </div>
-            <p className="mt-3 text-center text-label-sm text-white/60">
-              {agent.responseTime} · Mon–Sat
-            </p>
-          </div>
-        </section>
+          </section>
+        )}
 
         <section className="surface rounded-2xl p-5">
           <div className="flex items-center justify-between gap-3">

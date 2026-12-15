@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-const STARTER_FAVORITES = ['ISL-1042', 'ISL-1031', 'ISL-1044'];
+const STARTER_FAVORITES = ['KSN01', 'KSNA', 'KSNBL'];
 
 interface FavoritesContextValue {
   favoriteIds: string[];

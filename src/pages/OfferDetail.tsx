@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -15,7 +15,8 @@ import {
 import { listings } from '../data';
 import { offerTermsLabel } from '../lib/offers';
 import { usePageTitle } from '../lib/usePageTitle';
-import { formatDate, formatPeso, cn } from '../lib/utils';
+import { formatDate, formatPeso, cn, listingLocation } from '../lib/utils';
+import { useAuth } from '../context/AuthContext';
 import { useOffers } from '../context/OffersContext';
 import { useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
@@ -32,6 +33,8 @@ export function OfferDetail() {
   const { offerByReference, withdrawOffer, simulateAdvisorReview, respondToCounter } = useOffers();
   const { reservations } = useReservations();
   const { showToast } = useToast();
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -48,6 +51,14 @@ export function OfferDetail() {
     : undefined;
 
   usePageTitle(offer ? `Offer ${offer.reference}` : 'Offer not found');
+
+  useEffect(() => {
+    if (!offer || !listing || !user || searchParams.get('reserve') !== '1') return;
+    if (!reservation) setCheckoutOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('reserve');
+    setSearchParams(next, { replace: true });
+  }, [listing, offer, reservation, searchParams, setSearchParams, user]);
 
   if (!offer || !listing) {
     return (
@@ -114,7 +125,7 @@ export function OfferDetail() {
           <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body-md font-medium text-on-surface-variant ">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-3.5 text-tertiary " strokeWidth={1.9} />
-              {listing.barangay}, {listing.city}
+              {listingLocation(listing)}
             </span>
             <span className="size-1 rounded-full bg-surface-container " />
             <span className="inline-flex items-center gap-1.5">
@@ -150,7 +161,8 @@ export function OfferDetail() {
                 {formatPeso(offer.amount)}
               </h2>
               <p className="mt-2 text-label-md font-medium text-on-surface-variant ">
-                Asking {formatPeso(listing.price)} · your offer is {askingPercent}% of asking ·{' '}
+                Asking {formatPeso(listing.price)}
+                {listing.price !== null && ` · your offer is ${askingPercent}% of asking`} ·{' '}
                 {offerTermsLabel(offer.terms)}
               </p>
             </div>
@@ -159,7 +171,12 @@ export function OfferDetail() {
               {[
                 ['Asking price', formatPeso(listing.price)],
                 ['Your offer', formatPeso(offer.amount)],
-                ['Difference', `${Math.round(((offer.amount - listing.price) / listing.price) * 100)}%`],
+                [
+                  'Difference',
+                  listing.price === null
+                    ? '—'
+                    : `${Math.round(((offer.amount - listing.price) / listing.price) * 100)}%`,
+                ],
               ].map(([label, value]) => (
                 <div className="bg-surface-low px-5 py-3.5 " key={label}>
                   <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
@@ -283,22 +300,41 @@ export function OfferDetail() {
           <section className="surface rounded-2xl p-5">
             <p className="eyebrow text-on-surface-variant ">Your advisor</p>
             <div className="mt-3 flex items-center gap-3">
-              <img
-                alt={listing.agent.name}
-                className="size-12 rounded-full border border-outline-variant object-cover "
-                src={listing.agent.avatar}
-              />
-              <div className="min-w-0">
-                <p className="truncate text-body-md font-bold text-on-surface ">
-                  {listing.agent.name}
-                </p>
-                <p className="mt-0.5 text-label-md text-on-surface-variant ">
-                  {listing.agent.role}
-                </p>
-                <p className="text-label-sm text-on-surface-variant ">
-                  {listing.agent.responseTime}
-                </p>
-              </div>
+              {listing.agent ? (
+                <>
+                  <img
+                    alt={listing.agent.name}
+                    className="size-12 rounded-full border border-outline-variant object-cover "
+                    src={listing.agent.avatar}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-body-md font-bold text-on-surface ">
+                      {listing.agent.name}
+                    </p>
+                    <p className="mt-0.5 text-label-md text-on-surface-variant ">
+                      {listing.agent.role}
+                    </p>
+                    <p className="text-label-sm text-on-surface-variant ">
+                      {listing.agent.responseTime}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-outline-variant bg-primary-container text-primary ">
+                    <ShieldCheck className="size-5" strokeWidth={1.8} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-body-md font-bold text-on-surface ">KSN advisory desk</p>
+                    <p className="mt-0.5 text-label-md text-on-surface-variant ">
+                      An advisor is assigned when you inquire
+                    </p>
+                    <p className="text-label-sm text-on-surface-variant ">
+                      Replies within one business day
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="mt-4 space-y-2.5">
@@ -324,24 +360,26 @@ export function OfferDetail() {
                 ))}
               <Button className="w-full" onClick={() => setInquiryOpen(true)} size="lg" variant="outline">
                 <MessageCircle className="size-4" strokeWidth={1.9} />
-                Message advisor
+                Message {listing.agent ? 'advisor' : 'the KSN desk'}
               </Button>
-              <div className="grid grid-cols-2 gap-2">
-                <a
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
-                  href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
-                >
-                  <Phone className="size-3" strokeWidth={1.9} />
-                  Call
-                </a>
-                <a
-                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
-                  href={`mailto:${listing.agent.email}`}
-                >
-                  <Mail className="size-3" strokeWidth={1.9} />
-                  Email
-                </a>
-              </div>
+              {listing.agent && (
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
+                    href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
+                  >
+                    <Phone className="size-3" strokeWidth={1.9} />
+                    Call
+                  </a>
+                  <a
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-surface-container text-label-md font-semibold text-on-surface-variant transition hover:bg-primary-container/40 hover:text-primary "
+                    href={`mailto:${listing.agent.email}`}
+                  >
+                    <Mail className="size-3" strokeWidth={1.9} />
+                    Email
+                  </a>
+                </div>
+              )}
               {active && (
                 <button
                   className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-label-md font-semibold text-on-surface-variant transition hover:text-tertiary "

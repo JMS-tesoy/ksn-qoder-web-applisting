@@ -7,6 +7,8 @@ export const PROPERTY_DOT: Record<PropertyType, string> = {
   'Commercial Lot': 'bg-outline',
   'Hillside Lot': 'bg-primary-container',
   'Agricultural Land': 'bg-on-secondary-container',
+  'Vacant Land': 'bg-outline-variant',
+  'Coastal Land': 'bg-secondary',
 };
 
 export function titleStatusShort(status: string): string {
@@ -22,4 +24,6 @@ export const PROPERTY_BLURB: Record<PropertyType, string> = {
   'Commercial Lot': 'Main-road opportunities',
   'Hillside Lot': 'Elevated land with views',
   'Agricultural Land': 'Working farmland',
+  'Vacant Land': 'Open land for future use',
+  'Coastal Land': 'Water-adjacent parcels',
 };

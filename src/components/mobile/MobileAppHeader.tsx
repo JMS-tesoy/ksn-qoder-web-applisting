@@ -31,7 +31,7 @@ export function MobileAppHeader() {
             <ChevronLeft className="size-5" strokeWidth={1.9} />
           </Link>
         ) : (
-          <Link aria-label="KSN Land Co. home" className="shrink-0" to="/">
+          <Link aria-label="KSN Property Finder home" className="shrink-0" to="/">
             <BrandMark />
           </Link>
         )}

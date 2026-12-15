@@ -61,7 +61,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
             </div>
 
             <p className="mt-12 text-label-sm leading-relaxed text-white/55">
-              A UI prototype for KSN Land Co. Accounts and activity last only for this browser
+              A UI prototype for KSN Property Finder. Accounts and activity last only for this browser
               session.
             </p>
           </div>

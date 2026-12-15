@@ -41,7 +41,7 @@ function createSeedReservations(): Reservation[] {
     {
       id: 'res-seed-1',
       reference: 'KSN-R-2481',
-      listingId: 'ISL-1031',
+      listingId: 'KSNC1',
       fee: RESERVATION_FEE,
       method: 'bank',
       status: 'due-diligence',
@@ -51,7 +51,7 @@ function createSeedReservations(): Reservation[] {
     {
       id: 'res-seed-2',
       reference: 'KSN-R-2464',
-      listingId: 'ISL-1038',
+      listingId: 'KSNA',
       fee: RESERVATION_FEE,
       method: 'gcash',
       status: 'completed',

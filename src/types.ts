@@ -4,7 +4,11 @@ export type PropertyType =
   | 'Beachfront'
   | 'Commercial Lot'
   | 'Hillside Lot'
-  | 'Agricultural Land';
+  | 'Agricultural Land'
+  | 'Vacant Land'
+  | 'Coastal Land';
+
+export type VerificationStatus = 'verified' | 'needs_verification';
 
 export interface Agent {
   name: string;
@@ -16,29 +20,46 @@ export interface Agent {
   responseTime: string;
 }
 
+export interface ListingAmenities {
+  existing: string[];
+  advertisedOrUnconfirmed: string[];
+  planned: string[];
+}
+
 export interface Listing {
   id: string;
   slug: string;
   title: string;
   city: string;
-  barangay: string;
+  barangay: string | null;
   province: string;
-  price: number;
+  price: number | null;
+  pricePerSqm: number | null;
   areaSqm: number;
   propertyType: PropertyType;
   description: string;
   features: string[];
   images: string[];
-  agent: Agent;
+  agent?: Agent;
   featured: boolean;
   isNew: boolean;
-  titleStatus: string;
-  zoning: string;
-  terrain: string;
-  roadAccess: string;
-  utilities: string;
-  view: string;
-  listedAt: string;
+  titleStatus?: string;
+  zoning?: string;
+  terrain?: string;
+  roadAccess?: string;
+  utilities?: string;
+  view?: string;
+  listedAt?: string;
+  accessibility: string[];
+  legalDetails: string[];
+  financialDetails: string[];
+  paymentTerms: string[];
+  amenities: ListingAmenities;
+  alternativeReportedValues: string[];
+  verificationNotes: string[];
+  verificationStatus: VerificationStatus;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface Location {
@@ -216,19 +237,19 @@ export interface AgentListing {
   id: string;
   title: string;
   city: string;
-  barangay: string;
+  barangay: string | null;
   province: string;
   propertyType: PropertyType;
-  price: number;
+  price: number | null;
   areaSqm: number;
   status: AgentListingStatus;
   views: number;
   inquiries: number;
   viewings: number;
-  listedAt: string;
+  listedAt?: string;
   updatedAt: string;
-  image: string;
+  image?: string;
   description: string;
-  titleStatus: string;
+  titleStatus?: string;
   publicSlug?: string;
 }

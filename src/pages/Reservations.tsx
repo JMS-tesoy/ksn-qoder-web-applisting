@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, CalendarDays, FileCheck2, MapPin } from 'luci
 import type { Listing, Reservation } from '../types';
 import { listings } from '../data';
 import { RESERVATION_STAGES, stageIndex } from '../lib/reservations';
-import { cn, formatDate, formatPeso } from '../lib/utils';
+import { cn, formatDate, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useReservations } from '../context/ReservationsContext';
 import { buttonStyles } from '../components/Button';
@@ -154,7 +154,7 @@ function ReservationCard({ row }: { row: ReservationRow }) {
         </h3>
         <p className="mt-1 flex items-center gap-1 truncate text-label-md text-on-surface-variant ">
           <MapPin className="size-2.5 shrink-0 text-tertiary " strokeWidth={1.9} />
-          {listing.barangay}, {listing.city}
+          {listingLocation(listing)}
         </p>
 
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-outline-variant pt-3 text-label-md ">

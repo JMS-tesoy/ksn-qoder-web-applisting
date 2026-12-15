@@ -34,7 +34,7 @@ interface AuthContextValue {
 }
 
 const defaultPreferences: UserPreferences = {
-  propertyTypes: ['Residential Lot', 'Hillside Lot'],
+  propertyTypes: ['Residential Lot', 'Coastal Land'],
   minBudget: 2_000_000,
   maxBudget: 8_000_000,
   contactPreference: 'email',
@@ -59,7 +59,7 @@ function createDemoProfile(): UserProfile {
     intent: 'home',
     preferences: {
       ...defaultPreferences,
-      propertyTypes: ['Residential Lot', 'Hillside Lot', 'Farm Lot'],
+      propertyTypes: ['Residential Lot', 'Vacant Land', 'Coastal Land'],
       minBudget: 2_500_000,
       maxBudget: 9_000_000,
       contactPreference: 'either',
@@ -74,7 +74,7 @@ function createAgentDemoProfile(): UserProfile {
     email: AGENT_DEMO_EMAIL,
     phone: '+63 917 555 0142',
     location: 'Bacolod City, Negros Occidental',
-    bio: 'Senior Land Advisor at KSN Land Co., stewarding hillside, farm, and coastal parcels across Negros Occidental.',
+    bio: 'Senior Land Advisor at KSN Property Finder, stewarding hillside, farm, and coastal parcels across Negros Occidental.',
     avatarTone: 'clay',
     memberSince: '2024-03-02',
     verified: true,

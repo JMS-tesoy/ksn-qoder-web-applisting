@@ -1,3 +1,5 @@
+import type { Listing } from '../types';
+
 type ClassValue = string | false | null | undefined | Record<string, boolean>;
 
 export function cn(...classes: ClassValue[]) {
@@ -20,11 +22,13 @@ const pesoFormatter = new Intl.NumberFormat('en-PH', {
 
 const numberFormatter = new Intl.NumberFormat('en-PH');
 
-export function formatPeso(value: number) {
+export function formatPeso(value: number | null | undefined) {
+  if (value == null) return 'Price on request';
   return pesoFormatter.format(value).replace('PHP', '₱');
 }
 
-export function formatCompactPeso(value: number) {
+export function formatCompactPeso(value: number | null | undefined) {
+  if (value == null) return 'Ask';
   if (value >= 1_000_000) {
     const millions = value / 1_000_000;
     return `₱${Number.isInteger(millions) ? millions.toFixed(0) : millions.toFixed(1)}M`;
@@ -43,12 +47,29 @@ export function formatArea(value: number) {
   return `${numberFormatter.format(value)} m²`;
 }
 
-export function formatPricePerSqm(price: number, area: number) {
+export function formatPricePerSqm(price: number | null, area: number) {
   if (!area) return '—';
+  if (price == null) return 'Rate unconfirmed';
   return `₱${numberFormatter.format(Math.round(price / area))}/m²`;
 }
 
-export function formatDate(value: string) {
+const rateFormatter = new Intl.NumberFormat('en-PH', { maximumFractionDigits: 2 });
+
+export function formatListingRate(
+  listing: Pick<Listing, 'price' | 'pricePerSqm' | 'areaSqm'>,
+) {
+  if (listing.pricePerSqm != null) {
+    return `₱${rateFormatter.format(listing.pricePerSqm)}/m²`;
+  }
+  return formatPricePerSqm(listing.price, listing.areaSqm);
+}
+
+export function listingLocation(listing: Pick<Listing, 'barangay' | 'city'>) {
+  return [listing.barangay, listing.city].filter(Boolean).join(', ');
+}
+
+export function formatDate(value?: string | null) {
+  if (!value) return '—';
   return new Intl.DateTimeFormat('en-PH', {
     month: 'short',
     day: 'numeric',

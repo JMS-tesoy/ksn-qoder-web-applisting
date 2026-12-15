@@ -65,7 +65,10 @@ export function Account() {
   const savedListings = favoriteIds
     .map((id) => listings.find((listing) => listing.id === id))
     .filter((listing): listing is (typeof listings)[number] => Boolean(listing));
-  const shortlistValue = savedListings.reduce((total, listing) => total + listing.price, 0);
+  const shortlistValue = savedListings.reduce(
+    (total, listing) => total + (listing.price ?? 0),
+    0,
+  );
   const heroListing = savedListings[0] ?? listings[0];
   const firstName = user.name.trim().split(/\s+/)[0] || 'there';
 

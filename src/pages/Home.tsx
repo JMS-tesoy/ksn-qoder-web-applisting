@@ -8,6 +8,7 @@ import {
   Images,
   LandPlot,
   MapPin,
+  ShieldAlert,
   ShieldCheck,
   Sprout,
   Star,
@@ -24,7 +25,7 @@ import {
   locations,
   totalListedHectares,
 } from '../data';
-import { cn, formatArea, formatNumber, formatPeso } from '../lib/utils';
+import { cn, formatArea, formatNumber, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { buttonStyles } from '../components/Button';
 import { ListingCard } from '../components/ListingCard';
@@ -45,33 +46,34 @@ const MARKET_STATS: Array<{
   {
     label: 'Active parcels',
     value: `${listings.length}`,
-    note: '6 handpicked this month',
+    note: 'Seller-advertised listings',
     icon: LandPlot,
   },
   {
     label: 'Average asking',
     value: `₱${formatNumber(averagePricePerSqm)}/m²`,
-    note: '+4.2% year on year',
+    note: 'Priced listings only',
     icon: TrendingUp,
   },
   {
     label: 'Land on market',
     value: `${totalListedHectares.toFixed(1)} ha`,
-    note: 'Across farms, coast & city',
+    note: 'Across farms, coast & town',
     icon: Trees,
   },
   {
-    label: 'Cities covered',
-    value: '8',
-    note: 'One island, two provinces',
+    label: 'Towns covered',
+    value: `${locations.length}`,
+    note: locations.map((location) => location.city).join(' · '),
     icon: MapPin,
   },
 ];
 
 const STANDARDS = [
   {
-    title: 'Verified before listed',
-    description: 'Title, tax declaration, and boundary markers are checked before a parcel goes live.',
+    title: 'Verified stays verified',
+    description:
+      'Each listing says whether details were independently checked or are seller-advertised only.',
     icon: ShieldCheck,
   },
   {
@@ -88,9 +90,9 @@ const STANDARDS = [
 
 const HOME_CATEGORIES: Array<{ id: string; label: string; types: PropertyType[] }> = [
   { id: 'all', label: 'All lots', types: [] },
-  { id: 'residential', label: 'Residential', types: ['Residential Lot', 'Hillside Lot'] },
-  { id: 'farm', label: 'Farm', types: ['Farm Lot', 'Agricultural Land'] },
-  { id: 'beachfront', label: 'Beachfront', types: ['Beachfront'] },
+  { id: 'residential', label: 'Residential', types: ['Residential Lot'] },
+  { id: 'farm', label: 'Farm & land', types: ['Agricultural Land', 'Vacant Land'] },
+  { id: 'coastal', label: 'Coastal', types: ['Coastal Land'] },
   { id: 'commercial', label: 'Commercial', types: ['Commercial Lot'] },
 ];
 
@@ -103,7 +105,8 @@ export function Home() {
   const [budget, setBudget] = useState('');
   const [homeCategory, setHomeCategory] = useState('all');
 
-  const showcase = useMemo(() => listings.find((listing) => listing.id === 'ISL-1034')!, []);
+  const showcase = listings[0];
+  const showcaseNeedsVerification = showcase.verificationStatus === 'needs_verification';
 
   const activeCategory = HOME_CATEGORIES.find((category) => category.id === homeCategory) ?? HOME_CATEGORIES[0];
   const shortCity = city ? city.replace(' City', '') : '';
@@ -166,7 +169,9 @@ export function Home() {
                 </span>
                 Negros Island
                 <span className="h-3 w-px bg-surface-container " />
-                <span className="font-medium text-primary ">8 cities · 28 parcels</span>
+                <span className="font-medium text-primary ">
+                  {locations.length} towns · {listings.length} parcels
+                </span>
               </div>
 
               <div className="lg:hidden">
@@ -196,8 +201,8 @@ export function Home() {
               </h1>
 
               <p className="mt-4 max-w-[480px] text-body-md  text-on-surface-variant  sm:mt-7 sm:text-base">
-                Quiet homesites, working farms, and shoreline retreats across Negros — curated with
-                verified titles, local ground knowledge, and no pressure.
+                Quiet homesites, working farms, and shoreline retreats across Negros — shown with
+                clear verification labels, local ground knowledge, and no pressure.
               </p>
 
               <form className="mt-5 max-w-[620px] sm:mt-8" onSubmit={handleSearch}>
@@ -226,11 +231,10 @@ export function Home() {
                     >
                       <option value="">Any kind of land</option>
                       <option value="Residential Lot">Residential lot</option>
-                      <option value="Farm Lot">Farm lot</option>
-                      <option value="Beachfront">Beachfront</option>
-                      <option value="Commercial Lot">Commercial lot</option>
-                      <option value="Hillside Lot">Hillside lot</option>
                       <option value="Agricultural Land">Agricultural land</option>
+                      <option value="Vacant Land">Vacant land</option>
+                      <option value="Coastal Land">Coastal land</option>
+                      <option value="Commercial Lot">Commercial lot</option>
                     </SearchField>
                     <SearchField
                       icon={TrendingUp}
@@ -263,14 +267,18 @@ export function Home() {
 
               <div className="mt-4 hidden flex-wrap items-center gap-2 text-body-md text-on-surface-variant  lg:flex">
                 <span className="font-medium">Popular:</span>
-                {['Beachfront', 'Farm Lot', 'Hillside Lot'].map((item) => (
+                {[
+                  { value: 'Residential Lot', label: 'Residential lots' },
+                  { value: 'Agricultural Land', label: 'Farm land' },
+                  { value: 'Coastal Land', label: 'Coastal' },
+                ].map(({ value, label }) => (
                   <button
                     className="rounded-full border border-outline-variant px-2.5 py-1.5 font-semibold transition hover:border-primary/30 hover:text-primary "
-                    key={item}
-                    onClick={() => setQuickFilter(item)}
+                    key={value}
+                    onClick={() => setQuickFilter(value)}
                     type="button"
                   >
-                    {item === 'Farm Lot' ? 'Farm lots' : item === 'Hillside Lot' ? 'Hillside views' : 'Beachfront'}
+                    {label}
                   </button>
                 ))}
               </div>
@@ -322,15 +330,17 @@ export function Home() {
                     <span className="size-1.5 rounded-full bg-warm-sand" />
                     Featured land
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-deep/25 px-2.5 py-1.5 text-label-sm font-semibold text-white/85 ">
-                    <Images className="size-3" strokeWidth={2} />
-                    {showcase.images.length}
-                  </span>
+                  {showcase.images.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-deep/25 px-2.5 py-1.5 text-label-sm font-semibold text-white/85 ">
+                      <Images className="size-3" strokeWidth={2} />
+                      {showcase.images.length}
+                    </span>
+                  )}
                 </div>
 
                 <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
                   <p className="text-label-sm font-bold uppercase  text-white/60">
-                    {showcase.barangay} · {showcase.city}
+                    {listingLocation(showcase)} · {showcase.province}
                   </p>
                   <div className="mt-2 flex items-end justify-between gap-4">
                     <h2 className="max-w-[290px] font-display text-headline-lg   sm:text-headline-lg">
@@ -352,8 +362,17 @@ export function Home() {
                       </span>
                     </p>
                     <span className="inline-flex items-center gap-1.5 text-label-md font-semibold text-white/65">
-                      <ShieldCheck className="size-3.5" strokeWidth={1.9} />
-                      Title verified
+                      {showcaseNeedsVerification ? (
+                        <>
+                          <ShieldAlert className="size-3.5" strokeWidth={1.9} />
+                          Seller-advertised
+                        </>
+                      ) : (
+                        <>
+                          <ShieldCheck className="size-3.5" strokeWidth={1.9} />
+                          Title verified
+                        </>
+                      )}
                     </span>
                   </div>
                 </div>
@@ -361,12 +380,20 @@ export function Home() {
 
               <div className="absolute -left-3 top-[24%] z-20 hidden items-center gap-3 rounded-2xl border border-white/70 bg-surface/95 p-3   sm:flex lg:-left-8 lg:rounded-xl lg:p-3.5 ">
                 <span className="grid size-9 place-items-center rounded-xl bg-primary-container text-primary ">
-                  <ShieldCheck className="size-4" strokeWidth={1.8} />
+                  {showcaseNeedsVerification ? (
+                    <ShieldAlert className="size-4" strokeWidth={1.8} />
+                  ) : (
+                    <ShieldCheck className="size-4" strokeWidth={1.8} />
+                  )}
                 </span>
                 <div>
-                  <p className="text-label-md font-bold text-on-surface ">Verified before listing</p>
+                  <p className="text-label-md font-bold text-on-surface ">
+                    {showcaseNeedsVerification ? 'Unverified listing' : 'Verified before listing'}
+                  </p>
                   <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant ">
-                    Clean TCT · boundaries walked
+                    {showcaseNeedsVerification
+                      ? 'Confirm title & boundaries'
+                      : 'Clean TCT · boundaries walked'}
                   </p>
                 </div>
               </div>
@@ -528,7 +555,7 @@ export function Home() {
                     </span>
                   </Link>
                 }
-                description="Eight cities, two provinces, one island ethos. Start with the place that pulls you in."
+                description={`${locations.length} towns on Negros's dive coast, one island ethos. Start with the place that pulls you in.`}
                 eyebrow="Across the island"
                 title={
                   <>
@@ -539,7 +566,12 @@ export function Home() {
                 tone="inverted"
               />
 
-              <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
+              <div
+                className={cn(
+                  'mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:mx-auto lg:max-w-4xl',
+                  locations.length > 2 ? 'lg:grid-cols-4' : 'lg:grid-cols-2',
+                )}
+              >
                 {locations.map((location, index) => (
                   <Reveal delay={index * 45} key={location.city}>
                     <Link

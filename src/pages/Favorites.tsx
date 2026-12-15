@@ -40,7 +40,7 @@ export function Favorites() {
 
   const summary = useMemo(() => {
     const area = savedListings.reduce((total, listing) => total + listing.areaSqm, 0);
-    const value = savedListings.reduce((total, listing) => total + listing.price, 0);
+    const value = savedListings.reduce((total, listing) => total + (listing.price ?? 0), 0);
     const cities = new Set(savedListings.map((listing) => listing.city));
     return {
       area,

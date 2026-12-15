@@ -20,7 +20,7 @@ export function mobileHeaderMeta(pathname: string) {
     return { title: 'Reservation', backTo: '/reservations' };
   }
   if (/^\/offers\/[^/]+$/.test(pathname)) return { title: 'Offer', backTo: '/offers' };
-  return SECTION_META[pathname] ?? { title: 'KSN Land Co.' };
+  return SECTION_META[pathname] ?? { title: 'KSN Property Finder' };
 }
 
 export function shouldHideTabBar(pathname: string, search = '') {

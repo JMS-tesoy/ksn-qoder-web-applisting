@@ -70,13 +70,13 @@ export function ListingEditor({
         ? {
             title: listing.title,
             city: listing.city,
-            barangay: listing.barangay,
+            barangay: listing.barangay ?? '',
             propertyType: listing.propertyType,
-            price: String(listing.price),
+            price: listing.price != null ? String(listing.price) : '',
             areaSqm: String(listing.areaSqm),
-            titleStatus: listing.titleStatus,
+            titleStatus: listing.titleStatus ?? TITLE_STATUS_OPTIONS[0],
             description: listing.description,
-            image: listing.image,
+            image: listing.image ?? IMAGE_CHOICES[0],
           }
         : EMPTY_FORM,
     );

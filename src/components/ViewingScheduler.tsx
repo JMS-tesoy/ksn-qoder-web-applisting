@@ -15,7 +15,7 @@ import {
 import type { Listing, Viewing } from '../types';
 import { downloadViewingInvite } from '../lib/invite';
 import { TIME_SLOTS, formatViewingDate, formatViewingTime, getAvailableSlots } from '../lib/schedule';
-import { cn, formatArea, formatPeso } from '../lib/utils';
+import { cn, formatArea, formatPeso, listingLocation } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationsContext';
 import { useToast } from '../context/ToastContext';
@@ -62,7 +62,7 @@ export function ViewingSchedulerModal({
   const [confirmed, setConfirmed] = useState<Viewing | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const agentFirstName = listing.agent.name.split(' ')[0];
+  const agentFirstName = listing.agent ? listing.agent.name.split(' ')[0] : 'the KSN desk';
 
   useEffect(() => {
     if (!open) return;
@@ -203,7 +203,7 @@ export function ViewingSchedulerModal({
                 </p>
                 <p className="mt-0.5 flex items-center gap-1 text-label-sm text-on-surface-variant ">
                   <MapPin className="size-2.5" />
-                  {listing.barangay}, {listing.city}
+                  {listingLocation(listing)}
                 </p>
                 <p className="mt-1 text-body-md font-bold text-primary ">
                   {formatPeso(listing.price)}
@@ -212,11 +212,13 @@ export function ViewingSchedulerModal({
                   </span>
                 </p>
               </div>
-              <img
-                alt={listing.agent.name}
-                className="mr-1 size-9 rounded-full border-2 border-white object-cover "
-                src={listing.agent.avatar}
-              />
+              {listing.agent && (
+                <img
+                  alt={listing.agent.name}
+                  className="mr-1 size-9 rounded-full border-2 border-white object-cover "
+                  src={listing.agent.avatar}
+                />
+              )}
             </div>
           </>
         )}
@@ -495,7 +497,7 @@ export function ViewingSchedulerModal({
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-label-sm text-on-surface-variant ">
                     <MapPin className="size-2.5" />
-                    {listing.barangay}, {listing.city}
+                    {listingLocation(listing)}
                   </p>
                 </div>
               </div>
@@ -522,19 +524,32 @@ export function ViewingSchedulerModal({
               </div>
 
               <div className="mt-3 flex items-center gap-2.5 border-t border-outline-variant pt-3 ">
-                <img
-                  alt=""
-                  className="size-8 rounded-full object-cover"
-                  src={listing.agent.avatar}
-                />
-                <div className="min-w-0">
-                  <p className="truncate text-label-md font-bold text-on-surface ">
-                    {listing.agent.name}
-                  </p>
-                  <p className="mt-0.5 text-label-sm text-on-surface-variant ">
-                    {listing.agent.phone}
-                  </p>
-                </div>
+                {listing.agent ? (
+                  <>
+                    <img
+                      alt=""
+                      className="size-8 rounded-full object-cover"
+                      src={listing.agent.avatar}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-label-md font-bold text-on-surface ">
+                        {listing.agent.name}
+                      </p>
+                      <p className="mt-0.5 text-label-sm text-on-surface-variant ">
+                        {listing.agent.phone}
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <div className="min-w-0">
+                    <p className="truncate text-label-md font-bold text-on-surface ">
+                      KSN advisory desk
+                    </p>
+                    <p className="mt-0.5 text-label-sm text-on-surface-variant ">
+                      An advisor is assigned after your request
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 

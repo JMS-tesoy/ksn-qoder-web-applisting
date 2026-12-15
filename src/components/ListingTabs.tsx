@@ -5,14 +5,19 @@ import {
   FileText,
   FolderOpen,
   MapPin,
-  Mountain,
   Route,
+  ShieldAlert,
   ShieldCheck,
-  Zap,
   type LucideIcon,
 } from 'lucide-react';
 import type { Listing } from '../types';
-import { cn, formatArea, formatDate, formatPricePerSqm } from '../lib/utils';
+import {
+  cn,
+  formatArea,
+  formatDate,
+  formatListingRate,
+  listingLocation,
+} from '../lib/utils';
 import { LoanCalculator } from './LoanCalculator';
 import { MapPlaceholder } from './MapPlaceholder';
 
@@ -48,6 +53,13 @@ function PanelHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
 }
 
 function OverviewPanel({ listing }: { listing: Listing }) {
+  const needsVerification = listing.verificationStatus === 'needs_verification';
+  const amenityGroups = [
+    { label: 'Existing', items: listing.amenities.existing },
+    { label: 'Advertised or unconfirmed', items: listing.amenities.advertisedOrUnconfirmed },
+    { label: 'Planned', items: listing.amenities.planned },
+  ].filter((group) => group.items.length > 0);
+
   return (
     <div>
       <PanelHeading eyebrow="About this land" title="What you are buying" />
@@ -65,6 +77,21 @@ function OverviewPanel({ listing }: { listing: Listing }) {
         ))}
       </div>
 
+      {needsVerification && (
+        <div className="mt-7 flex items-start gap-3 rounded-2xl border border-secondary/40 bg-secondary-container/40 p-4 ">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-on-secondary-container" strokeWidth={1.9} />
+          <div>
+            <p className="text-body-md font-bold text-on-secondary-container ">
+              Seller-advertised details
+            </p>
+            <p className="mt-1 text-body-md leading-relaxed text-on-secondary-container/80 ">
+              This parcel has not been independently verified. Review the Documents tab and confirm
+              every figure before paying anything.
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="mt-9 border-t border-outline-variant pt-7 ">
         <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
           The finer details
@@ -73,26 +100,89 @@ function OverviewPanel({ listing }: { listing: Listing }) {
           <FactRow label="Property ID" value={listing.id} />
           <FactRow label="Property type" value={listing.propertyType} />
           <FactRow label="Lot area" value={formatArea(listing.areaSqm)} />
-          <FactRow label="Price per m²" value={formatPricePerSqm(listing.price, listing.areaSqm)} />
-          <FactRow label="Title status" value={listing.titleStatus} />
-          <FactRow label="Zoning" value={listing.zoning} />
-          <FactRow label="Terrain" value={listing.terrain} />
-          <FactRow label="Road access" value={listing.roadAccess} />
-          <FactRow label="Utilities" value={listing.utilities} />
-          <FactRow label="Outlook" value={listing.view} />
-          <FactRow label="Listed on" value={formatDate(listing.listedAt)} />
-          <FactRow label="Advisor" value={listing.agent.name} />
+          <FactRow label="Price per m²" value={formatListingRate(listing)} />
+          <FactRow
+            label="Verification"
+            value={needsVerification ? 'Needs verification' : 'Verified'}
+          />
+          {listing.accessibility[0] && (
+            <FactRow label="Access" value={listing.accessibility[0]} />
+          )}
+          {listing.listedAt && (
+            <FactRow label="Listed on" value={formatDate(listing.listedAt)} />
+          )}
+          {listing.agent && <FactRow label="Advisor" value={listing.agent.name} />}
         </dl>
       </div>
+
+      {amenityGroups.length > 0 && (
+        <div className="mt-7 border-t border-outline-variant pt-6 ">
+          <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
+            Amenities &amp; facilities
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            {amenityGroups.map((group) => (
+              <div
+                className="rounded-2xl border border-outline-variant bg-surface p-3.5 "
+                key={group.label}
+              >
+                <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
+                  {group.label}
+                </p>
+                <ul className="mt-2 space-y-1.5">
+                  {group.items.map((item) => (
+                    <li className="text-body-md leading-relaxed text-on-surface " key={item}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {listing.accessibility.length > 0 && (
+        <div className="mt-7 border-t border-outline-variant pt-6 ">
+          <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
+            Access notes
+          </p>
+          <ul className="mt-3 space-y-2">
+            {listing.accessibility.map((item) => (
+              <li className="flex items-start gap-2.5" key={item}>
+                <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-primary-container text-primary ">
+                  <Check className="size-2.5" strokeWidth={2.6} />
+                </span>
+                <p className="text-body-md leading-relaxed text-on-surface-variant ">{item}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
 
 function LocationPanel({ listing }: { listing: Listing }) {
+  const needsVerification = listing.verificationStatus === 'needs_verification';
   const cards = [
-    { icon: Route, title: 'Access & roads', copy: listing.roadAccess },
-    { icon: Zap, title: 'Utilities', copy: listing.utilities },
-    { icon: Mountain, title: 'Land & outlook', copy: `${listing.terrain} · ${listing.view}` },
+    {
+      icon: Route,
+      title: 'Access & roads',
+      copy: listing.accessibility.join(' · ') || 'No access notes were supplied.',
+    },
+    {
+      icon: MapPin,
+      title: 'Where it sits',
+      copy: `${listingLocation(listing)} · ${listing.province}`,
+    },
+    {
+      icon: needsVerification ? ShieldAlert : ShieldCheck,
+      title: 'Verification',
+      copy: needsVerification
+        ? 'Exact coordinates and boundaries are unconfirmed — verify on site.'
+        : 'Location and boundaries verified by the KSN team.',
+    },
   ];
 
   return (
@@ -101,13 +191,16 @@ function LocationPanel({ listing }: { listing: Listing }) {
         <PanelHeading eyebrow="On the island" title="Where it sits" />
         <p className="inline-flex items-center gap-1.5 text-label-md font-semibold text-on-surface-variant ">
           <MapPin className="size-3" strokeWidth={1.9} />
-          {listing.barangay}, {listing.city}
+          {listingLocation(listing)}
         </p>
       </div>
       <p className="mt-4 max-w-2xl text-body-md leading-relaxed text-on-surface-variant ">
-        Set in {listing.barangay}, {listing.city}, with {listing.roadAccess.toLowerCase()}. The pin
-        shows the approximate area only — exact boundaries are walked with your KSN advisor before any
-        offer.
+        Set in {listingLocation(listing)}, {listing.province}.
+        {listing.accessibility.length > 0
+          ? ` Seller-supplied access notes: ${listing.accessibility.join('; ').toLowerCase()}.`
+          : ' No access notes were supplied with this listing.'}{' '}
+        The pin marks the barangay or town area from public map data — not the parcel&apos;s
+        exact coordinates or boundaries, which should be confirmed with an advisor on site.
       </p>
       <div className="mt-6">
         <MapPlaceholder listing={listing} />
@@ -133,8 +226,8 @@ function LocationPanel({ listing }: { listing: Listing }) {
           Before you visit
         </p>
         <p className="mt-1.5 text-body-md leading-relaxed text-on-surface-variant ">
-          Bring a valid ID and wear closed shoes. Your advisor will meet you at the barangay hall,
-          walk the boundaries, and point out access roads and utilities on the ground.
+          Bring a valid ID and wear closed shoes. Your advisor will meet you in the area, walk the
+          boundaries, and point out access roads and any utilities present on the ground.
         </p>
       </div>
     </div>
@@ -142,72 +235,184 @@ function LocationPanel({ listing }: { listing: Listing }) {
 }
 
 function FinancingPanel({ listing, onRequestViewing }: { listing: Listing; onRequestViewing: () => void }) {
+  const needsVerification = listing.verificationStatus === 'needs_verification';
+
   return (
     <div>
       <PanelHeading eyebrow="Financing" title="Plan the purchase" />
       <p className="mt-4 max-w-2xl text-body-md leading-relaxed text-on-surface-variant ">
-        See how the asking price could look with typical bank financing. Adjust the down payment,
-        term, and rate to find a monthly figure that fits your budget.
+        {listing.price === null
+          ? 'The seller has not confirmed a final asking price. Review the reported figures and proposed terms below before discussing an offer.'
+          : 'See how the asking price could look with typical bank financing. Adjust the down payment, term, and rate to find a monthly figure that fits your budget.'}
       </p>
-      <div className="mt-6">
-        <LoanCalculator onRequestViewing={onRequestViewing} price={listing.price} />
-      </div>
+
+      {listing.price === null ? (
+        <div className="mt-6 flex items-start gap-3 rounded-2xl border border-secondary/40 bg-secondary-container/40 p-4 ">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-on-secondary-container" strokeWidth={1.9} />
+          <div>
+            <p className="text-body-md font-bold text-on-secondary-container ">
+              Asking price not confirmed
+            </p>
+            <p className="mt-1 text-body-md leading-relaxed text-on-secondary-container/80 ">
+              This listing reports more than one price version. Ask for a written quote before
+              making an offer.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6">
+          <LoanCalculator onRequestViewing={onRequestViewing} price={listing.price} />
+        </div>
+      )}
+
+      {listing.financialDetails.length > 0 && (
+        <div className="mt-7 border-t border-outline-variant pt-6 ">
+          <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
+            Price &amp; cost notes
+          </p>
+          <ul className="mt-3 space-y-2">
+            {listing.financialDetails.map((item) => (
+              <li className="flex items-start gap-2.5" key={item}>
+                <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-primary-container text-primary ">
+                  <Check className="size-2.5" strokeWidth={2.6} />
+                </span>
+                <p className="text-body-md leading-relaxed text-on-surface-variant ">{item}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {listing.paymentTerms.length > 0 && (
+        <div className="mt-7 border-t border-outline-variant pt-6 ">
+          <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
+            Proposed payment terms
+          </p>
+          <ul className="mt-3 space-y-2">
+            {listing.paymentTerms.map((item) => (
+              <li className="flex items-start gap-2.5" key={item}>
+                <Calculator className="mt-0.5 size-3.5 shrink-0 text-tertiary" strokeWidth={1.9} />
+                <p className="text-body-md leading-relaxed text-on-surface-variant ">{item}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {listing.alternativeReportedValues.length > 0 && (
+        <div className="mt-7 rounded-2xl border border-secondary/40 bg-secondary-container/40 p-4 ">
+          <p className="flex items-center gap-1.5 text-label-md font-bold uppercase  text-on-secondary-container ">
+            <ShieldAlert className="size-3.5" strokeWidth={2} />
+            Conflicting reported values
+          </p>
+          <ul className="mt-2.5 space-y-2">
+            {listing.alternativeReportedValues.map((item) => (
+              <li className="text-body-md leading-relaxed text-on-secondary-container " key={item}>
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2.5 text-label-sm leading-relaxed text-on-secondary-container/80 ">
+            Neither version has been confirmed. Request updated figures in writing.
+          </p>
+        </div>
+      )}
+
+      {needsVerification && (
+        <p className="mt-4 text-label-sm leading-relaxed text-on-surface-variant ">
+          Figures and terms are seller-advertised. Payment milestones, taxes and transfer costs must
+          be confirmed before committing.
+        </p>
+      )}
     </div>
   );
 }
 
 function DocumentsPanel({ listing }: { listing: Listing }) {
-  const checklist = [
-    { label: 'Transfer Certificate of Title', detail: 'Pre-checked by the KSN team' },
-    { label: 'Tax declaration', detail: 'Sample copy on file for this prototype' },
-    { label: 'Approved survey plan', detail: 'Boundaries walked with your KSN advisor' },
-    { label: 'Right of way / access', detail: listing.roadAccess },
-  ];
+  const needsVerification = listing.verificationStatus === 'needs_verification';
 
   return (
     <div>
-      <PanelHeading eyebrow="Paperwork" title="Title & documents" />
-      <div className="mt-5 flex items-start gap-3 rounded-2xl border border-primary/15 bg-primary-container p-4 ">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary " strokeWidth={1.8} />
+      <PanelHeading eyebrow="Paperwork" title="Legal & documents" />
+      <div
+        className={cn(
+          'mt-5 flex items-start gap-3 rounded-2xl border p-4 ',
+          needsVerification
+            ? 'border-secondary/40 bg-secondary-container/40 '
+            : 'border-primary/15 bg-primary-container ',
+        )}
+      >
+        {needsVerification ? (
+          <ShieldAlert className="mt-0.5 size-5 shrink-0 text-on-secondary-container " strokeWidth={1.8} />
+        ) : (
+          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary " strokeWidth={1.8} />
+        )}
         <div>
-          <p className="text-body-md font-bold text-on-surface ">Title pre-checked</p>
+          <p className="text-body-md font-bold text-on-surface ">
+            {needsVerification ? 'Not independently verified' : 'Title pre-checked'}
+          </p>
           <p className="mt-1 text-body-md leading-relaxed text-on-surface-variant ">
-            {listing.titleStatus} · Zoned {listing.zoning.toLowerCase()}. Your advisor can walk you
-            through every page before an offer.
+            {needsVerification
+              ? 'The details below are advertised by the seller. KSN has not reviewed the title or supporting documents — verify each item before paying.'
+              : 'Title and boundaries were checked by the KSN team. Your advisor can walk you through every page before an offer.'}
           </p>
         </div>
       </div>
 
       <dl className="mt-6 grid gap-x-10 sm:grid-cols-2">
         <FactRow label="Property ID" value={listing.id} />
-        <FactRow label="Title status" value={listing.titleStatus} />
-        <FactRow label="Zoning" value={listing.zoning} />
-        <FactRow label="Listed on" value={formatDate(listing.listedAt)} />
-        <FactRow label="Advisor" value={listing.agent.name} />
-        <FactRow label="License" value={listing.agent.license} />
+        <FactRow
+          label="Verification"
+          value={needsVerification ? 'Needs verification' : 'Verified'}
+        />
+        {listing.listedAt && (
+          <FactRow label="Listed on" value={formatDate(listing.listedAt)} />
+        )}
+        {listing.agent && <FactRow label="Advisor" value={listing.agent.name} />}
+        {listing.agent?.license && <FactRow label="License" value={listing.agent.license} />}
       </dl>
 
       <div className="mt-7 border-t border-outline-variant pt-6 ">
         <p className="text-label-md font-bold uppercase  text-on-surface-variant ">
-          Prototype document checklist
+          Legal details provided
         </p>
-        <ul className="mt-3 space-y-3">
-          {checklist.map((item) => (
-            <li className="flex items-start gap-2.5" key={item.label}>
-              <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-primary-container text-primary ">
-                <Check className="size-2.5" strokeWidth={2.6} />
-              </span>
-              <div>
-                <p className="text-body-md font-semibold text-on-surface ">{item.label}</p>
-                <p className="mt-0.5 text-label-md text-on-surface-variant ">{item.detail}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-label-sm leading-relaxed text-on-surface-variant ">
-          Sample checklist for this UI prototype. No documents are downloadable or legally verified.
-        </p>
+        {listing.legalDetails.length > 0 ? (
+          <ul className="mt-3 space-y-3">
+            {listing.legalDetails.map((item) => (
+              <li className="flex items-start gap-2.5" key={item}>
+                <FileText className="mt-0.5 size-3.5 shrink-0 text-tertiary" strokeWidth={1.9} />
+                <p className="text-body-md leading-relaxed text-on-surface-variant ">{item}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant ">
+            No legal details were supplied with this listing. Request the title or tax declaration
+            before making an offer.
+          </p>
+        )}
       </div>
+
+      {listing.verificationNotes.length > 0 && (
+        <div className="mt-7 rounded-2xl border border-secondary/40 bg-secondary-container/40 p-4 ">
+          <p className="flex items-center gap-1.5 text-label-md font-bold uppercase  text-on-secondary-container ">
+            <ShieldAlert className="size-3.5" strokeWidth={2} />
+            What to verify
+          </p>
+          <ul className="mt-2.5 space-y-2">
+            {listing.verificationNotes.map((item) => (
+              <li className="text-body-md leading-relaxed text-on-secondary-container " key={item}>
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="mt-4 text-label-sm leading-relaxed text-on-surface-variant ">
+        This prototype shows seller-provided listing data only. No documents are downloadable or
+        legally verified here.
+      </p>
     </div>
   );
 }

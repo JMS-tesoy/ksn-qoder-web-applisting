@@ -14,7 +14,6 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { listings } from '../data';
 import { cn } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { buttonStyles } from '../components/Button';
@@ -181,8 +180,7 @@ const QUESTIONS = [
 
 export function Guide() {
   usePageTitle('Buying guide');
-  const heroImage =
-    listings.find((listing) => listing.id === 'ISL-1038')?.images[0] ?? listings[0].images[0];
+  const heroImage = '/images/island-cliff.jpg';
 
   return (
     <div className="container-wide pb-16 pt-4 sm:pb-20 sm:pt-9">

@@ -27,7 +27,7 @@ export function OfferModal({
   const existing = activeOfferForListing(listing.id);
 
   const suggested = useMemo(
-    () => Math.round((listing.price * 0.95) / 10000) * 10000,
+    () => (listing.price ? Math.round((listing.price * 0.95) / 10000) * 10000 : 100000),
     [listing.price],
   );
 
@@ -58,7 +58,10 @@ export function OfferModal({
     contact.name.trim().length > 1 &&
     contact.email.includes('@') &&
     contact.phone.trim().length >= 7;
-  const valid = amountValue >= 100000 && amountValue <= listing.price * 1.2 && detailsReady;
+  const valid =
+    amountValue >= 100000 &&
+    (listing.price === null || amountValue <= listing.price * 1.2) &&
+    detailsReady;
 
   const updateContact = (field: keyof typeof contact, value: string) => {
     setContact((current) => ({ ...current, [field]: value }));
@@ -80,7 +83,11 @@ export function OfferModal({
       },
     });
     onClose();
-    showToast(`Offer ${offer.reference} sent to ${listing.agent.name.split(' ')[0]}.`);
+    showToast(
+      `Offer ${offer.reference} sent to ${
+        listing.agent ? listing.agent.name.split(' ')[0] : 'the seller'
+      }.`,
+    );
     navigate(`/offers/${offer.reference}`);
   };
 
@@ -135,7 +142,10 @@ export function OfferModal({
             <span className="italic text-primary ">on the table.</span>
           </h2>
           <p className="mt-2 line-clamp-2 text-body-md text-on-surface-variant ">
-            {listing.title} · asking {formatPeso(listing.price)}
+            {listing.title} ·{' '}
+            {listing.price === null
+              ? 'asking price unconfirmed'
+              : `asking ${formatPeso(listing.price)}`}
           </p>
         </div>
 
@@ -156,25 +166,26 @@ export function OfferModal({
           />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {[0.95, 0.9, 1].map((ratio) => {
-            const value = Math.round((listing.price * ratio) / 10000) * 10000;
-            const active = amountValue === value;
-            return (
-              <button
-                className={cn(
+          {listing.price !== null &&
+            [0.95, 0.9, 1].map((ratio) => {
+              const value = Math.round((listing.price! * ratio) / 10000) * 10000;
+              const active = amountValue === value;
+              return (
+                <button
+                  className={cn(
  'rounded-full border px-2.5 py-1 text-label-sm font-bold transition',
-                  active
-                    ? 'border-primary/40 bg-primary-container text-primary '
-                    : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary ',
-                )}
-                key={ratio}
-                onClick={() => setAmount(String(value))}
-                type="button"
-              >
-                {Math.round(ratio * 100)}% · {formatPeso(value)}
-              </button>
-            );
-          })}
+                    active
+                      ? 'border-primary/40 bg-primary-container text-primary '
+                      : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary ',
+                  )}
+                  key={ratio}
+                  onClick={() => setAmount(String(value))}
+                  type="button"
+                >
+                  {Math.round(ratio * 100)}% · {formatPeso(value)}
+                </button>
+              );
+            })}
           <span className="ml-auto text-label-sm font-semibold text-on-surface-variant ">
             {percent ? `${percent}% of asking` : ''}
           </span>

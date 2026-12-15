@@ -1,4 +1,4 @@
-# KSN Land Co. — Design System
+# KSN Property Finder — Design System
 
 Last updated: 2026-12-12
 

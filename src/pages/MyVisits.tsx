@@ -22,7 +22,7 @@ import {
   relativeDayLabel,
   todayKey,
 } from '../lib/schedule';
-import { cn } from '../lib/utils';
+import { cn, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useToast } from '../context/ToastContext';
 import { useViewings } from '../context/ViewingsContext';
@@ -396,7 +396,7 @@ function ViewingCard({
           </Link>
           <p className="mt-1 flex items-center gap-1 text-label-md text-on-surface-variant ">
             <MapPin className="size-3" strokeWidth={1.8} />
-            {listing.barangay}, {listing.city}
+            {listingLocation(listing)}
           </p>
 
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
@@ -416,26 +416,44 @@ function ViewingCard({
             </div>
 
             <div className="flex items-center gap-2.5 rounded-xl border border-outline-variant bg-surface-container/60 p-3 ">
-              <img
-                alt=""
-                className="size-8 shrink-0 rounded-full object-cover"
-                src={listing.agent.avatar}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-label-md font-bold text-on-surface ">
-                  {listing.agent.name}
-                </p>
-                <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
-                  {listing.agent.role}
-                </p>
-              </div>
-              <a
-                aria-label={`Call ${listing.agent.name}`}
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-low text-primary  transition hover:bg-primary hover:text-on-primary "
-                href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
-              >
-                <Phone className="size-3.5" strokeWidth={1.8} />
-              </a>
+              {listing.agent ? (
+                <>
+                  <img
+                    alt=""
+                    className="size-8 shrink-0 rounded-full object-cover"
+                    src={listing.agent.avatar}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-label-md font-bold text-on-surface ">
+                      {listing.agent.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
+                      {listing.agent.role}
+                    </p>
+                  </div>
+                  <a
+                    aria-label={`Call ${listing.agent.name}`}
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-low text-primary  transition hover:bg-primary hover:text-on-primary "
+                    href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
+                  >
+                    <Phone className="size-3.5" strokeWidth={1.8} />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-primary ">
+                    <Phone className="size-3.5" strokeWidth={1.8} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-label-md font-bold text-on-surface ">
+                      KSN advisory desk
+                    </p>
+                    <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
+                      Assigned after your request
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 

@@ -62,7 +62,7 @@ export function ViewingSchedulerModal({
   const [confirmed, setConfirmed] = useState<Viewing | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const agentFirstName = listing.agent ? listing.agent.name.split(' ')[0] : 'the KSN desk';
+
 
   useEffect(() => {
     if (!open) return;
@@ -118,11 +118,11 @@ export function ViewingSchedulerModal({
     if (existing) {
       rescheduleViewing(existing.id, request);
       setConfirmed({ ...existing, ...request, status: 'requested' });
-      showToast('New visit time requested. Your KSN advisor will reconfirm.');
+      showToast('Demo visit time updated for this session. No advisor is notified.');
     } else {
       const viewing = addViewing({ listingId: listing.id, ...request });
       setConfirmed(viewing);
-      showToast('Visit requested. Your KSN advisor will confirm shortly.');
+      showToast('Demo visit requested for this session. No advisor is notified.');
     }
 
     pushNotification({
@@ -130,7 +130,7 @@ export function ViewingSchedulerModal({
       title: existing ? 'Visit time updated' : 'Visit requested',
       body: `${listing.title} — ${formatViewingDate(selectedDate)} at ${formatViewingTime(
         selectedTime,
-      )}. We will confirm shortly.`,
+      )}. Demo only — saved in this browser.`,
       href: '/visits',
     });
 
@@ -164,8 +164,8 @@ export function ViewingSchedulerModal({
 
   const heading = existing ? 'Choose a new time.' : 'See it for yourself.';
   const intro = existing
-    ? `Pick a day that works better. ${agentFirstName} will reconfirm the updated slot.`
-    : `Choose a day and time that suits you. ${agentFirstName} will meet you on site and walk the boundaries with you.`;
+    ? 'Pick a day that works better. This demo keeps the updated slot in your browser.'
+    : 'Choose a day and time that suits you. In a real visit, your advisor would meet you on site and walk the boundaries.';
 
   return (
     <Modal
@@ -187,7 +187,7 @@ export function ViewingSchedulerModal({
               <p className="mt-3 max-w-xl text-body-md leading-relaxed text-on-surface-variant ">
                 {step === 1
                   ? intro
-                  : 'Your KSN advisor will use these details to confirm the visit and share directions.'}
+                  : 'In a real visit, your advisor would use these details to confirm the visit and share directions.'}
               </p>
             </div>
 
@@ -306,7 +306,7 @@ export function ViewingSchedulerModal({
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-label-md leading-relaxed text-on-surface-variant ">
                   <ShieldCheck className="size-3 shrink-0" />
-                  No obligation. Your details are shared only with your KSN advisor.
+                  Prototype only — this request stays in this browser tab and no advisor is notified.
                 </p>
                 <p
                   className={cn(
@@ -460,7 +460,7 @@ export function ViewingSchedulerModal({
               {existing ? 'Your new time is requested.' : 'Your walk is requested.'}
             </h2>
             <p className="mx-auto mt-3 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
-              {agentFirstName} will confirm this slot shortly. Keep the reference below for your
+              This is a demo request — no advisor is notified. Keep the reference below for your
               records.
             </p>
 

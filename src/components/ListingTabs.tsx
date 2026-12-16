@@ -103,7 +103,7 @@ function OverviewPanel({ listing }: { listing: Listing }) {
           <FactRow label="Price per m²" value={formatListingRate(listing)} />
           <FactRow
             label="Verification"
-            value={needsVerification ? 'Needs verification' : 'Verified'}
+            value={needsVerification ? 'Needs verification' : 'Not verified here'}
           />
           {listing.accessibility[0] && (
             <FactRow label="Access" value={listing.accessibility[0]} />
@@ -181,7 +181,7 @@ function LocationPanel({ listing }: { listing: Listing }) {
       title: 'Verification',
       copy: needsVerification
         ? 'Exact coordinates and boundaries are unconfirmed — verify on site.'
-        : 'Location and boundaries verified by the KSN team.',
+        : 'Boundary checks are not available in this prototype — verify on site.',
     },
   ];
 
@@ -226,8 +226,8 @@ function LocationPanel({ listing }: { listing: Listing }) {
           Before you visit
         </p>
         <p className="mt-1.5 text-body-md leading-relaxed text-on-surface-variant ">
-          Bring a valid ID and wear closed shoes. Your advisor will meet you in the area, walk the
-          boundaries, and point out access roads and any utilities present on the ground.
+          Bring a valid ID and wear closed shoes. In a real visit, your advisor would meet you in
+          the area, walk the boundaries, and point out access roads and utilities on the ground.
         </p>
       </div>
     </div>
@@ -349,12 +349,12 @@ function DocumentsPanel({ listing }: { listing: Listing }) {
         )}
         <div>
           <p className="text-body-md font-bold text-on-surface ">
-            {needsVerification ? 'Not independently verified' : 'Title pre-checked'}
+            {needsVerification ? 'Not independently verified' : 'Verification not available here'}
           </p>
           <p className="mt-1 text-body-md leading-relaxed text-on-surface-variant ">
             {needsVerification
               ? 'The details below are advertised by the seller. KSN has not reviewed the title or supporting documents — verify each item before paying.'
-              : 'Title and boundaries were checked by the KSN team. Your advisor can walk you through every page before an offer.'}
+              : 'This prototype does not review titles or supporting documents. Confirm every item before paying.'}
           </p>
         </div>
       </div>
@@ -363,7 +363,7 @@ function DocumentsPanel({ listing }: { listing: Listing }) {
         <FactRow label="Property ID" value={listing.id} />
         <FactRow
           label="Verification"
-          value={needsVerification ? 'Needs verification' : 'Verified'}
+          value={needsVerification ? 'Needs verification' : 'Not verified here'}
         />
         {listing.listedAt && (
           <FactRow label="Listed on" value={formatDate(listing.listedAt)} />

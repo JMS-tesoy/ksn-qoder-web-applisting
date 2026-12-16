@@ -30,7 +30,7 @@ export function Footer() {
 
   const handleSubscribe = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    showToast("You're on the list. Welcome to island notes.");
+    showToast('Demo signup only — nothing was stored or sent.');
     setEmail('');
   };
 
@@ -52,7 +52,7 @@ export function Footer() {
               Land stories, occasionally.
             </h2>
             <p className="mt-2 text-body-md leading-relaxed text-white/65">
-              New parcels, local field notes, and a little island perspective. Once a month, never noise.
+              New parcels, local field notes, and a little island perspective. A fictional newsletter for this prototype.
             </p>
           </div>
           <form className="w-full max-w-md" onSubmit={handleSubscribe}>
@@ -184,7 +184,7 @@ export function Footer() {
             </ul>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-label-md font-medium text-white/60">
               <span className="size-1.5 rounded-full bg-warm-sand" />
-              Advisors online · Mon–Sat, 9–6
+              Demo contact details · fictional, not monitored
             </p>
           </div>
         </div>

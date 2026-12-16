@@ -39,12 +39,12 @@ const METHOD_ICONS = {
 } as const;
 
 const DOCUMENTS = [
-  { label: 'Reservation agreement', note: 'Signed and countersigned', from: 0 },
-  { label: 'Certificate of title', note: 'Registry copy verified', from: 1 },
-  { label: 'Approved survey plan', note: 'Lot boundaries checked', from: 1 },
-  { label: 'Tax declaration', note: 'Assessor records updated', from: 2 },
-  { label: 'Deed of sale draft', note: 'For your review', from: 2 },
-  { label: 'Notarized deed & transfer', note: 'Signed at turnover', from: 3 },
+  { label: 'Reservation agreement', note: 'Illustrative — signed and countersigned in a real sale', from: 0 },
+  { label: 'Certificate of title', note: 'Illustrative — registry copy would be checked', from: 1 },
+  { label: 'Approved survey plan', note: 'Illustrative — boundaries would be checked', from: 1 },
+  { label: 'Tax declaration', note: 'Illustrative — assessor records would be updated', from: 2 },
+  { label: 'Deed of sale draft', note: 'Illustrative — for your review in a real sale', from: 2 },
+  { label: 'Notarized deed & transfer', note: 'Illustrative — signed at turnover in a real sale', from: 3 },
 ];
 
 export function ReservationDetail() {
@@ -109,7 +109,7 @@ export function ReservationDetail() {
   const handleCancel = () => {
     cancelReservation(reservation.reference);
     setCancelOpen(false);
-    showToast('Reservation released. The fee is refunded within 7 business days.', 'info');
+    showToast('Demo reservation released for this session. No real refund is processed.', 'info');
   };
 
   return (
@@ -306,6 +306,10 @@ export function ReservationDetail() {
               <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Documents
               </h2>
+              <p className="mt-1 text-label-sm leading-relaxed text-on-surface-variant ">
+                Illustrative checklist — no documents are prepared, signed, or verified in this
+                prototype.
+              </p>
               <ul className="mt-3 space-y-2.5">
                 {DOCUMENTS.map((document) => {
                   const done = documentDone(document.from);
@@ -417,7 +421,7 @@ export function ReservationDetail() {
                       <div className="min-w-0 flex-1">
                         <p className="text-body-md font-bold text-on-surface ">KSN advisory desk</p>
                         <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
-                          Assigned after your reservation
+                          Demo desk — no advisor assigned
                         </p>
                       </div>
                     </>

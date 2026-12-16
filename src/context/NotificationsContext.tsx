@@ -41,7 +41,7 @@ function createSeedNotifications(): AppNotification[] {
     {
       id: 'note-seed-1',
       type: 'message',
-      title: 'KSN advisory desk replied to your inquiry',
+      title: 'Demo desk replied to your inquiry',
       body: 'For the overlooking land in Bunga, we can share the tax declaration and walk the boundaries with you.',
       href: '/messages?thread=thread-KSN01',
       read: false,
@@ -60,7 +60,7 @@ function createSeedNotifications(): AppNotification[] {
       id: 'note-seed-3',
       type: 'visit',
       title: 'Visit request received',
-      body: 'Overlooking Land in Bunga — we will confirm your time slot within one business day.',
+      body: 'Overlooking Land in Bunga — demo request saved in this browser. No advisor is notified.',
       href: '/visits',
       read: false,
       createdAt: at(26 * 60),

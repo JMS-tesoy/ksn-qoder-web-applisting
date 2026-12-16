@@ -54,7 +54,7 @@ function createDemoProfile(): UserProfile {
     bio: 'Looking for a quiet ridge lot with room for a small garden and a long view of the island.',
     avatarTone: 'forest',
     memberSince: '2026-08-18',
-    verified: true,
+    verified: false,
     role: 'buyer',
     intent: 'home',
     preferences: {
@@ -77,7 +77,7 @@ function createAgentDemoProfile(): UserProfile {
     bio: 'Senior Land Advisor at KSN Property Finder, stewarding hillside, farm, and coastal parcels across Negros Occidental.',
     avatarTone: 'clay',
     memberSince: '2024-03-02',
-    verified: true,
+    verified: false,
     role: 'agent',
     intent: 'browsing',
     preferences: {

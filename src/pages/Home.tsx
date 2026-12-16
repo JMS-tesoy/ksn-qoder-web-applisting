@@ -11,7 +11,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sprout,
-  Star,
   Trees,
   TrendingUp,
 } from 'lucide-react';
@@ -71,7 +70,7 @@ const MARKET_STATS: Array<{
 
 const STANDARDS = [
   {
-    title: 'Verified stays verified',
+    title: 'Labels you can trust',
     description:
       'Each listing says whether details were independently checked or are seller-advertised only.',
     icon: ShieldCheck,
@@ -202,7 +201,7 @@ export function Home() {
 
               <p className="mt-4 max-w-[480px] text-body-md  text-on-surface-variant  sm:mt-7 sm:text-base">
                 Quiet homesites, working farms, and shoreline retreats across Negros — shown with
-                clear verification labels, local ground knowledge, and no pressure.
+                clear verification labels and straightforward seller-provided details.
               </p>
 
               <form className="mt-5 max-w-[620px] sm:mt-8" onSubmit={handleSearch}>
@@ -283,30 +282,14 @@ export function Home() {
                 ))}
               </div>
 
-              <div className="mt-6 flex items-center gap-4 sm:mt-9">
-                <div className="flex -space-x-2.5">
-                  {['maya', 'rafael', 'sofia'].map((agent) => (
-                    <img
-                      alt=""
-                      className="size-9 rounded-full border-2 border-white object-cover "
-                      key={agent}
-                      src={`/images/agents/${agent}.jpg`}
-                    />
-                  ))}
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex gap-0.5 text-secondary">
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Star className="size-3 fill-current" key={index} strokeWidth={0} />
-                      ))}
-                    </div>
-                    <span className="text-body-md font-bold text-on-surface ">4.9</span>
-                  </div>
-                  <p className="mt-0.5 text-label-md font-medium text-on-surface-variant ">
-                    Local KSN advisors · 180+ island buyers guided
-                  </p>
-                </div>
+              <div className="mt-6 flex items-center gap-3 sm:mt-9">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-container text-primary ">
+                  <ShieldAlert className="size-4" strokeWidth={1.9} />
+                </span>
+                <p className="max-w-sm text-label-md font-medium leading-relaxed text-on-surface-variant ">
+                  Prototype catalogue — fictional, seller-advertised parcels. Nothing here is a live
+                  listing.
+                </p>
               </div>
             </div>
 
@@ -362,17 +345,8 @@ export function Home() {
                       </span>
                     </p>
                     <span className="inline-flex items-center gap-1.5 text-label-md font-semibold text-white/65">
-                      {showcaseNeedsVerification ? (
-                        <>
-                          <ShieldAlert className="size-3.5" strokeWidth={1.9} />
-                          Seller-advertised
-                        </>
-                      ) : (
-                        <>
-                          <ShieldCheck className="size-3.5" strokeWidth={1.9} />
-                          Title verified
-                        </>
-                      )}
+                      <ShieldAlert className="size-3.5" strokeWidth={1.9} />
+                      {showcaseNeedsVerification ? 'Seller-advertised' : 'Verification not shown'}
                     </span>
                   </div>
                 </div>
@@ -380,20 +354,14 @@ export function Home() {
 
               <div className="absolute -left-3 top-[24%] z-20 hidden items-center gap-3 rounded-2xl border border-white/70 bg-surface/95 p-3   sm:flex lg:-left-8 lg:rounded-xl lg:p-3.5 ">
                 <span className="grid size-9 place-items-center rounded-xl bg-primary-container text-primary ">
-                  {showcaseNeedsVerification ? (
-                    <ShieldAlert className="size-4" strokeWidth={1.8} />
-                  ) : (
-                    <ShieldCheck className="size-4" strokeWidth={1.8} />
-                  )}
+                  <ShieldAlert className="size-4" strokeWidth={1.8} />
                 </span>
                 <div>
                   <p className="text-label-md font-bold text-on-surface ">
-                    {showcaseNeedsVerification ? 'Unverified listing' : 'Verified before listing'}
+                    {showcaseNeedsVerification ? 'Unverified listing' : 'Verification not shown'}
                   </p>
                   <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant ">
-                    {showcaseNeedsVerification
-                      ? 'Confirm title & boundaries'
-                      : 'Clean TCT · boundaries walked'}
+                    Confirm title &amp; boundaries
                   </p>
                 </div>
               </div>
@@ -744,7 +712,7 @@ export function Home() {
                         <ShieldCheck className="size-3" /> No upfront fee
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <ShieldCheck className="size-3" /> 400+ local buyers
+                        <ShieldCheck className="size-3" /> Demo listing preview
                       </span>
                     </div>
                   </div>
@@ -765,7 +733,9 @@ export function Home() {
                     <p className="mt-2 font-display text-headline-sm   text-white">
                       “They brought us three quiet, serious offers in a month.”
                     </p>
-                    <p className="mt-3 text-label-md text-white/65">The Lim family · Ma-ao, Bago City</p>
+                    <p className="mt-3 text-label-md text-white/65">
+                      Sample scenario — illustrative, not a real client
+                    </p>
                   </div>
                 </div>
               </div>

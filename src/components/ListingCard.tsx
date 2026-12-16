@@ -72,15 +72,10 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
     </div>
   );
 
-  const verificationBadge = needsVerification ? (
+  const verificationBadge = (
     <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-secondary/50 bg-secondary-container/95 px-2.5 py-1.5 text-label-sm font-semibold text-on-secondary-container">
       <ShieldAlert className="size-3" strokeWidth={2} />
-      Needs verification
-    </span>
-  ) : (
-    <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-deep/45 px-2.5 py-1.5 text-label-sm font-semibold text-white">
-      <ShieldCheck className="size-3" strokeWidth={2} />
-      Title verified
+      {needsVerification ? 'Needs verification' : 'Verification not shown'}
     </span>
   );
 
@@ -159,7 +154,7 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
                 </p>
                 <p className="mt-1 text-label-md text-on-surface-variant">
                   {formatListingRate(listing)} ·{' '}
-                  {listing.titleStatus ?? (needsVerification ? 'Details unverified' : 'Title verified')}
+                  {listing.titleStatus ?? (needsVerification ? 'Details unverified' : 'Verification not shown')}
                 </p>
               </div>
               <div className="flex items-center gap-2.5">

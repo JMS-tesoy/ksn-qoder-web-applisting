@@ -375,7 +375,7 @@ export function ReservationCheckout({
 
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container/60 px-3.5 py-2.5 text-label-sm text-on-surface-variant ">
               <CalendarClock className="size-3.5 shrink-0 text-primary " strokeWidth={1.9} />
-              Your parcel is held for 30 days while documents are verified.
+              In a real reservation, the parcel would be held for 30 days while documents are checked.
             </div>
 
             <label className="mt-4 flex items-start gap-2.5 text-label-md leading-relaxed text-on-surface-variant ">
@@ -386,8 +386,8 @@ export function ReservationCheckout({
                 type="checkbox"
               />
               <span>
-                I understand the reservation fee is refundable within 7 days and that this
-                prototype does not process a real payment.
+                I understand this is a prototype — no payment is processed and no real reservation
+                is created.
               </span>
             </label>
           </div>

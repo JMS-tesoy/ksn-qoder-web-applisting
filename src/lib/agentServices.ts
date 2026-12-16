@@ -102,12 +102,12 @@ export const VERIFICATION_STATUS_META: Record<
   },
   in_review: {
     label: 'In review',
-    note: 'Your demo submission is queued for a KSN review.',
+    note: 'Your demo submission is recorded in this browser only — no KSN reviewer receives it.',
     className: 'bg-primary-container text-on-primary-container',
   },
   verified: {
-    label: 'Verified',
-    note: 'All demo requirements are complete for this session.',
+    label: 'Demo verified',
+    note: 'All demo requirements are complete for this session. No real credential check was performed.',
     className: 'bg-primary text-on-primary',
   },
 };

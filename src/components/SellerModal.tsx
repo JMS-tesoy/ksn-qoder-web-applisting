@@ -24,7 +24,7 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmitted(true);
-    showToast('Valuation request received. An advisor will be in touch.');
+    showToast('Demo request preview saved in this session. Nothing was sent.');
   };
 
   return (
@@ -36,13 +36,13 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
               <div className="mx-auto grid size-16 place-items-center rounded-full bg-primary-container text-primary ">
                 <CalendarCheck2 className="size-7" strokeWidth={1.6} />
               </div>
-              <p className="eyebrow mt-6 flex justify-center text-center text-on-surface-variant ">Request received</p>
+              <p className="eyebrow mt-6 flex justify-center text-center text-on-surface-variant ">Demo preview — not sent</p>
               <h2 className="mx-auto mt-3 max-w-md font-display text-headline-lg   text-on-surface ">
                 Your land is on our radar{name ? `, ${name.split(' ')[0]}` : ''}.
               </h2>
               <p className="mx-auto mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
-                A local advisor will reach out within one business day to arrange a walk-through and prepare a
-                complimentary valuation.
+                This is a prototype preview of a valuation request. Nothing was sent and no advisor
+                will contact you — in the full service a local advisor would arrange a walk-through.
               </p>
               <div className="mx-auto mt-6 flex max-w-sm items-center gap-3 rounded-2xl bg-surface-container p-4 text-left ">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-low text-primary ">
@@ -51,7 +51,7 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                 <div>
                   <p className="text-xs font-semibold text-on-surface ">{city || 'Negros Island'}</p>
                   <p className="mt-0.5 text-body-md text-on-surface-variant ">
-                    Complimentary title &amp; boundary pre-check included
+                    Illustrative title &amp; boundary pre-check (not performed)
                   </p>
                 </div>
               </div>
@@ -68,8 +68,8 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                   List your land with KSN.
                 </h2>
                 <p className="mt-3 max-w-md text-body-md leading-relaxed text-on-surface-variant ">
-                  Tell us a little about your property. We&apos;ll handle the title check, photography, and the search
-                  for the right buyer.
+                  Preview how a listing request would work. In the full service, KSN would handle
+                  the title check, photography, and the search for the right buyer.
                 </p>
               </div>
 
@@ -187,7 +187,8 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
 
                 <p className="flex items-center justify-center gap-1.5 text-center text-label-md leading-relaxed text-on-surface-variant ">
                   <ShieldCheck className="size-3" />
-                  Your details stay private. No obligation, no listing fee until sold.
+                  Prototype only — this form stays in this browser tab. Nothing is sent and no
+                  advisor will follow up.
                 </p>
               </form>
             </>

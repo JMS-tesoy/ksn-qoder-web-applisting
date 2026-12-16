@@ -68,8 +68,8 @@ export function AgentVerification() {
                 Trust, <span className="italic text-on-surface-variant">on record.</span>
               </h1>
               <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
-                Walk through the document and review steps a KSN advisor completes before their
-                listings carry a verified badge.
+                Walk through how a document review would work in a live KSN service — these are
+                demo steps only, kept in this browser tab.
               </p>
             </div>
             <span
@@ -117,7 +117,7 @@ export function AgentVerification() {
                   <div className="min-w-0">
                     <h2 className="font-display text-headline-md text-on-surface">
                       {verification.status === 'verified'
-                        ? 'Verification complete'
+                        ? 'Demo verification complete'
                         : verification.status === 'in_review'
                           ? 'Submitted for review'
                           : 'Finish your verification'}
@@ -200,7 +200,8 @@ export function AgentVerification() {
               {verification.status === 'verified' && (
                 <div className="mt-5 flex flex-col gap-3 border-t border-primary/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-body-md text-on-surface-variant">
-                    Your demo profile now shows as verified for this session.
+                    Your demo profile shows as demo-verified for this session only — nothing was
+                    submitted to KSN.
                   </p>
                   <Link className={buttonStyles('outline', 'sm')} to="/agent">
                     Back to workspace
@@ -256,7 +257,7 @@ export function AgentVerification() {
                         {attached && (
                           <p className="mt-1.5 inline-flex items-center gap-1.5 text-label-sm font-semibold text-primary">
                             <Paperclip className="size-3" strokeWidth={1.9} />
-                            {verification.status === 'verified' ? 'Verified' : 'Attached'} ·{' '}
+                            {verification.status === 'verified' ? 'Demo verified' : 'Attached'} ·{' '}
                             {doc.fileName}
                           </p>
                         )}
@@ -294,7 +295,7 @@ export function AgentVerification() {
                     {user.name}
                   </p>
                   <p className="mt-0.5 truncate text-label-md text-on-surface-variant">
-                    KSN land advisor
+                    Demo agent profile
                   </p>
                 </div>
               </div>
@@ -313,7 +314,7 @@ export function AgentVerification() {
                 </div>
                 <div>
                   <dt className="text-label-sm font-bold uppercase text-on-surface-variant">
-                    Advisor since
+                    Demo profile since
                   </dt>
                   <dd className="mt-0.5 text-on-surface">
                     {formatMemberSince(user.memberSince)}

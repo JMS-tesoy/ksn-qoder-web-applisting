@@ -76,14 +76,14 @@ function emptyCopy(filter: Filter) {
       eyebrow: 'Inbox zero',
       title: 'No notifications yet.',
       description:
- 'Price changes, visit updates, and KSN advisor replies will gather here as you browse the island.',
+ 'Demo alerts from this session — visit updates and simulated advisor replies — will gather here as you browse.',
     };
   }
   const label = FILTERS.find((item) => item.value === filter)?.label.toLowerCase() ?? 'new';
   return {
     eyebrow: 'A quiet channel',
     title: `No ${label} updates.`,
-    description: 'When something happens on this front, it will show up here automatically.',
+    description: 'Demo alerts for this type will appear here as you use the prototype.',
   };
 }
 
@@ -128,8 +128,8 @@ export function Notifications() {
             <span className="italic text-on-surface-variant ">in one place.</span>
           </h1>
           <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-3 sm:block">
-            Price changes on saved parcels, visit updates, and KSN advisor replies — collected here
-            for this browser session.
+            Demo alerts — visit updates and simulated KSN desk replies — collected here for this
+            browser session.
           </p>
         </div>
 

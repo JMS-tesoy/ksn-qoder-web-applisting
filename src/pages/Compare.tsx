@@ -87,7 +87,9 @@ export function Compare() {
       label: 'Verification',
       value: (listing) =>
         listing.titleStatus ??
-        (listing.verificationStatus === 'verified' ? 'Verified' : 'Needs verification'),
+        (listing.verificationStatus === 'needs_verification'
+          ? 'Needs verification'
+          : 'Verification not shown'),
     },
     {
       label: 'Access',

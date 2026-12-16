@@ -29,7 +29,7 @@ export function downloadViewingInvite(listing: Listing, viewing: Viewing) {
     `Reference: ${viewing.reference}`,
     ...(advisor
       ? [`Advisor: ${advisor.name} · ${advisor.phone} · ${advisor.email}`]
-      : ['An advisor will be confirmed before your visit.']),
+      : ['Demo reference only — no advisor is assigned in this prototype.']),
     '',
     'Prototype invite from KSN Property Finder.',
   ].join('\n');

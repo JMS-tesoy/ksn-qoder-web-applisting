@@ -395,7 +395,8 @@ export function Guide() {
                     See the titles, then see the land.
                   </h2>
                   <p className="mt-2 text-body-md leading-relaxed text-white/60">
-                    Save a parcel and we will pair you with a KSN advisor who knows the barangay.
+                    Save a parcel, then request a visit or ask a question from its listing page.
+                    Everything in this prototype stays in your browser.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-2 sm:flex-row">

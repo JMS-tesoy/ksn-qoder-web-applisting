@@ -85,7 +85,7 @@ export function OfferDetail() {
   const handleSimulate = () => {
     const countered = simulateAdvisorReview(offer.reference);
     if (countered?.counterAmount) {
-      showToast(`Seller countered at ${formatPeso(countered.counterAmount)}.`);
+      showToast(`Demo seller counter at ${formatPeso(countered.counterAmount)}.`);
     }
   };
 
@@ -94,8 +94,8 @@ export function OfferDetail() {
     if (responded) {
       showToast(
         accept
-          ? 'Counteroffer accepted. Your advisor will confirm next steps.'
-          : 'Counteroffer declined. The seller has been notified.',
+          ? 'Demo — counteroffer accepted for this session. No real seller or advisor is notified.'
+          : 'Demo — counteroffer declined for this session. No real seller is notified.',
       );
     }
   };
@@ -103,7 +103,7 @@ export function OfferDetail() {
   const handleWithdraw = () => {
     withdrawOffer(offer.reference);
     setWithdrawOpen(false);
-    showToast('Offer withdrawn. The parcel is open to other buyers.', 'info');
+    showToast('Demo offer withdrawn. The parcel is open to other buyers in this prototype.', 'info');
   };
 
   return (
@@ -144,11 +144,11 @@ export function OfferDetail() {
               <Sparkles className="mt-0.5 size-4 shrink-0 text-primary " strokeWidth={2} />
               <div>
                 <p className="text-body-md font-bold text-primary ">
-                  Offer accepted — the price is yours.
+                  Demo outcome — offer accepted for this session.
                 </p>
                 <p className="mt-1 text-label-md leading-relaxed text-on-surface-variant ">
-                  Reserve the parcel to hold it while documents are prepared, or message your
-                  advisor to schedule the signing.
+                  No real seller or advisor was involved. You can preview the reservation flow, or
+                  message the demo desk to see a simulated reply.
                 </p>
               </div>
             </div>
@@ -327,10 +327,10 @@ export function OfferDetail() {
                   <div className="min-w-0">
                     <p className="text-body-md font-bold text-on-surface ">KSN advisory desk</p>
                     <p className="mt-0.5 text-label-md text-on-surface-variant ">
-                      An advisor is assigned when you inquire
+                      Prototype desk — inquiries stay in this browser
                     </p>
                     <p className="text-label-sm text-on-surface-variant ">
-                      Replies within one business day
+                      Replies are simulated
                     </p>
                   </div>
                 </>

@@ -33,17 +33,10 @@ export function HomeFeaturedCard({ listing }: { listing: Listing }) {
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-deep/35" />
           <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-warm-sand px-2.5 py-1 text-label-sm font-semibold text-deep">
-            {listing.verificationStatus === 'needs_verification' ? (
-              <>
-                <ShieldAlert className="size-3" strokeWidth={2} />
-                Verify details
-              </>
-            ) : (
-              <>
-                <ShieldCheck className="size-3" strokeWidth={2} />
-                Title verified
-              </>
-            )}
+            <ShieldAlert className="size-3" strokeWidth={2} />
+            {listing.verificationStatus === 'needs_verification'
+              ? 'Verify details'
+              : 'Verification not shown'}
           </span>
         </div>
 

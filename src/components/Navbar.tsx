@@ -51,6 +51,8 @@ const NAV_LINKS: Array<{ label: string; to: string; end: boolean; xlOnly?: boole
   { label: 'Messages', to: '/messages', end: false },
 ];
 
+const PUBLIC_NAV_PATHS = new Set(['/', '/listings']);
+
 export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -102,6 +104,9 @@ export function Navbar() {
 
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
   const isAgent = user?.role === 'agent';
+  const navLinks = user
+    ? NAV_LINKS
+    : NAV_LINKS.filter((link) => PUBLIC_NAV_PATHS.has(link.to));
   const accountLinks: Array<{
     label: string;
     to: string;
@@ -200,7 +205,7 @@ export function Navbar() {
           <Logo />
 
           <div className="hidden items-center gap-6 lg:flex xl:gap-8">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const badge = badgeFor(link.to);
 
               return (
@@ -245,31 +250,35 @@ export function Navbar() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              aria-label={`Notifications (${notificationCount})`}
-              className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              to="/notifications"
-            >
-              <Bell className="size-[17px]" strokeWidth={1.7} />
-              {notificationCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
-                  {notificationCount}
-                </span>
-              )}
-            </Link>
+            {user && (
+              <Link
+                aria-label={`Notifications (${notificationCount})`}
+                className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                to="/notifications"
+              >
+                <Bell className="size-[17px]" strokeWidth={1.7} />
+                {notificationCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
+                    {notificationCount}
+                  </span>
+                )}
+              </Link>
+            )}
             {themeToggle}
-            <Link
-              aria-label={`Saved parcels (${count})`}
-              className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
-              to="/favorites"
-            >
-              <Heart className="size-[17px]" strokeWidth={1.7} />
-              {count > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
-                  {count}
-                </span>
-              )}
-            </Link>
+            {user && (
+              <Link
+                aria-label={`Saved parcels (${count})`}
+                className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
+                to="/favorites"
+              >
+                <Heart className="size-[17px]" strokeWidth={1.7} />
+                {count > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
+                    {count}
+                  </span>
+                )}
+              </Link>
+            )}
 
             {user ? (
               <>
@@ -467,7 +476,7 @@ export function Navbar() {
             )}
 
             <div className="flex flex-col">
-              {NAV_LINKS.map((link) => {
+              {navLinks.map((link) => {
                 const badge = badgeFor(link.to);
 
                 return (
@@ -522,7 +531,7 @@ export function Navbar() {
               </button>
             )}
             <p className="mt-4 text-center text-label-md text-on-surface-variant">
-              Local KSN advisors · Bacolod to Sipalay
+              Prototype catalogue · Negros Island
             </p>
           </div>
         </div>

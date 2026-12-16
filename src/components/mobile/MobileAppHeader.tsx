@@ -40,14 +40,16 @@ export function MobileAppHeader() {
           {meta.title}
         </p>
 
-        <Link aria-label={`Notifications (${unreadCount})`} className={iconLinkClass} to="/notifications">
-          <Bell className="size-4" strokeWidth={1.8} />
-          {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 grid min-w-[15px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
-              {unreadCount}
-            </span>
-          )}
-        </Link>
+        {user && (
+          <Link aria-label={`Notifications (${unreadCount})`} className={iconLinkClass} to="/notifications">
+            <Bell className="size-4" strokeWidth={1.8} />
+            {unreadCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 grid min-w-[15px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
+                {unreadCount}
+              </span>
+            )}
+          </Link>
+        )}
 
         <button
           aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}

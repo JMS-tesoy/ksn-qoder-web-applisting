@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { CalendarDays, Compass, Heart, House, UserRound } from 'lucide-react';
+import { BookOpen, CalendarDays, Compass, Heart, House, UserRound } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
@@ -51,7 +51,7 @@ export function MobileTabBar() {
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-[60] border-t border-outline-variant bg-surface lg:hidden"
     >
-      <div className="grid grid-cols-5 pb-safe">
+      <div className={cn('grid pb-safe', user ? 'grid-cols-5' : 'grid-cols-4')}>
         <NavLink
           aria-label="Home"
           className={({ isActive }) => tabClass(isActive)}
@@ -71,33 +71,46 @@ export function MobileTabBar() {
           <span className="text-label-sm font-medium">Explore</span>
         </NavLink>
 
-        <NavLink
-          aria-label={`Saved parcels (${favoriteCount})`}
-          className={({ isActive }) => tabClass(isActive)}
-          to="/favorites"
-        >
-          <span className="relative">
-            <Heart className="size-[21px]" strokeWidth={1.8} />
-            <TabBadge count={favoriteCount} />
-          </span>
-          <span className="text-label-sm font-medium">Saved</span>
-        </NavLink>
+        {user ? (
+          <>
+            <NavLink
+              aria-label={`Saved parcels (${favoriteCount})`}
+              className={({ isActive }) => tabClass(isActive)}
+              to="/favorites"
+            >
+              <span className="relative">
+                <Heart className="size-[21px]" strokeWidth={1.8} />
+                <TabBadge count={favoriteCount} />
+              </span>
+              <span className="text-label-sm font-medium">Saved</span>
+            </NavLink>
 
-        <NavLink
-          aria-label={
-            reservationCount > 0
-              ? `Visits, ${reservationCount} active reservation${reservationCount === 1 ? '' : 's'}`
-              : 'Visits'
-          }
-          className={({ isActive }) => tabClass(isActive)}
-          to="/visits"
-        >
-          <span className="relative">
-            <CalendarDays className="size-[21px]" strokeWidth={1.8} />
-            <TabBadge count={visitBadge} />
-          </span>
-          <span className="text-label-sm font-medium">Visits</span>
-        </NavLink>
+            <NavLink
+              aria-label={
+                reservationCount > 0
+                  ? `Visits, ${reservationCount} active reservation${reservationCount === 1 ? '' : 's'}`
+                  : 'Visits'
+              }
+              className={({ isActive }) => tabClass(isActive)}
+              to="/visits"
+            >
+              <span className="relative">
+                <CalendarDays className="size-[21px]" strokeWidth={1.8} />
+                <TabBadge count={visitBadge} />
+              </span>
+              <span className="text-label-sm font-medium">Visits</span>
+            </NavLink>
+          </>
+        ) : (
+          <NavLink
+            aria-label="Buying guide"
+            className={({ isActive }) => tabClass(isActive)}
+            to="/guide"
+          >
+            <BookOpen className="size-[21px]" strokeWidth={1.8} />
+            <span className="text-label-sm font-medium">Guide</span>
+          </NavLink>
+        )}
 
         <NavLink
           aria-label={user ? 'Account' : 'Account — sign in'}

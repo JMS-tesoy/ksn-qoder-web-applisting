@@ -7,6 +7,7 @@ import {
   BookOpen,
   Briefcase,
   ChevronDown,
+  CreditCard,
   FileCheck2,
   Handshake,
   Heart,
@@ -16,7 +17,9 @@ import {
   Menu,
   Moon,
   Plus,
+  Rocket,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Sun,
   UserRound,
@@ -111,6 +114,9 @@ export function Navbar() {
       ? [
           { label: 'Agent workspace', to: '/agent', icon: Briefcase },
           { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+          { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
+          { label: 'Billing', to: '/agent/billing', icon: CreditCard },
+          { label: 'Boosts', to: '/agent/boosts', icon: Rocket },
         ]
       : []),
     {

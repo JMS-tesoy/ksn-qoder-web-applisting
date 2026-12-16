@@ -185,6 +185,55 @@ export interface UserProfile {
 
 export type AgentListingStatus = 'active' | 'draft' | 'paused' | 'sold';
 
+export type AgentVerificationStatus = 'action_required' | 'in_review' | 'verified';
+
+export type AgentVerificationDocId = 'identity' | 'license' | 'authority';
+
+export interface AgentVerification {
+  status: AgentVerificationStatus;
+  documents: Record<AgentVerificationDocId, boolean>;
+  submittedAt?: string;
+  reviewedAt?: string;
+}
+
+export type BillingPlanId = 'starter' | 'pro' | 'brokerage';
+
+export type BillingCycle = 'monthly' | 'annual';
+
+export type BillingInvoiceStatus = 'paid' | 'due';
+
+export interface BillingInvoice {
+  id: string;
+  issuedAt: string;
+  description: string;
+  amount: number;
+  status: BillingInvoiceStatus;
+}
+
+export type PaymentMethodKind = 'gcash' | 'card' | 'bank';
+
+export interface SavedPaymentMethod {
+  id: string;
+  kind: PaymentMethodKind;
+  label: string;
+  detail: string;
+}
+
+export type BoostPackageId = 'spotlight' | 'featured' | 'top';
+
+export type BoostStatus = 'active' | 'ended';
+
+export interface ListingBoost {
+  id: string;
+  listingId: string;
+  packageId: BoostPackageId;
+  startedAt: string;
+  expiresAt: string;
+  status: BoostStatus;
+  impressions: number;
+  clicks: number;
+}
+
 export type LeadSource = 'viewing' | 'offer' | 'inquiry' | 'direct';
 
 export type LeadStatus = 'new' | 'contacted' | 'qualified' | 'closed';

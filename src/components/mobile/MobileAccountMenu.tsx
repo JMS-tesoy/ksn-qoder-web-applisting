@@ -4,6 +4,7 @@ import {
   BookOpen,
   Briefcase,
   ChevronRight,
+  CreditCard,
   FileCheck2,
   Handshake,
   Heart,
@@ -11,8 +12,10 @@ import {
   LogOut,
   MessageCircle,
   Plus,
+  Rocket,
   Scale,
   Settings2,
+  ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -48,6 +51,9 @@ export function MobileAccountMenu() {
       ? [
           { label: 'Agent workspace', to: '/agent', icon: Briefcase },
           { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+          { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
+          { label: 'Billing', to: '/agent/billing', icon: CreditCard },
+          { label: 'Boosts', to: '/agent/boosts', icon: Rocket },
         ]
       : []),
     { label: 'Compare lots', to: '/compare', icon: Scale },

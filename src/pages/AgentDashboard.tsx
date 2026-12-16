@@ -5,6 +5,7 @@ import {
   BadgeCheck,
   CalendarDays,
   Check,
+  CreditCard,
   Eye,
   House,
   Inbox,
@@ -22,10 +23,13 @@ import { cn, formatArea, formatNumber, formatPeso, listingLocation } from '../li
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAuth } from '../context/AuthContext';
 import { useAgentListings } from '../context/AgentListingsContext';
+import { useAgentServices } from '../context/AgentServicesContext';
 import { useLeads } from '../context/LeadsContext';
 import { useToast } from '../context/ToastContext';
+import { VERIFICATION_STATUS_META, planById } from '../lib/agentServices';
 import { Button, buttonStyles } from '../components/Button';
 import { AgentListingStatusBadge } from '../components/AgentListingStatusBadge';
+import { AgentSectionNav } from '../components/AgentSectionNav';
 import { EmptyState } from '../components/EmptyState';
 import { ListingEditor } from '../components/ListingEditor';
 import { Modal } from '../components/Modal';
@@ -55,6 +59,15 @@ export function AgentDashboard() {
   usePageTitle('Agent workspace');
   const { user } = useAuth();
   const { agentListings, setListingStatus, removeListing } = useAgentListings();
+  const {
+    verification,
+    missingDocCount,
+    planId,
+    cycle,
+    invoices,
+    activeBoostCount,
+    isListingBoosted,
+  } = useAgentServices();
   const { newCount: leadCount } = useLeads();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<FilterValue>('all');
@@ -149,10 +162,44 @@ export function AgentDashboard() {
 
   const maxViews = topPerformers[0]?.views || 1;
   const firstName = user.name.trim().split(/\s+/)[0] || 'there';
+  const currentPlan = planById(planId);
+  const dueInvoiceCount = invoices.filter((invoice) => invoice.status === 'due').length;
+  const verificationMeta = VERIFICATION_STATUS_META[verification.status];
+  const tools = [
+    {
+      to: '/agent/verification',
+      icon: ShieldCheck,
+      label: 'Verification',
+      value: verificationMeta.label,
+      note:
+        verification.status === 'verified'
+          ? 'Demo documents on file'
+          : verification.status === 'in_review'
+            ? 'Demo review in progress'
+            : `${missingDocCount} ${missingDocCount === 1 ? 'document' : 'documents'} left to attach`,
+    },
+    {
+      to: '/agent/billing',
+      icon: CreditCard,
+      label: 'Billing',
+      value: `${currentPlan.name} · ${cycle === 'annual' ? 'Annual' : 'Monthly'}`,
+      note: dueInvoiceCount > 0
+        ? `${dueInvoiceCount} ${dueInvoiceCount === 1 ? 'invoice' : 'invoices'} awaiting payment`
+        : 'All invoices paid',
+    },
+    {
+      to: '/agent/boosts',
+      icon: Rocket,
+      label: 'Boosts',
+      value: activeBoostCount > 0 ? `${activeBoostCount} active` : 'None running',
+      note: `${counts.active} live ${counts.active === 1 ? 'listing' : 'listings'} available to boost`,
+    },
+  ];
 
   return (
     <>
       <div className="container-wide pb-12 pt-4 sm:pb-20 sm:pt-9">
+        <AgentSectionNav className="mb-5" />
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -244,7 +291,36 @@ export function AgentDashboard() {
           ))}
         </div>
 
-        <div className="mt-7 grid items-start gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+        <div className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-3 sm:gap-3">
+          {tools.map(({ to, icon: Icon, label, value, note }) => (
+            <Link
+              className="group flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-low p-4 transition hover:border-primary/40 hover:bg-surface-container/60"
+              key={to}
+              to={to}
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
+                <Icon className="size-4" strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-label-sm font-bold uppercase text-on-surface-variant">
+                  {label}
+                </span>
+                <span className="mt-0.5 block truncate text-body-md font-bold text-on-surface">
+                  {value}
+                </span>
+                <span className="mt-0.5 block truncate text-label-sm text-on-surface-variant">
+                  {note}
+                </span>
+              </span>
+              <ArrowUpRight
+                className="size-3.5 shrink-0 text-on-surface-variant transition group-hover:text-primary"
+                strokeWidth={1.9}
+              />
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-7 grid grid-cols-1 items-start gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
           <section className="min-w-0">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -345,6 +421,12 @@ export function AgentDashboard() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <AgentListingStatusBadge status={listing.status} />
+                          {isListingBoosted(listing.id) && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-primary-container px-2 py-1 text-label-sm font-bold uppercase text-primary">
+                              <Rocket className="size-2.5" strokeWidth={2.2} />
+                              Boosted
+                            </span>
+                          )}
                           <span className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                             {listing.id}
                           </span>
@@ -387,6 +469,23 @@ export function AgentDashboard() {
                           to={`/listings/${listing.publicSlug}`}
                         >
                           <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
+                        </Link>
+                      )}
+                      {listing.status === 'active' && (
+                        <Link
+                          aria-label={
+                            isListingBoosted(listing.id)
+                              ? `Manage boost for ${listing.title}`
+                              : `Boost ${listing.title}`
+                          }
+                          className={cn(
+                            actionClass,
+                            isListingBoosted(listing.id) &&
+                              'border-primary bg-primary-container text-primary',
+                          )}
+                          to={`/agent/boosts?listing=${listing.id}`}
+                        >
+                          <Rocket className="size-3.5" strokeWidth={1.9} />
                         </Link>
                       )}
                       {listing.status !== 'sold' && (

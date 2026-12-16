@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   ArrowUpRight,
   BadgeCheck,
   Check,
@@ -25,6 +24,7 @@ import { usePageTitle } from '../lib/usePageTitle';
 import { useLeads } from '../context/LeadsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
+import { AgentSectionNav } from '../components/AgentSectionNav';
 import { EmptyState } from '../components/EmptyState';
 import { LeadStatusBadge } from '../components/LeadStatusBadge';
 import { UserAvatar } from '../components/UserAvatar';
@@ -103,15 +103,9 @@ export function AgentLeads() {
 
   return (
     <div className="container-wide pb-12 pt-4 sm:pb-20 sm:pt-9">
-      <Link
-        className="hidden items-center gap-1.5 text-label-md font-bold uppercase  text-on-surface-variant transition hover:text-primary   lg:inline-flex"
-        to="/agent"
-      >
-        <ArrowLeft className="size-3.5" strokeWidth={2} />
-        Agent workspace
-      </Link>
+      <AgentSectionNav />
 
-      <div className="flex flex-col justify-between gap-4 sm:mt-5 sm:flex-row sm:items-end sm:gap-5">
+      <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end sm:gap-5">
         <div className="min-w-0 max-w-2xl">
           <p className="eyebrow text-on-surface-variant ">Agent workspace · Leads inbox</p>
           <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:text-display-lg">

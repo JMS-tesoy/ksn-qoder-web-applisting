@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AgentListingsProvider } from './context/AgentListingsContext';
+import { AgentServicesProvider } from './context/AgentServicesContext';
 import { AuthProvider } from './context/AuthContext';
 import { CompareProvider } from './context/CompareContext';
 import { FavoritesProvider } from './context/FavoritesContext';
@@ -16,8 +17,11 @@ import { AgentRouteGate } from './components/AgentRouteGate';
 import { Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Account } from './pages/Account';
+import { AgentBilling } from './pages/AgentBilling';
+import { AgentBoosts } from './pages/AgentBoosts';
 import { AgentDashboard } from './pages/AgentDashboard';
 import { AgentLeads } from './pages/AgentLeads';
+import { AgentVerification } from './pages/AgentVerification';
 import { Compare } from './pages/Compare';
 import { Favorites } from './pages/Favorites';
 import { Guide } from './pages/Guide';
@@ -50,6 +54,7 @@ export function App() {
                         <OffersProvider>
                           <LeadsProvider>
                             <AgentListingsProvider>
+                              <AgentServicesProvider>
                               <SellerModalProvider>
                                 <ScrollToTop />
                                 <Routes>
@@ -73,6 +78,12 @@ export function App() {
                                     <Route element={<AgentRouteGate />}>
                                       <Route element={<AgentDashboard />} path="agent" />
                                       <Route element={<AgentLeads />} path="agent/leads" />
+                                      <Route
+                                        element={<AgentVerification />}
+                                        path="agent/verification"
+                                      />
+                                      <Route element={<AgentBilling />} path="agent/billing" />
+                                      <Route element={<AgentBoosts />} path="agent/boosts" />
                                     </Route>
                                     <Route element={<Login />} path="login" />
                                     <Route element={<Signup />} path="signup" />
@@ -81,6 +92,7 @@ export function App() {
                                   </Route>
                                 </Routes>
                               </SellerModalProvider>
+                              </AgentServicesProvider>
                             </AgentListingsProvider>
                           </LeadsProvider>
                         </OffersProvider>

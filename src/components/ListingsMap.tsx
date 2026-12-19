@@ -113,7 +113,7 @@ export function ListingsMap({ listings: allListings }: ListingsMapProps) {
   const styleKey = styleKeyFor(theme, mapStyle);
 
   const handleSave = () => {
-    toggleFavorite(active.id);
+    if (!toggleFavorite(active.id)) return;
     showToast(saved ? `${active.title} removed from Saved.` : `${active.title} saved.`);
   };
 

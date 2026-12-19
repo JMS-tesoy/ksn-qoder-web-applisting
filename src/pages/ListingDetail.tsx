@@ -144,7 +144,7 @@ export function ListingDetail() {
   ];
 
   const handleSave = () => {
-    toggleFavorite(listing.id);
+    if (!toggleFavorite(listing.id)) return;
     showToast(
       saved
         ? `${listing.title} removed from Saved.`

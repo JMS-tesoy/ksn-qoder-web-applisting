@@ -13,6 +13,7 @@ import type { Listing } from '../types';
 import { featuredListings, listings } from '../data';
 import { formatArea, formatNumber, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
+import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
@@ -24,6 +25,7 @@ import { SectionHeading } from '../components/SectionHeading';
 import { TopographicLines } from '../components/TopographicLines';
 
 export function Favorites() {
+  const { user } = useAuth();
   const { favoriteIds, clearFavorites } = useFavorites();
   const { showToast } = useToast();
   const [clearOpen, setClearOpen] = useState(false);
@@ -157,18 +159,37 @@ export function Favorites() {
 
       <section className="container-wide py-5 sm:py-12 lg:py-14">
         {savedListings.length === 0 ? (
-          <EmptyState
-            action={
-              <Link className={buttonStyles('primary', 'lg')} to="/listings">
-                Browse listings
-                <ArrowRight className="size-4" strokeWidth={1.8} />
-              </Link>
-            }
-            description="Tap the heart on any parcel to keep it here. Your saved lots are a quiet corner to compare the land you love — no account, no pressure."
-            eyebrow="Nothing saved yet"
-            title="Your saved lots are waiting."
-            variant="favorites"
-          />
+          user ? (
+            <EmptyState
+              action={
+                <Link className={buttonStyles('primary', 'lg')} to="/listings">
+                  Browse listings
+                  <ArrowRight className="size-4" strokeWidth={1.8} />
+                </Link>
+              }
+              description="Tap the heart on any parcel to keep it here. Your saved lots are a quiet corner to compare the land you love — all for this session."
+              eyebrow="Nothing saved yet"
+              title="Your saved lots are waiting."
+              variant="favorites"
+            />
+          ) : (
+            <EmptyState
+              action={
+                <Link
+                  className={buttonStyles('primary', 'lg')}
+                  state={{ from: '/favorites' }}
+                  to="/login"
+                >
+                  Sign in to save
+                  <ArrowRight className="size-4" strokeWidth={1.8} />
+                </Link>
+              }
+              description="Saving parcels needs a signed-in account — use a demo account or your email. Saved lots stay in this browser tab for the session."
+              eyebrow="Sign in required"
+              title="Sign in to view your saved lots."
+              variant="favorites"
+            />
+          )
         ) : (
           <>
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant pb-4 ">

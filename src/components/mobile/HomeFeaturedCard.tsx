@@ -12,7 +12,7 @@ export function HomeFeaturedCard({ listing }: { listing: Listing }) {
   const saved = isFavorite(listing.id);
 
   const handleSave = () => {
-    toggleFavorite(listing.id);
+    if (!toggleFavorite(listing.id)) return;
     showToast(
       saved ? `${listing.title} removed from Saved.` : `${listing.title} saved.`,
     );

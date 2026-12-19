@@ -85,7 +85,7 @@ export const properties: PropertyListing[] = [
     financialDetails: ['PHP 750/sqm net to sellers', 'Buyer shoulders applicable transaction expenses'], paymentTerms: [],
     amenities: { existing: [], advertisedOrUnconfirmed: [], planned: [] }, alternativeReportedValues: [],
     verificationNotes: ['Verify ownership, titles, precise location and availability', 'Photos are seller-supplied and not independently verified'],
-    images: ['/images/listings/ksnoac-1.png', '/images/listings/ksnoac-2.png', '/images/listings/ksnoac-3.png', '/images/listings/ksnoac-4.png', '/images/listings/ksnoac-5.png', '/images/listings/ksnoac-6.png', '/images/listings/ksnoac-7.png', '/images/listings/ksnoac-8.png'],
+    images: ['/images/listings/ksnoac-1.jpg', '/images/listings/ksnoac-2.jpg', '/images/listings/ksnoac-3.jpg', '/images/listings/ksnoac-4.jpg', '/images/listings/ksnoac-5.jpg', '/images/listings/ksnoac-6.jpg', '/images/listings/ksnoac-7.jpg', '/images/listings/ksnoac-8.jpg'],
     latitude: null, longitude: null, verificationStatus: 'needs_verification'
   },
   {
@@ -98,7 +98,7 @@ export const properties: PropertyListing[] = [
     legalDetails: [], financialDetails: ['Standard lots advertised at PHP 2,450/sqm', 'Premium elevated lots advertised at PHP 3,950/sqm', 'The 1,014 sqm listing is priced at the standard rate'],
     paymentTerms: [], amenities: { existing: [], advertisedOrUnconfirmed: [], planned: [] }, alternativeReportedValues: [],
     verificationNotes: ['Do not apply premium pricing to this lot without confirmation', 'Verify exact lot position and title status', 'Photos are seller-supplied and not independently verified'],
-    images: ['/images/listings/ksn-masaplod1-1.png', '/images/listings/ksn-masaplod1-2.jpg', '/images/listings/ksn-masaplod1-3.jpg'],
+    images: ['/images/listings/ksn-masaplod1-1.jpg', '/images/listings/ksn-masaplod1-2.jpg', '/images/listings/ksn-masaplod1-3.jpg'],
     latitude: null, longitude: null, verificationStatus: 'needs_verification'
   },
   {
@@ -125,7 +125,7 @@ export const properties: PropertyListing[] = [
     accessibility: ['Frontage along National Highway'], legalDetails: ['Proposed uses subject to zoning and government approvals'],
     financialDetails: [], paymentTerms: [], amenities: { existing: [], advertisedOrUnconfirmed: [], planned: [] }, alternativeReportedValues: [],
     verificationNotes: ['Verify zoning, exact boundaries, ownership and current availability', 'Photos are seller-supplied and not independently verified'],
-    images: ['/images/listings/ksnc1-1.png', '/images/listings/ksnc1-2.png'],
+    images: ['/images/listings/ksnc1-1.jpg', '/images/listings/ksnc1-2.jpg'],
     latitude: null, longitude: null, verificationStatus: 'needs_verification'
   },
   {
@@ -151,7 +151,7 @@ export const properties: PropertyListing[] = [
     legalDetails: ['Clean title advertised', 'One registered owner', 'Ownership documents require verification'],
     financialDetails: [], paymentTerms: [], amenities: { existing: [], advertisedOrUnconfirmed: [], planned: [] }, alternativeReportedValues: [],
     verificationNotes: ['Verify beach access, title and current availability', 'Photos are seller-supplied and not independently verified'],
-    images: ['/images/listings/ksnbl-1.png', '/images/listings/ksnbl-2.jpg', '/images/listings/ksnbl-3.jpg', '/images/listings/ksnbl-4.jpg', '/images/listings/ksnbl-5.jpg'],
+    images: ['/images/listings/ksnbl-1.jpg', '/images/listings/ksnbl-2.jpg', '/images/listings/ksnbl-3.jpg', '/images/listings/ksnbl-4.jpg', '/images/listings/ksnbl-5.jpg'],
     latitude: null, longitude: null, verificationStatus: 'needs_verification'
   },
   {

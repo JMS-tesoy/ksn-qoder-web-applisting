@@ -1,4 +1,4 @@
-const LOCAL_PHOTO = /^\/images\/[^/]+\.jpe?g$/i;
+const LOCAL_PHOTO = /^\/images\/(?:listings\/)?[^/]+\.jpe?g$/i;
 
 export function imageSrcSet(src: string): string | undefined {
   if (!LOCAL_PHOTO.test(src)) return undefined;

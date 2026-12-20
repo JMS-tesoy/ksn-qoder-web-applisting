@@ -1,7 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
-import { AGENT_DEMO_EMAIL, DEMO_EMAIL, useAuth } from '../context/AuthContext';
+import {
+  AGENT_DEMO_EMAIL,
+  AGENT_DEMO_PASSWORD,
+  DEMO_EMAIL,
+  DEMO_PASSWORD,
+  useAuth,
+} from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePageTitle } from '../lib/usePageTitle';
 import { AuthShell } from '../components/AuthShell';
@@ -44,6 +50,8 @@ export function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
   const nextPath = from?.startsWith('/') ? from : '/account';
@@ -52,15 +60,28 @@ export function Login() {
 
   if (user) return <Navigate replace to={nextPath} />;
 
-  const finishSignIn = (emailAddress: string, message: string, destination = nextPath) => {
-    signIn(emailAddress);
-    showToast(message);
-    navigate(destination, { replace: true });
+  const finishSignIn = async (
+    emailAddress: string,
+    passwordValue: string,
+    message: string,
+    destination = nextPath,
+  ) => {
+    setError('');
+    setBusy(true);
+    try {
+      const profile = await signIn(emailAddress, passwordValue);
+      showToast(message.replace('{name}', profile.name.split(' ')[0]));
+      navigate(destination, { replace: true });
+    } catch (signInError) {
+      setError(signInError instanceof Error ? signInError.message : 'Unable to sign in.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    finishSignIn(email, 'Welcome back. You are signed in for this session.');
+    void finishSignIn(email, password, 'Welcome back, {name}. You are signed in.');
   };
 
   return (
@@ -127,7 +148,7 @@ export function Login() {
               <button
                 className="-mx-1 -my-2 inline-flex items-center rounded-sm px-1 py-2 text-body-md font-semibold text-primary/80 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary "
                 onClick={() =>
-                  showToast('Password recovery is a UI demo. Sign in with any email or use the demo account.', 'info')
+                  showToast('Password reset emails are not enabled yet in this prototype. Use the demo accounts below.', 'info')
                 }
                 type="button"
               >
@@ -167,8 +188,17 @@ export function Login() {
           </div>
         </div>
 
-        <Button className="mt-5 w-full" size="lg" type="submit">
-          Sign in
+        {error ? (
+          <p
+            className="mt-4 rounded-xl border border-outline-variant bg-error-container px-3.5 py-2.5 text-label-md font-semibold text-on-error-container"
+            role="alert"
+          >
+            {error}
+          </p>
+        ) : null}
+
+        <Button className="mt-5 w-full" disabled={busy} size="lg" type="submit">
+          {busy ? 'Signing in…' : 'Sign in'}
           <ArrowRight className="size-4" strokeWidth={1.8} />
         </Button>
       </form>
@@ -194,8 +224,13 @@ export function Login() {
             <button
               aria-label="Use buyer demo"
               className={demoUseClass}
+              disabled={busy}
               onClick={() =>
-                finishSignIn(DEMO_EMAIL, 'Buyer demo ready. Explore the buyer experience.')
+                void finishSignIn(
+                  DEMO_EMAIL,
+                  DEMO_PASSWORD,
+                  'Buyer demo ready, {name}. Explore the buyer experience.',
+                )
               }
               type="button"
             >
@@ -218,10 +253,12 @@ export function Login() {
             <button
               aria-label="Use agent demo"
               className={demoUseClass}
+              disabled={busy}
               onClick={() =>
-                finishSignIn(
+                void finishSignIn(
                   AGENT_DEMO_EMAIL,
- 'Agent demo ready. You are now signed in as Maya Villanueva.',
+                  AGENT_DEMO_PASSWORD,
+                  'Agent demo ready, {name}. You are now signed in as an advisor.',
                   agentDestination,
                 )
               }
@@ -246,7 +283,7 @@ export function Login() {
 
       <p className="mt-5 flex items-start justify-center gap-1.5 text-center text-body-md leading-relaxed text-on-surface-variant ">
         <LockKeyhole className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.8} />
-        Prototype sign-in. Nothing is stored, sent, or verified.
+        Accounts are stored securely in your KSN account. Verification stays a demo.
       </p>
     </AuthShell>
   );

@@ -2,148 +2,169 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { listings } from '../data';
-import type { InquiryMessage, InquiryThread } from '../types';
+import { supabase } from '../lib/supabase';
+import { errorMessage, toInquiryThread, type MessageRow, type ThreadRow } from '../lib/db';
+import type { ConversationSide } from '../lib/messages';
+import type { InquiryThread } from '../types';
+import { useAuth } from './AuthContext';
 
 interface MessagesContextValue {
   threads: InquiryThread[];
+  loading: boolean;
   unreadCount: number;
-  startThread: (listingId: string, body: string) => InquiryThread;
-  sendMessage: (threadId: string, body: string) => void;
-  markRead: (threadId: string) => void;
+  advisorUnreadCount: number;
+  startThread: (listingId: string, body: string) => Promise<InquiryThread>;
+  sendMessage: (threadId: string, body: string, side?: ConversationSide) => Promise<void>;
+  markRead: (threadId: string, side?: ConversationSide) => Promise<void>;
 }
 
 const MessagesContext = createContext<MessagesContextValue | null>(null);
 
-function createSeedThreads(): InquiryThread[] {
-  const listingId = listings.some((listing) => listing.id === 'KSN01')
-    ? 'KSN01'
-    : listings[0].id;
-  const now = Date.now();
+function notifyNotificationsChanged() {
+  window.dispatchEvent(new Event('ksn:notifications-changed'));
+}
 
-  const messages: InquiryMessage[] = [
-    {
-      id: 'msg-seed-1',
-      author: 'advisor',
-      body: 'Hi there! I saw you were looking at the overlooking land in Bunga. Happy to walk you through the paperwork and access before you visit.',
-      sentAt: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 'msg-seed-2',
-      author: 'buyer',
-      body: 'That would help. The listing says the title is still being processed — what should I review before visiting?',
-      sentAt: new Date(now - 110 * 60 * 1000).toISOString(),
-    },
-    {
-      id: 'msg-seed-3',
-      author: 'advisor',
-      body: 'I can share the tax declaration and walk the boundaries with you this week. Anything beyond that has to come from the owners directly.',
-      sentAt: new Date(now - 105 * 60 * 1000).toISOString(),
-    },
-  ];
+export function messageErrorMessage(error: unknown) {
+  const message = errorMessage(error, '');
+  if (/INVALID_BODY/.test(message)) return 'Write a message before sending.';
+  if (/LISTING_NOT_FOUND/.test(message)) return 'This listing is no longer available.';
+  if (/THREAD_NOT_FOUND/.test(message)) return 'We could not find that conversation.';
+  if (/UNAUTHENTICATED/.test(message)) return 'Please sign in to send messages.';
+  return message || 'Unable to send your message. Please try again.';
+}
 
-  return [
-    {
-      id: `thread-${listingId}`,
-      listingId,
-      createdAt: messages[0].sentAt,
-      messages,
-      unread: 1,
-    },
-  ];
+type ThreadWithMessagesRow = ThreadRow & { inquiry_messages: MessageRow[] };
+
+async function fetchThreads(): Promise<InquiryThread[]> {
+  const { data, error } = await supabase
+    .from('inquiry_threads')
+    .select('*, inquiry_messages(*)')
+    .order('last_message_at', { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as ThreadWithMessagesRow[]).map((row) =>
+    toInquiryThread(row, row.inquiry_messages ?? []),
+  );
 }
 
 export function MessagesProvider({ children }: { children: ReactNode }) {
-  const [threads, setThreads] = useState<InquiryThread[]>(createSeedThreads);
-  const sequence = useRef(4);
+  const { user } = useAuth();
+  const [threads, setThreads] = useState<InquiryThread[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const refresh = useCallback(async () => {
+    const next = await fetchThreads();
+    setThreads(next);
+    return next;
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setThreads([]);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    fetchThreads()
+      .then((next) => {
+        if (!cancelled) setThreads(next);
+      })
+      .catch(() => {
+        if (!cancelled) setThreads([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   const startThread = useCallback(
-    (listingId: string, body: string) => {
-      const listing = listings.find((item) => item.id === listingId);
-      const now = new Date().toISOString();
-      const existing = threads.find((thread) => thread.listingId === listingId);
-
-      if (existing) {
-        const message: InquiryMessage = {
-          id: `msg-${Date.now()}-${sequence.current++}`,
-          author: 'buyer',
-          body,
-          sentAt: now,
-        };
-        const updated: InquiryThread = {
-          ...existing,
-          messages: [...existing.messages, message],
-        };
-        setThreads((current) =>
-          current.map((thread) => (thread.id === existing.id ? updated : thread)),
-        );
-        return updated;
-      }
-
-      const buyerMessage: InquiryMessage = {
-        id: `msg-${Date.now()}-${sequence.current++}`,
-        author: 'buyer',
-        body,
-        sentAt: now,
-      };
-      const autoReply: InquiryMessage = {
-        id: `msg-${Date.now()}-${sequence.current++}`,
-        author: 'advisor',
-        body: `Thanks for reaching out about ${listing?.title ?? 'this parcel'}. I'll reply here with more detail shortly — you can also request a visit any time.`,
-        sentAt: now,
-      };
-      const thread: InquiryThread = {
-        id: `thread-${listingId}`,
-        listingId,
-        createdAt: now,
-        messages: [buyerMessage, autoReply],
-        unread: 1,
-      };
-
-      setThreads((current) => [thread, ...current]);
+    async (listingId: string, body: string) => {
+      if (!user) throw new Error('Please sign in to send an inquiry.');
+      const { error } = await supabase.rpc('send_inquiry', {
+        p_listing_id: listingId,
+        p_body: body,
+      });
+      if (error) throw new Error(messageErrorMessage(error));
+      notifyNotificationsChanged();
+      const next = await refresh();
+      const thread = next.find((item) => item.listingId === listingId && item.messages.length > 0);
+      if (!thread) throw new Error('Unable to open that conversation.');
       return thread;
     },
-    [threads],
+    [user, refresh],
   );
 
-  const sendMessage = useCallback((threadId: string, body: string) => {
-    const message: InquiryMessage = {
-      id: `msg-${Date.now()}-${sequence.current++}`,
-      author: 'buyer',
-      body,
-      sentAt: new Date().toISOString(),
-    };
+  const sendMessage = useCallback(
+    async (threadId: string, body: string, _side: ConversationSide = 'buyer') => {
+      if (!user) throw new Error('Please sign in to send messages.');
+      const { error } = await supabase.rpc('send_message', {
+        p_thread_id: threadId,
+        p_body: body,
+      });
+      if (error) throw new Error(messageErrorMessage(error));
+      notifyNotificationsChanged();
+      await refresh();
+    },
+    [user, refresh],
+  );
 
-    setThreads((current) =>
-      current.map((thread) =>
-        thread.id === threadId
-          ? { ...thread, messages: [...thread.messages, message] }
-          : thread,
-      ),
-    );
-  }, []);
+  const markRead = useCallback(
+    async (threadId: string, side: ConversationSide = 'buyer') => {
+      if (!user) return;
+      const target = threads.find((thread) => thread.id === threadId);
+      if (!target) return;
+      if (side === 'advisor' ? target.advisorUnread === 0 : target.unread === 0) return;
 
-  const markRead = useCallback((threadId: string) => {
-    setThreads((current) =>
-      current.map((thread) =>
-        thread.id === threadId && thread.unread > 0 ? { ...thread, unread: 0 } : thread,
-      ),
-    );
-  }, []);
+      setThreads((current) =>
+        current.map((thread) =>
+          thread.id === threadId
+            ? side === 'advisor'
+              ? { ...thread, advisorUnread: 0 }
+              : { ...thread, unread: 0 }
+            : thread,
+        ),
+      );
+
+      const { error } = await supabase.rpc('mark_thread_read', { p_thread_id: threadId });
+      if (error) {
+        try {
+          await refresh();
+        } catch {
+          // Keep the optimistic read state if a refresh fails.
+        }
+      }
+    },
+    [user, threads, refresh],
+  );
 
   const unreadCount = useMemo(
     () => threads.reduce((total, thread) => total + thread.unread, 0),
     [threads],
   );
+  const advisorUnreadCount = useMemo(
+    () => threads.reduce((total, thread) => total + thread.advisorUnread, 0),
+    [threads],
+  );
 
   const value = useMemo(
-    () => ({ threads, unreadCount, startThread, sendMessage, markRead }),
-    [threads, unreadCount, startThread, sendMessage, markRead],
+    () => ({
+      threads,
+      loading,
+      unreadCount,
+      advisorUnreadCount,
+      startThread,
+      sendMessage,
+      markRead,
+    }),
+    [threads, loading, unreadCount, advisorUnreadCount, startThread, sendMessage, markRead],
   );
 
   return <MessagesContext.Provider value={value}>{children}</MessagesContext.Provider>;

@@ -58,45 +58,6 @@ export function maxBookableDate() {
   return startOfDay(addDays(new Date(), BOOKING_WINDOW_DAYS));
 }
 
-function hashString(value: string) {
-  let hash = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
-}
-
-function isFullyBooked(key: string) {
-  return hashString(`full:${key}`) % 19 === 0;
-}
-
-export function getDateAvailability(key: string): DateAvailability {
-  const date = startOfDay(parseDateKey(key));
-  if (date < minBookableDate() || date > maxBookableDate()) return 'outside';
-  if (date.getDay() === 0) return 'closed';
-  if (isFullyBooked(key)) return 'fully-booked';
-  return 'available';
-}
-
-export function isDateBookable(key: string) {
-  return getDateAvailability(key) === 'available';
-}
-
-export function getAvailableSlots(key: string) {
-  if (!isDateBookable(key)) return [] as string[];
-
-  const seed = hashString(`slots:${key}`);
-  const blockedCount = seed % 3;
-  const blocked = new Set<number>();
-
-  for (let index = 0; index < blockedCount; index += 1) {
-    blocked.add(hashString(`${key}:${index}:${seed}`) % TIME_SLOTS.length);
-  }
-
-  return TIME_SLOTS.filter((_, index) => !blocked.has(index)).map((slot) => slot.value);
-}
-
 export function getCalendarCells(year: number, month: number): CalendarCell[] {
   const first = new Date(year, month, 1);
   const gridStart = addDays(first, -first.getDay());

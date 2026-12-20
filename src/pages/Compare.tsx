@@ -8,7 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Listing } from '../types';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import {
   cn,
   formatArea,
@@ -28,6 +28,7 @@ import { TopographicLines } from '../components/TopographicLines';
 import { ViewingSchedulerModal } from '../components/ViewingScheduler';
 
 export function Compare() {
+  const { listings } = useListings();
   usePageTitle('Compare lots');
   const { compareIds, maxCompare, removeCompare, clearCompare } = useCompare();
   const { showToast } = useToast();
@@ -38,7 +39,7 @@ export function Compare() {
       compareIds
         .map((id) => listings.find((listing) => listing.id === id))
         .filter((listing): listing is Listing => Boolean(listing)),
-    [compareIds],
+    [compareIds, listings],
   );
 
   const showBests = items.length > 1;

@@ -29,9 +29,11 @@ const STATUS_META: Record<
 
 export function ViewingStatusBadge({
   status,
+  label,
   className,
 }: {
   status: ViewingStatus;
+  label?: string;
   className?: string;
 }) {
   const meta = STATUS_META[status];
@@ -45,7 +47,7 @@ export function ViewingStatusBadge({
       )}
     >
       <span className={cn('size-1.5 rounded-full', meta.dotClassName)} aria-hidden="true" />
-      {meta.label}
+      {label ?? meta.label}
     </span>
   );
 }

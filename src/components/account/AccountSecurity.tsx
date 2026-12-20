@@ -10,15 +10,17 @@ import {
   LogOut,
   ShieldCheck,
   Smartphone,
+  Trash2,
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
+import { AGENT_DEMO_EMAIL, DEMO_EMAIL, useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../Button';
 import { fieldClass, iconFieldClass, labelClass } from '../FormStyles';
+import { Modal } from '../Modal';
 
 export function AccountSecurity() {
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { user, signOut, deleteAccount } = useAuth();
   const { showToast } = useToast();
   const [currentPassword, setCurrentPassword] = useState('');
   const [nextPassword, setNextPassword] = useState('');
@@ -26,6 +28,10 @@ export function AccountSecurity() {
   const [showPasswords, setShowPasswords] = useState(false);
   const [error, setError] = useState('');
   const [otherSessionActive, setOtherSessionActive] = useState(true);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const isDemoAccount = user?.email === DEMO_EMAIL || user?.email === AGENT_DEMO_EMAIL;
 
   const handlePasswordSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -40,16 +46,40 @@ export function AccountSecurity() {
       return;
     }
 
-    setCurrentPassword('');
-    setNextPassword('');
-    setConfirmPassword('');
-    showToast('Password updated for this UI session. Nothing was stored.');
+    showToast('Password changes are not enabled in this prototype yet.', 'info');
   };
 
-  const handleSignOut = () => {
-    signOut();
-    showToast('Signed out. Your saved lots and visits remain in this session.');
-    navigate('/');
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      showToast('Signed out.');
+      navigate('/');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to sign out.', 'info');
+    }
+  };
+
+  const closeDeleteDialog = () => {
+    if (deleting) return;
+    setConfirmDeleteOpen(false);
+    setDeleteError('');
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleteError('');
+    setDeleting(true);
+    try {
+      await deleteAccount();
+      setConfirmDeleteOpen(false);
+      showToast('Your account has been deleted.');
+      navigate('/');
+    } catch (error) {
+      setDeleteError(
+        error instanceof Error ? error.message : 'Unable to delete your account. Please try again.',
+      );
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -141,7 +171,7 @@ export function AccountSecurity() {
             <div className="mt-4 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-4  sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-center gap-1.5 text-label-sm text-on-surface-variant ">
                 <ShieldCheck className="size-3" strokeWidth={1.8} />
-                No credentials are stored in this prototype.
+                Password changes are disabled in this prototype. Your current password is never shown.
               </p>
               <Button size="sm" type="submit">
                 Update password
@@ -207,6 +237,38 @@ export function AccountSecurity() {
             Session controls are visual only. No device data is collected.
           </p>
         </section>
+
+        <section className="overflow-hidden rounded-2xl border border-outline-variant bg-surface">
+          <div className="border-b border-outline-variant px-5 py-4 ">
+            <p className="eyebrow text-on-surface-variant ">Danger zone</p>
+            <h2 className="mt-1.5 font-display text-headline-md leading-none  text-on-surface ">
+              Delete account
+            </h2>
+          </div>
+          <div className="p-5">
+            <p className="text-label-md leading-relaxed text-on-surface-variant ">
+              Permanently delete your KSN account along with your profile, saved lots, visits,
+              inquiries, messages, and notifications. This cannot be undone.
+            </p>
+            {isDemoAccount ? (
+              <p className="mt-4 rounded-xl bg-surface-container px-3.5 py-2.5 text-label-md leading-relaxed text-on-surface-variant ">
+                Demo accounts cannot be deleted so the prototype stays available for everyone.
+              </p>
+            ) : (
+              <button
+                className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant bg-error-container px-4 text-label-md font-semibold text-on-error-container transition hover:border-error/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                onClick={() => {
+                  setDeleteError('');
+                  setConfirmDeleteOpen(true);
+                }}
+                type="button"
+              >
+                <Trash2 className="size-3.5" strokeWidth={1.9} />
+                Delete account
+              </button>
+            )}
+          </div>
+        </section>
       </div>
 
       <aside className="space-y-5">
@@ -219,8 +281,8 @@ export function AccountSecurity() {
               Finished for <span className="italic text-warm-sand">now?</span>
             </p>
             <p className="mt-3 text-body-md leading-relaxed text-white/60">
-              Signing out closes your account view. Your saved lots and planned visits stay in this
-              session.
+              Signing out ends this browser session. Your saved lots, visits, and messages stay in
+              your account.
             </p>
             <button
               className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-surface-container text-body-md font-bold text-primary transition hover:bg-warm-sand hover:text-deep"
@@ -236,14 +298,57 @@ export function AccountSecurity() {
         <section className="surface rounded-2xl p-5">
           <p className="eyebrow flex items-center gap-2 text-on-surface-variant ">
             <ShieldCheck className="size-3" strokeWidth={2} />
-            Prototype security
+            Account security
           </p>
           <p className="mt-2.5 text-label-md leading-relaxed text-on-surface-variant ">
-            This account area demonstrates the UI only. Passwords are not validated, hashed, or
-            saved, and sessions are not created on a server.
+            Sign-in, profile details, saved lots, visits, and messages are stored securely through
+            Supabase Auth and Postgres. Password changes and two-factor settings are not enabled yet.
           </p>
         </section>
       </aside>
+
+      <Modal
+        className="sm:max-w-md"
+        label="Delete account"
+        onClose={closeDeleteDialog}
+        open={confirmDeleteOpen}
+      >
+        <div className="p-6 sm:p-7">
+          <span className="grid size-10 place-items-center rounded-full bg-error-container text-on-error-container ">
+            <Trash2 className="size-4" strokeWidth={1.8} />
+          </span>
+          <h2 className="mt-4 font-display text-headline-md text-on-surface ">
+            Delete your account?
+          </h2>
+          <p className="mt-2 text-body-md leading-relaxed text-on-surface-variant ">
+            This permanently removes your account and all data tied to it, including saved lots,
+            visits, inquiries, messages, and notifications. You will be signed out immediately and
+            cannot sign back in with this email.
+          </p>
+          {deleteError ? (
+            <p
+              className="mt-4 rounded-xl border border-outline-variant bg-error-container px-3.5 py-2.5 text-label-md font-semibold text-on-error-container"
+              role="alert"
+            >
+              {deleteError}
+            </p>
+          ) : null}
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <Button disabled={deleting} onClick={closeDeleteDialog} size="sm" variant="outline">
+              Cancel
+            </Button>
+            <button
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-error px-4 text-label-md font-semibold text-on-error transition hover:bg-error/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50"
+              disabled={deleting}
+              onClick={handleDeleteAccount}
+              type="button"
+            >
+              <Trash2 className="size-3.5" strokeWidth={1.9} />
+              {deleting ? 'Deleting account…' : 'Delete account'}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

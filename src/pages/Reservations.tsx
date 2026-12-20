@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, CalendarDays, FileCheck2, MapPin } from 'lucide-react';
 import type { Listing, Reservation } from '../types';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { RESERVATION_STAGES, stageIndex } from '../lib/reservations';
 import { cn, formatDate, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -20,6 +20,7 @@ interface ReservationRow {
 }
 
 export function Reservations() {
+  const { listings } = useListings();
   usePageTitle('Reservations');
   const { reservations } = useReservations();
 
@@ -29,7 +30,7 @@ export function Reservations() {
         const listing = listings.find((item) => item.id === reservation.listingId);
         return listing ? [{ reservation, listing }] : [];
       }),
-    [reservations],
+    [reservations, listings],
   );
 
   const active = rows

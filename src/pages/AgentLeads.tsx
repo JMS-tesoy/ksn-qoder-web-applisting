@@ -12,7 +12,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import type { AvatarTone, Lead, LeadSource, LeadStatus, Listing } from '../types';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import {
   LEAD_SOURCE_LABELS,
   LEAD_STATUS_FLOW,
@@ -54,6 +54,7 @@ const iconActionClass =
  'grid size-9 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ';
 
 export function AgentLeads() {
+  const { listings } = useListings();
   usePageTitle('Leads inbox');
   const { leads, statusCounts, updateLeadStatus, simulateLead } = useLeads();
   const { showToast } = useToast();
@@ -62,7 +63,7 @@ export function AgentLeads() {
 
   const listingById = useMemo(
     () => new Map(listings.map((listing) => [listing.id, listing])),
-    [],
+    [listings],
   );
 
   const visible = useMemo(() => {

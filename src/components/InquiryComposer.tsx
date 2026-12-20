@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { MessageCircle, Send, ShieldCheck } from 'lucide-react';
 import type { Listing } from '../types';
+import { useAuth } from '../context/AuthContext';
 import { useMessages } from '../context/MessagesContext';
-import { useNotifications } from '../context/NotificationsContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from './Button';
 import { Modal } from './Modal';
@@ -24,32 +24,40 @@ export function InquiryComposer({
   onClose: () => void;
 }) {
   const { threads, startThread } = useMessages();
-  const { pushNotification } = useNotifications();
+  const { user } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
   const [body, setBody] = useState('');
+  const [busy, setBusy] = useState(false);
   const agent = listing.agent;
   const firstName = agent ? agent.name.trim().split(/\s+/)[0] : 'KSN desk';
   const hasThread = threads.some((thread) => thread.listingId === listing.id);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = body.trim();
     if (!trimmed) return;
+    if (!user) {
+      showToast('Sign in to message an advisor.', 'info');
+      const from = `${location.pathname}${location.search}`;
+      onClose();
+      navigate('/login', { state: { from: from.startsWith('/') ? from : '/listings' } });
+      return;
+    }
 
-    const thread = startThread(listing.id, trimmed);
-    pushNotification({
-      type: 'message',
-      title: hasThread
-        ? `Replied to ${firstName}`
-        : `${firstName} replied to your inquiry`,
-      body: `About ${listing.title} — open the thread for the latest message.`,
-      href: `/messages?thread=${thread.id}`,
-    });
-    setBody('');
-    onClose();
-    showToast(`Message sent to ${firstName}.`);
-    navigate(`/messages?thread=${thread.id}`);
+    setBusy(true);
+    try {
+      const thread = await startThread(listing.id, trimmed);
+      setBody('');
+      onClose();
+      showToast(hasThread ? 'Follow-up sent.' : 'Inquiry sent to your advisor.');
+      navigate(`/messages?thread=${thread.id}`);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to send your inquiry.', 'info');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -89,7 +97,7 @@ export function InquiryComposer({
             <p className="mt-0.5 text-label-sm text-on-surface-variant ">
               {agent
                 ? `${agent.role} · ${agent.responseTime}`
-                : 'A local advisor is assigned when you send this inquiry'}
+                : 'Replies appear in your Messages once the advisor responds'}
             </p>
           </div>
         </div>
@@ -130,16 +138,16 @@ export function InquiryComposer({
         </div>
 
         <p className="mt-4 text-label-sm leading-relaxed text-on-surface-variant ">
-          Prototype only — replies are simulated and nothing is sent to a real advisor.
+          Your inquiry goes to the listing&apos;s KSN advisor. Replies arrive in Messages and notify you.
         </p>
 
         <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-5  sm:flex-row sm:justify-end">
           <Button onClick={onClose} type="button" variant="outline">
             Cancel
           </Button>
-          <Button disabled={!body.trim()} type="submit">
+          <Button disabled={!body.trim() || busy} type="submit">
             <Send className="size-3.5" strokeWidth={1.9} />
-            Send message
+            {busy ? 'Sending…' : 'Send message'}
           </Button>
         </div>
       </form>

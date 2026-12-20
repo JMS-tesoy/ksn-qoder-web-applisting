@@ -6,7 +6,6 @@ import {
   formatLongDate,
   formatMonthLabel,
   getCalendarCells,
-  getDateAvailability,
   maxBookableDate,
   minBookableDate,
   parseDateKey,
@@ -18,6 +17,8 @@ import { IconButton } from './IconButton';
 
 interface ViewingCalendarProps {
   selectedDate: string;
+  slotsByDate: Record<string, string[]>;
+  loading?: boolean;
   onSelect: (dateKey: string) => void;
 }
 
@@ -26,7 +27,12 @@ function initialMonth(selectedDate: string) {
   return startOfMonth(base);
 }
 
-export function ViewingCalendar({ selectedDate, onSelect }: ViewingCalendarProps) {
+export function ViewingCalendar({
+  selectedDate,
+  slotsByDate,
+  loading = false,
+  onSelect,
+}: ViewingCalendarProps) {
   const [viewMonth, setViewMonth] = useState(() => initialMonth(selectedDate));
   const minMonth = startOfMonth(minBookableDate());
   const maxMonth = startOfMonth(maxBookableDate());
@@ -78,7 +84,20 @@ export function ViewingCalendar({ selectedDate, onSelect }: ViewingCalendarProps
             return <span aria-hidden="true" key={`empty-${index}`} />;
           }
 
-          const availability = getDateAvailability(cell.key);
+          const cellDate = parseDateKey(cell.key);
+          const outside =
+            cellDate < minBookableDate() || cellDate > maxBookableDate();
+          const closed = cellDate.getDay() === 0;
+          const hasSlots = (slotsByDate[cell.key]?.length ?? 0) > 0;
+          const availability = outside
+            ? 'outside'
+            : closed
+              ? 'closed'
+              : loading
+                ? 'loading'
+                : hasSlots
+                  ? 'available'
+                  : 'fully-booked';
           const bookable = availability === 'available';
           const selected = selectedDate === cell.key;
           const isToday = currentDateKey === cell.key;
@@ -89,14 +108,16 @@ export function ViewingCalendar({ selectedDate, onSelect }: ViewingCalendarProps
                 ? 'closed on Sunday'
                 : availability === 'fully-booked'
                   ? 'fully booked'
-                  : 'outside the booking window';
+                  : availability === 'loading'
+                    ? 'loading availability'
+                    : 'outside the booking window';
 
           return (
             <button
               aria-label={`${formatLongDate(cell.key)}, ${availabilityLabel}`}
               aria-pressed={selected}
               className={cn(
- `relative mx-auto grid size-10 place-items-center rounded-full text-body-md font-semibold transition-colors after:absolute after:-inset-0.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:cursor-not-allowed `,
+ `hover-lift relative mx-auto grid size-10 place-items-center rounded-full text-body-md font-semibold transition-colors after:absolute after:-inset-0.5 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:cursor-not-allowed `,
                 selected
                   ? 'bg-primary text-on-primary  hover:bg-primary '
                   : bookable

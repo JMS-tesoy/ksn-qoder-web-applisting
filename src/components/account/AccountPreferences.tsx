@@ -101,10 +101,14 @@ export function AccountPreferences({ user }: { user: UserProfile }) {
     }));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    updatePreferences(draft);
-    showToast('Land preferences saved for this session.');
+    try {
+      await updatePreferences(draft);
+      showToast('Land preferences saved to your account.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to save preferences.', 'info');
+    }
   };
 
   return (
@@ -318,8 +322,7 @@ export function AccountPreferences({ user }: { user: UserProfile }) {
               Your preference, <span className="italic text-warm-sand">remembered.</span>
             </p>
             <p className="mt-3 text-body-md leading-relaxed text-white/60">
-              In the full product, these settings would shape the parcels and field notes you see.
-              Here, they only last for this session.
+              These preferences are saved to your account for future listing recommendations.
             </p>
             <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4">
               <div className="flex items-center justify-between gap-3 text-label-sm">

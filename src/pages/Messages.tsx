@@ -10,52 +10,40 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { Listing } from '../types';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { cn, formatPeso, listingLocation, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
+import { lastMessage, sortThreadsByActivity, threadStamp } from '../lib/messages';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { useMessages } from '../context/MessagesContext';
 import { buttonStyles } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
+import { MessageBubble } from '../components/messages/MessageBubble';
 import { PropertyImage } from '../components/PropertyImage';
 import { TopographicLines } from '../components/TopographicLines';
 
-const timeFormatter = new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit' });
-const shortDateFormatter = new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric' });
-
-function messageStamp(iso: string) {
-  const date = new Date(iso);
-  const now = new Date();
-  if (date.toDateString() === now.toDateString()) return timeFormatter.format(date);
-  return `${shortDateFormatter.format(date)}, ${timeFormatter.format(date)}`;
-}
-
-function threadStamp(iso: string) {
-  const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (minutes < 1) return 'Now';
-  if (minutes < 60) return `${minutes}m`;
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h`;
-  if (minutes < 60 * 24 * 7) return `${Math.round(minutes / (60 * 24))}d`;
-  return shortDateFormatter.format(new Date(iso));
-}
-
 export function Messages() {
+  const { listings } = useListings();
   usePageTitle('Your messages');
+  const { user } = useAuth();
+  const { showToast } = useToast();
   const { threads, unreadCount, sendMessage, markRead } = useMessages();
+  const isAgent = user?.role === 'agent';
   const [searchParams, setSearchParams] = useSearchParams();
   const [draft, setDraft] = useState('');
   const messagesRef = useRef<HTMLDivElement>(null);
 
   const rows = useMemo(
     () =>
-      threads
+      sortThreadsByActivity(threads)
         .map((thread) => {
           const listing = listings.find((item) => item.id === thread.listingId);
-          const last = thread.messages[thread.messages.length - 1];
+          const last = lastMessage(thread);
           return listing && last ? { thread, listing, last } : null;
         })
-        .filter((row): row is { thread: (typeof threads)[number]; listing: Listing; last: (typeof threads)[number]['messages'][number] } => Boolean(row))
-        .sort((a, b) => b.last.sentAt.localeCompare(a.last.sentAt)),
-    [threads],
+        .filter((row): row is { thread: (typeof threads)[number]; listing: Listing; last: (typeof threads)[number]['messages'][number] } => Boolean(row)),
+    [threads, listings],
   );
 
   const selected = rows.find((row) => row.thread.id === searchParams.get('thread')) ?? null;
@@ -64,8 +52,8 @@ export function Messages() {
   const agentFirstName = selected?.listing.agent?.name.trim().split(/\s+/)[0] ?? 'KSN desk';
 
   useEffect(() => {
-    if (selectedId) markRead(selectedId);
-  }, [selectedId, markRead]);
+    if (selectedId && !isAgent) markRead(selectedId);
+  }, [selectedId, isAgent, markRead]);
 
   useEffect(() => {
     setDraft('');
@@ -76,10 +64,14 @@ export function Messages() {
     if (node) node.scrollTop = node.scrollHeight;
   }, [selectedId, messageCount]);
 
-  const handleSend = () => {
-    if (!selected || !draft.trim()) return;
-    sendMessage(selected.thread.id, draft.trim());
-    setDraft('');
+  const handleSend = async () => {
+    if (!selected || !draft.trim() || isAgent) return;
+    try {
+      await sendMessage(selected.thread.id, draft.trim());
+      setDraft('');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to send your message.', 'info');
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -179,7 +171,7 @@ export function Messages() {
                 <ArrowRight className="size-4" strokeWidth={1.8} />
               </Link>
             }
-            description="Open any listing and choose Message your KSN advisor. Your thread will appear here. Replies are simulated in this prototype."
+            description="Open any listing and choose Message your KSN advisor. Your thread will appear here, and replies from your advisor will show up here."
             eyebrow="No conversations yet"
             title="Start with a question."
           />
@@ -201,7 +193,7 @@ export function Messages() {
               </div>
               <p className="inline-flex items-center gap-1.5 text-label-md font-semibold text-on-surface-variant ">
                 <MessageCircle className="size-3 text-tertiary" strokeWidth={1.9} />
-                Session-only inbox
+                Saved to your account
               </p>
             </div>
 
@@ -275,7 +267,7 @@ export function Messages() {
                                 : 'text-on-surface-variant ',
                             )}
                           >
-                            {last.author === 'advisor' ? '' : 'You: '}
+                            {last.author === 'buyer' ? 'You: ' : ''}
                             {last.body}
                           </p>
                         </div>
@@ -374,31 +366,38 @@ export function Messages() {
                       ref={messagesRef}
                       role="log"
                     >
-                      {selected.thread.messages.map((message) => {
-                        const mine = message.author === 'buyer';
-                        return (
-                          <div
-                            className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}
-                            key={message.id}
-                          >
-                            <div
-                              className={cn(
- 'max-w-[86%] px-3.5 py-2.5 text-body-md leading-relaxed',
-                                mine
-                                  ? 'rounded-2xl rounded-br-md bg-primary text-on-primary '
-                                  : 'rounded-2xl rounded-bl-md bg-surface-container text-on-surface-variant ',
-                              )}
-                            >
-                              {message.body}
-                            </div>
-                            <p className="mt-1 px-1 text-label-sm font-medium text-on-surface-variant ">
-                              {mine ? 'You' : agentFirstName} · {messageStamp(message.sentAt)}
-                            </p>
-                          </div>
-                        );
-                      })}
+                      {selected.thread.messages.map((message) => (
+                        <MessageBubble
+                          key={message.id}
+                          message={message}
+                          mine={message.author === 'buyer'}
+                          otherName={agentFirstName}
+                        />
+                      ))}
                     </div>
 
+                    {isAgent ? (
+                      <div className="shrink-0 border-t border-outline-variant px-4 py-4 sm:px-5">
+                        <div className="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div>
+                            <p className="text-body-md font-bold text-on-surface">
+                              Signed in as an agent
+                            </p>
+                            <p className="mt-0.5 text-label-md leading-relaxed text-on-surface-variant">
+                              Buyer messages are read-only here. Reply from the agent inbox so the
+                              buyer sees your response.
+                            </p>
+                          </div>
+                          <Link
+                            className={cn(buttonStyles('primary', 'sm'), 'shrink-0 justify-center')}
+                            to={`/agent/messages?thread=${selected.thread.id}`}
+                          >
+                            Open agent inbox
+                            <ArrowRight className="size-3.5" strokeWidth={1.9} />
+                          </Link>
+                        </div>
+                      </div>
+                    ) : (
                     <form
                       className="shrink-0 border-t border-outline-variant px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:p-4"
                       onSubmit={handleSubmit}
@@ -430,9 +429,10 @@ export function Messages() {
                         </button>
                       </div>
                       <p className="mt-2 text-label-sm leading-relaxed text-on-surface-variant ">
-                        Simulated conversation — replies and messages stay inside this prototype.
+                        Messages are saved to your account. Your advisor replies from the KSN agent workspace.
                       </p>
                     </form>
+                    )}
                   </>
                 ) : (
                   <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">

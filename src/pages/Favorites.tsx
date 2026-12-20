@@ -10,7 +10,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { Listing } from '../types';
-import { featuredListings, listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { formatArea, formatNumber, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +25,7 @@ import { SectionHeading } from '../components/SectionHeading';
 import { TopographicLines } from '../components/TopographicLines';
 
 export function Favorites() {
+  const { listings, featuredListings } = useListings();
   const { user } = useAuth();
   const { favoriteIds, clearFavorites } = useFavorites();
   const { showToast } = useToast();
@@ -37,7 +38,7 @@ export function Favorites() {
       favoriteIds
         .map((id) => listings.find((listing) => listing.id === id))
         .filter((listing): listing is Listing => Boolean(listing)),
-    [favoriteIds],
+    [favoriteIds, listings],
   );
 
   const summary = useMemo(() => {
@@ -57,7 +58,7 @@ export function Favorites() {
       (listing) => !favoriteIds.includes(listing.id) && !preferred.includes(listing),
     );
     return [...preferred, ...extras].slice(0, 3);
-  }, [favoriteIds]);
+  }, [favoriteIds, featuredListings, listings]);
 
   const handleClear = () => {
     clearFavorites();
@@ -167,7 +168,7 @@ export function Favorites() {
                   <ArrowRight className="size-4" strokeWidth={1.8} />
                 </Link>
               }
-              description="Tap the heart on any parcel to keep it here. Your saved lots are a quiet corner to compare the land you love — all for this session."
+              description="Tap the heart on any parcel to keep it here. Your saved lots are a quiet corner to compare the land you love."
               eyebrow="Nothing saved yet"
               title="Your saved lots are waiting."
               variant="favorites"
@@ -184,7 +185,7 @@ export function Favorites() {
                   <ArrowRight className="size-4" strokeWidth={1.8} />
                 </Link>
               }
-              description="Saving parcels needs a signed-in account — use a demo account or your email. Saved lots stay in this browser tab for the session."
+              description="Saving parcels needs a signed-in account — use a demo account or your email. Your saved lots follow you across devices."
               eyebrow="Sign in required"
               title="Sign in to view your saved lots."
               variant="favorites"
@@ -203,7 +204,7 @@ export function Favorites() {
               </div>
               <p className="inline-flex items-center gap-1.5 text-label-md font-semibold text-on-surface-variant ">
                 <Sparkles className="size-3 text-tertiary" strokeWidth={1.9} />
-                Saved in this session
+                Saved to your account
               </p>
             </div>
 

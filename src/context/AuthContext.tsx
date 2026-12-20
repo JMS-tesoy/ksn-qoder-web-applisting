@@ -2,209 +2,217 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
+import type { User as AuthUser } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
+import {
+  errorMessage,
+  profileUpdatesToRow,
+  toUserProfile,
+  type ProfileRow,
+} from '../lib/db';
 import type { AccountIntent, UserPreferences, UserProfile } from '../types';
 
 export const DEMO_EMAIL = 'maria@example.com';
+export const DEMO_PASSWORD = 'KsnBuyerDemo#2026';
 export const AGENT_DEMO_EMAIL = 'maya@ksnland.ph';
+export const AGENT_DEMO_PASSWORD = 'KsnAgentDemo#2026';
 
 export interface SignUpInput {
   name: string;
   email: string;
   phone: string;
+  password: string;
   intent: AccountIntent;
 }
 
 export type ProfileUpdates = Partial<
-  Pick<UserProfile, 'name' | 'email' | 'phone' | 'location' | 'bio' | 'avatarTone' | 'intent'>
+  Pick<UserProfile, 'name' | 'phone' | 'location' | 'bio' | 'avatarTone' | 'intent'>
 >;
 
 interface AuthContextValue {
   user: UserProfile | null;
   isAuthenticated: boolean;
-  signIn: (email: string) => UserProfile;
-  signUp: (input: SignUpInput) => UserProfile;
-  signOut: () => void;
-  updateProfile: (updates: ProfileUpdates) => void;
-  updatePreferences: (updates: Partial<UserPreferences>) => void;
+  signIn: (email: string, password: string) => Promise<UserProfile>;
+  signUp: (input: SignUpInput) => Promise<UserProfile>;
+  signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
+  updateProfile: (updates: ProfileUpdates) => Promise<void>;
+  updatePreferences: (updates: Partial<UserPreferences>) => Promise<void>;
 }
 
-const defaultPreferences: UserPreferences = {
-  propertyTypes: ['Residential Lot', 'Coastal Land'],
-  minBudget: 2_000_000,
-  maxBudget: 8_000_000,
-  contactPreference: 'email',
-  viewingReminders: true,
-  newListings: true,
-  priceDrops: false,
-  advisorNotes: true,
-};
-
-function createDemoProfile(): UserProfile {
-  return {
-    id: 'account-demo-maria',
-    name: 'Maria Santos',
-    email: DEMO_EMAIL,
-    phone: '+63 917 123 4567',
-    location: 'Bacolod City, Negros Occidental',
-    bio: 'Looking for a quiet ridge lot with room for a small garden and a long view of the island.',
-    avatarTone: 'forest',
-    memberSince: '2026-08-18',
-    verified: false,
-    role: 'buyer',
-    intent: 'home',
-    preferences: {
-      ...defaultPreferences,
-      propertyTypes: ['Residential Lot', 'Vacant Land', 'Coastal Land'],
-      minBudget: 2_500_000,
-      maxBudget: 9_000_000,
-      contactPreference: 'either',
-    },
-  };
+function authErrorMessage(error: unknown) {
+  const message = errorMessage(error, '');
+  if (/invalid login credentials/i.test(message)) return 'Incorrect email or password.';
+  if (/email not confirmed/i.test(message)) return 'Please confirm your email before signing in.';
+  if (/already registered|already been registered/i.test(message)) {
+    return 'An account already exists for this email. Try signing in instead.';
+  }
+  if (/rate limit|too many/i.test(message)) return 'Too many attempts. Please wait a moment and try again.';
+  if (/demo_account_protected/i.test(message)) return 'Demo accounts cannot be deleted.';
+  if (/unauthenticated|account_not_found/i.test(message)) {
+    return 'Please sign in again to delete your account.';
+  }
+  return message || 'Something went wrong. Please try again.';
 }
 
-function createAgentDemoProfile(): UserProfile {
-  return {
-    id: 'account-demo-maya',
-    name: 'Maya Villanueva',
-    email: AGENT_DEMO_EMAIL,
-    phone: '+63 917 555 0142',
-    location: 'Bacolod City, Negros Occidental',
-    bio: 'Senior Land Advisor at KSN Property Finder, stewarding hillside, farm, and coastal parcels across Negros Occidental.',
-    avatarTone: 'clay',
-    memberSince: '2024-03-02',
-    verified: false,
-    role: 'agent',
-    intent: 'browsing',
-    preferences: {
-      ...defaultPreferences,
-      propertyTypes: [...defaultPreferences.propertyTypes],
-      contactPreference: 'either',
-    },
-  };
-}
-
-function createAccountFromEmail(emailInput: string): UserProfile {
-  const email = emailInput.trim().toLowerCase();
-  const localPart = email.split('@')[0] || 'ksn guest';
-  const name =
-    localPart
-      .split(/[._-]+/)
-      .filter(Boolean)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' ') || 'KSN guest';
-
-  return {
-    id: `account-${email.replace(/[^a-z0-9]+/g, '-')}`,
-    name,
-    email,
-    phone: '',
-    location: '',
-    bio: '',
-    avatarTone: 'forest',
-    memberSince: new Date().toISOString().slice(0, 10),
-    verified: false,
-    role: 'buyer',
-    intent: 'browsing',
-    preferences: {
-      ...defaultPreferences,
-      propertyTypes: [...defaultPreferences.propertyTypes],
-    },
-  };
+async function fetchProfile(authUser: AuthUser): Promise<UserProfile> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', authUser.id)
+    .single();
+  if (error) throw error;
+  return toUserProfile(data as ProfileRow, authUser.email ?? '');
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const accountsRef = useRef<Map<string, UserProfile> | null>(null);
+  const [ready, setReady] = useState(false);
 
-  if (!accountsRef.current) {
-    accountsRef.current = new Map([
-      [DEMO_EMAIL, createDemoProfile()],
-      [AGENT_DEMO_EMAIL, createAgentDemoProfile()],
-    ]);
-  }
+  useEffect(() => {
+    let cancelled = false;
 
-  const persistAccount = useCallback((profile: UserProfile, previousEmail?: string) => {
-    if (!accountsRef.current) return;
-    if (previousEmail && previousEmail.toLowerCase() !== profile.email.toLowerCase()) {
-      accountsRef.current.delete(previousEmail.toLowerCase());
-    }
-    accountsRef.current.set(profile.email.toLowerCase(), profile);
+    const hydrate = (authUser: AuthUser | null) => {
+      if (!authUser) {
+        setUser(null);
+        return;
+      }
+      fetchProfile(authUser)
+        .then((profile) => {
+          if (!cancelled) setUser(profile);
+        })
+        .catch(() => {
+          if (!cancelled) setUser(null);
+        });
+    };
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (cancelled) return;
+        const authUser = data.session?.user ?? null;
+        if (!authUser) {
+          setUser(null);
+          setReady(true);
+          return;
+        }
+        fetchProfile(authUser)
+          .then((profile) => {
+            if (!cancelled) setUser(profile);
+          })
+          .catch(() => {
+            if (!cancelled) setUser(null);
+          })
+          .finally(() => {
+            if (!cancelled) setReady(true);
+          });
+      })
+      .catch(() => {
+        if (!cancelled) setReady(true);
+      });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+        return;
+      }
+      if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
+        const authUser = session?.user ?? null;
+        if (authUser) setTimeout(() => hydrate(authUser), 0);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.subscription.unsubscribe();
+    };
   }, []);
 
-  const signIn = useCallback(
-    (emailInput: string) => {
-      const email = emailInput.trim().toLowerCase();
-      const existing = accountsRef.current?.get(email);
-      const profile = existing ?? createAccountFromEmail(email);
-      persistAccount(profile);
-      setUser(profile);
-      return profile;
-    },
-    [persistAccount],
-  );
+  const signIn = useCallback(async (emailInput: string, password: string) => {
+    const email = emailInput.trim().toLowerCase();
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(authErrorMessage(error));
+    if (!data.user) throw new Error('Unable to sign in. Please try again.');
+    const profile = await fetchProfile(data.user);
+    setUser(profile);
+    return profile;
+  }, []);
 
-  const signUp = useCallback(
-    (input: SignUpInput) => {
-      const email = input.email.trim().toLowerCase();
-      const profile: UserProfile = {
-        id: `account-${Date.now()}`,
-        name: input.name.trim(),
-        email,
-        phone: input.phone.trim(),
-        location: '',
-        bio: '',
-        avatarTone: 'forest',
-        memberSince: new Date().toISOString().slice(0, 10),
-        verified: false,
-        role: 'buyer',
-        intent: input.intent,
-        preferences: {
-          ...defaultPreferences,
-          propertyTypes: [...defaultPreferences.propertyTypes],
+  const signUp = useCallback(async (input: SignUpInput) => {
+    const email = input.email.trim().toLowerCase();
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: input.password,
+      options: {
+        data: {
+          name: input.name.trim(),
+          phone: input.phone.trim(),
+          intent: input.intent,
         },
-      };
+      },
+    });
+    if (error) throw new Error(authErrorMessage(error));
+    if (!data.user) throw new Error('Unable to create your account. Please try again.');
+    if (!data.session) {
+      throw new Error('Account created, but sign-in needs email confirmation. Please sign in.');
+    }
+    const profile = await fetchProfile(data.user);
+    setUser(profile);
+    return profile;
+  }, []);
 
-      persistAccount(profile);
-      setUser(profile);
-      return profile;
-    },
-    [persistAccount],
-  );
+  const signOut = useCallback(async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw new Error(authErrorMessage(error));
+    setUser(null);
+  }, []);
 
-  const signOut = useCallback(() => setUser(null), []);
+  const deleteAccount = useCallback(async () => {
+    if (!user) throw new Error('You need to be signed in to delete your account.');
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) throw new Error(authErrorMessage(error));
+    await supabase.auth.signOut({ scope: 'local' });
+    setUser(null);
+  }, [user]);
 
   const updateProfile = useCallback(
-    (updates: ProfileUpdates) => {
-      setUser((current) => {
-        if (!current) return current;
-        const next = { ...current, ...updates };
-        persistAccount(next, current.email);
-        return next;
-      });
+    async (updates: ProfileUpdates) => {
+      if (!user) throw new Error('You need to be signed in to update your profile.');
+      const row = profileUpdatesToRow(updates);
+      if (Object.keys(row).length === 0) return;
+      const { data, error } = await supabase
+        .from('profiles')
+        .update(row)
+        .eq('id', user.id)
+        .select('*')
+        .single();
+      if (error) throw error;
+      setUser(toUserProfile(data as ProfileRow, user.email));
     },
-    [persistAccount],
+    [user],
   );
 
   const updatePreferences = useCallback(
-    (updates: Partial<UserPreferences>) => {
-      setUser((current) => {
-        if (!current) return current;
-        const next = {
-          ...current,
-          preferences: { ...current.preferences, ...updates },
-        };
-        persistAccount(next);
-        return next;
-      });
+    async (updates: Partial<UserPreferences>) => {
+      if (!user) throw new Error('You need to be signed in to update your preferences.');
+      const nextPreferences = { ...user.preferences, ...updates };
+      const { data, error } = await supabase
+        .from('profiles')
+        .update({ preferences: nextPreferences })
+        .eq('id', user.id)
+        .select('*')
+        .single();
+      if (error) throw error;
+      setUser(toUserProfile(data as ProfileRow, user.email));
     },
-    [persistAccount],
+    [user],
   );
 
   const value = useMemo(
@@ -214,11 +222,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      deleteAccount,
       updateProfile,
       updatePreferences,
     }),
-    [user, signIn, signUp, signOut, updateProfile, updatePreferences],
+    [user, signIn, signUp, signOut, deleteAccount, updateProfile, updatePreferences],
   );
+
+  if (!ready) return null;
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

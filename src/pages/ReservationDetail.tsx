@@ -14,7 +14,7 @@ import {
   CreditCard,
   X,
 } from 'lucide-react';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import {
   downPayment,
   holdUntil,
@@ -48,6 +48,7 @@ const DOCUMENTS = [
 ];
 
 export function ReservationDetail() {
+  const { listings } = useListings();
   const { reference } = useParams();
   const { reservationByReference, advanceReservation, cancelReservation } = useReservations();
   const { showToast } = useToast();

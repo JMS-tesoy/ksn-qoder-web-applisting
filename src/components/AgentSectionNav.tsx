@@ -1,13 +1,17 @@
 import { NavLink } from 'react-router-dom';
 import {
+  CalendarDays,
   CreditCard,
   Inbox,
   LayoutDashboard,
+  MessageCircle,
   Rocket,
   ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { useMessages } from '../context/MessagesContext';
+import { useViewings } from '../context/ViewingsContext';
 
 const LINKS: Array<{
   to: string;
@@ -17,12 +21,22 @@ const LINKS: Array<{
 }> = [
   { to: '/agent', label: 'Workspace', icon: LayoutDashboard, end: true },
   { to: '/agent/leads', label: 'Leads', icon: Inbox },
+  { to: '/agent/messages', label: 'Inquiries', icon: MessageCircle },
+  { to: '/agent/visits', label: 'Visits', icon: CalendarDays },
   { to: '/agent/verification', label: 'Verification', icon: ShieldCheck },
   { to: '/agent/billing', label: 'Billing', icon: CreditCard },
   { to: '/agent/boosts', label: 'Boosts', icon: Rocket },
 ];
 
 export function AgentSectionNav({ className }: { className?: string }) {
+  const { advisorUnreadCount } = useMessages();
+  const { viewings } = useViewings();
+  const requestedCount = viewings.filter((viewing) => viewing.status === 'requested').length;
+  const badges: Record<string, number> = {
+    '/agent/messages': advisorUnreadCount,
+    '/agent/visits': requestedCount,
+  };
+
   return (
     <nav
       aria-label="Agent workspace sections"
@@ -31,24 +45,44 @@ export function AgentSectionNav({ className }: { className?: string }) {
         className,
       )}
     >
-      {LINKS.map(({ to, label, icon: Icon, end }) => (
-        <NavLink
-          className={({ isActive }) =>
-            cn(
-              'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-label-md font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-              isActive
-                ? 'border-primary bg-primary text-on-primary'
-                : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary',
-            )
-          }
-          end={end}
-          key={to}
-          to={to}
-        >
-          <Icon className="size-3.5" strokeWidth={1.9} />
-          {label}
-        </NavLink>
-      ))}
+      {LINKS.map(({ to, label, icon: Icon, end }) => {
+        const badge = badges[to] ?? 0;
+        return (
+          <NavLink
+            className={({ isActive }) =>
+              cn(
+                'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-label-md font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                isActive
+                  ? 'border-primary bg-primary text-on-primary'
+                  : 'border-outline-variant text-on-surface-variant hover:border-primary/30 hover:text-primary',
+              )
+            }
+            end={end}
+            key={to}
+            to={to}
+          >
+            {({ isActive }) => (
+              <>
+                <Icon className="size-3.5" strokeWidth={1.9} />
+                {label}
+                {badge > 0 && (
+                  <span
+                    aria-label={`${badge} ${badge === 1 ? 'item' : 'items'} needing attention`}
+                    className={cn(
+                      'grid min-w-[16px] place-items-center rounded-full px-1 text-label-sm font-bold leading-none',
+                      isActive
+                        ? 'bg-surface-low/20 text-white'
+                        : 'bg-tertiary text-on-tertiary',
+                    )}
+                  >
+                    {badge}
+                  </span>
+                )}
+              </>
+            )}
+          </NavLink>
+        );
+      })}
     </nav>
   );
 }

@@ -57,6 +57,8 @@ export function Signup() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [intent, setIntent] = useState<AccountIntent>('home');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
   const nextPath = from?.startsWith('/') ? from : '/account';
@@ -64,12 +66,20 @@ export function Signup() {
 
   if (user) return <Navigate replace to={nextPath} />;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const profile = signUp({ name, email, phone, intent });
-    const firstName = profile.name.split(' ')[0];
-    showToast(`Welcome to KSN, ${firstName}. Your account is ready for this session.`);
-    navigate(nextPath, { replace: true });
+    setError('');
+    setBusy(true);
+    try {
+      const profile = await signUp({ name, email, phone, password, intent });
+      const firstName = profile.name.split(' ')[0];
+      showToast(`Welcome to KSN, ${firstName}. Your account is ready.`);
+      navigate(nextPath, { replace: true });
+    } catch (signUpError) {
+      setError(signUpError instanceof Error ? signUpError.message : 'Unable to create your account.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -244,13 +254,22 @@ export function Signup() {
             type="checkbox"
           />
           <span>
-            I understand this is a session-only prototype. No account information is stored or sent
-            anywhere.
+            I understand my account details are stored so I can sign in, save lots, book visits, and
+            message advisors on KSN.
           </span>
         </label>
 
-        <Button className="mt-5 w-full" size="lg" type="submit">
-          Create account
+        {error ? (
+          <p
+            className="mt-4 rounded-xl border border-outline-variant bg-error-container px-3.5 py-2.5 text-label-md font-semibold text-on-error-container"
+            role="alert"
+          >
+            {error}
+          </p>
+        ) : null}
+
+        <Button className="mt-5 w-full" disabled={busy} size="lg" type="submit">
+          {busy ? 'Creating account…' : 'Create account'}
           <ArrowRight className="size-4" strokeWidth={1.8} />
         </Button>
       </form>

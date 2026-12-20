@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Handshake, MapPin } from 'lucide-react';
 import type { Listing, Offer } from '../types';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { offerTermsLabel } from '../lib/offers';
 import { formatDate, formatPeso, listingLocation, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -65,6 +65,7 @@ function OfferCard({ offer, listing }: { offer: Offer; listing: Listing }) {
 }
 
 export function Offers() {
+  const { listings } = useListings();
   usePageTitle('Your offers');
   const { offers } = useOffers();
 

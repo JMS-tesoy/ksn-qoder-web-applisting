@@ -13,7 +13,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useViewings } from '../context/ViewingsContext';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { INTENT_LABELS, formatMemberSince } from '../lib/account';
 import { todayKey } from '../lib/schedule';
 import { formatCompactPeso } from '../lib/utils';
@@ -43,6 +43,7 @@ function isTab(value: string | null): value is TabValue {
 }
 
 export function Account() {
+  const { listings } = useListings();
   usePageTitle('Your account');
   const { user } = useAuth();
   const { favoriteIds } = useFavorites();
@@ -101,7 +102,7 @@ export function Account() {
 
           <div className="relative mt-0 overflow-hidden rounded-2xl bg-deep px-4 pb-4 pt-5 text-white  sm:mt-6 sm:rounded-3xl sm:px-7 sm:pb-6 sm:pt-7 lg:px-9 lg:pb-7 lg:pt-8">
             <div className="absolute inset-0">
-              <PropertyImage alt="" priority src={heroListing.images[0]} />
+              <PropertyImage alt="" priority src={heroListing?.images[0]} />
             </div>
             <div className="absolute inset-0 bg-deep/65" />
             <TopographicLines className="absolute -right-36 -top-48 h-[560px] w-[560px] text-white/[0.06]" />
@@ -226,7 +227,7 @@ export function Account() {
           </div>
           <p className="hidden shrink-0 items-center gap-1.5 pb-3 text-label-sm font-semibold text-on-surface-variant  sm:flex">
             <LockKeyhole className="size-3" strokeWidth={1.8} />
-            Session-only account
+            Stored in your KSN account
           </p>
         </div>
 

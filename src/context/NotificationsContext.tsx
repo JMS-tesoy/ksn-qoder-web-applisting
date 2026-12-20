@@ -2,136 +2,123 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { listings } from '../data';
-import type { AppNotification, NotificationType } from '../types';
-
-interface NewNotification {
-  type: NotificationType;
-  title: string;
-  body: string;
-  href?: string;
-}
+import { supabase } from '../lib/supabase';
+import { toNotification, type NotificationRow } from '../lib/db';
+import type { AppNotification } from '../types';
+import { useAuth } from './AuthContext';
 
 interface NotificationsContextValue {
   notifications: AppNotification[];
+  loading: boolean;
   unreadCount: number;
   markRead: (id: string) => void;
   markAllRead: () => void;
   dismissNotification: (id: string) => void;
-  pushNotification: (input: NewNotification) => AppNotification;
 }
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null);
 
-function listingHref(id: string) {
-  const listing = listings.find((item) => item.id === id);
-  return listing ? `/listings/${listing.slug}` : '/listings';
-}
-
-function createSeedNotifications(): AppNotification[] {
-  const now = Date.now();
-  const at = (minutesAgo: number) => new Date(now - minutesAgo * 60_000).toISOString();
-
-  return [
-    {
-      id: 'note-seed-1',
-      type: 'message',
-      title: 'Demo desk replied to your inquiry',
-      body: 'For the overlooking land in Bunga, we can share the tax declaration and walk the boundaries with you.',
-      href: '/messages?thread=thread-KSN01',
-      read: false,
-      createdAt: at(18),
-    },
-    {
-      id: 'note-seed-2',
-      type: 'listing',
-      title: 'Conflicting prices reported on a coastal listing',
-      body: 'Coastal Property Near the Beach shows ₱9,000,000 and ₱7,500,000 negotiable — ask for a written quote.',
-      href: listingHref('KSNBSL'),
-      read: false,
-      createdAt: at(140),
-    },
-    {
-      id: 'note-seed-3',
-      type: 'visit',
-      title: 'Visit request received',
-      body: 'Overlooking Land in Bunga — demo request saved in this browser. No advisor is notified.',
-      href: '/visits',
-      read: false,
-      createdAt: at(26 * 60),
-    },
-    {
-      id: 'note-seed-4',
-      type: 'system',
-      title: 'Verification reminder',
-      body: 'Seller-advertised listings are clearly labeled. Confirm title and boundaries before paying a deposit.',
-      href: listingHref('KSN01'),
-      read: true,
-      createdAt: at(2 * 24 * 60),
-    },
-    {
-      id: 'note-seed-5',
-      type: 'listing',
-      title: 'Ten parcels live in Dauin and Bacong',
-      body: 'Seller-advertised farmland, residential, coastal, and commercial lots are now in the collection.',
-      href: '/listings?sort=newest',
-      read: true,
-      createdAt: at(3 * 24 * 60),
-    },
-    {
-      id: 'note-seed-6',
-      type: 'system',
-      title: 'Welcome to KSN Property Finder.',
-      body: 'Your saved lots and visit history are kept for this browser session only.',
-      href: '/listings',
-      read: true,
-      createdAt: at(6 * 24 * 60),
-    },
-  ];
-}
-
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const [notifications, setNotifications] = useState<AppNotification[]>(createSeedNotifications);
-  const sequence = useRef(0);
+  const { user } = useAuth();
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  const markRead = useCallback((id: string) => {
-    setNotifications((current) =>
-      current.map((notification) =>
-        notification.id === id && !notification.read
-          ? { ...notification, read: true }
-          : notification,
-      ),
-    );
-  }, []);
+  const refresh = useCallback(async () => {
+    if (!user) {
+      setNotifications([]);
+      return;
+    }
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (!error) {
+      setNotifications(((data ?? []) as NotificationRow[]).map(toNotification));
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) {
+      setNotifications([]);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    supabase
+      .from('notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(100)
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (!error) {
+          setNotifications(((data ?? []) as NotificationRow[]).map(toNotification));
+        }
+        setLoading(false);
+      });
+
+    const handleRefresh = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    const handleLocalChange = () => void refresh();
+
+    window.addEventListener('focus', handleRefresh);
+    window.addEventListener('ksn:notifications-changed', handleLocalChange);
+    const timer = window.setInterval(handleRefresh, 30_000);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', handleRefresh);
+      window.removeEventListener('ksn:notifications-changed', handleLocalChange);
+      window.clearInterval(timer);
+    };
+  }, [user, refresh]);
+
+  const markRead = useCallback(
+    (id: string) => {
+      if (!user) return;
+      setNotifications((current) =>
+        current.map((notification) =>
+          notification.id === id ? { ...notification, read: true } : notification,
+        ),
+      );
+      void supabase
+        .from('notifications')
+        .update({ read_at: new Date().toISOString() })
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .is('read_at', null);
+    },
+    [user],
+  );
 
   const markAllRead = useCallback(() => {
+    if (!user) return;
     setNotifications((current) =>
-      current.map((notification) =>
-        notification.read ? notification : { ...notification, read: true },
-      ),
+      current.map((notification) => ({ ...notification, read: true })),
     );
-  }, []);
+    void supabase
+      .from('notifications')
+      .update({ read_at: new Date().toISOString() })
+      .eq('user_id', user.id)
+      .is('read_at', null);
+  }, [user]);
 
-  const dismissNotification = useCallback((id: string) => {
-    setNotifications((current) => current.filter((notification) => notification.id !== id));
-  }, []);
-
-  const pushNotification = useCallback((input: NewNotification) => {
-    sequence.current += 1;
-    const notification: AppNotification = {
-      ...input,
-      id: `note-${Date.now()}-${sequence.current}`,
-      createdAt: new Date().toISOString(),
-      read: false,
-    };
-    setNotifications((current) => [notification, ...current]);
-    return notification;
-  }, []);
+  const dismissNotification = useCallback(
+    (id: string) => {
+      if (!user) return;
+      setNotifications((current) => current.filter((notification) => notification.id !== id));
+      void supabase.from('notifications').delete().eq('id', id).eq('user_id', user.id);
+    },
+    [user],
+  );
 
   const unreadCount = useMemo(
     () => notifications.reduce((total, notification) => total + (notification.read ? 0 : 1), 0),
@@ -141,13 +128,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       notifications,
+      loading,
       unreadCount,
       markRead,
       markAllRead,
       dismissNotification,
-      pushNotification,
     }),
-    [notifications, unreadCount, markRead, markAllRead, dismissNotification, pushNotification],
+    [notifications, loading, unreadCount, markRead, markAllRead, dismissNotification],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

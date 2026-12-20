@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,10 +14,10 @@ import {
 } from 'lucide-react';
 import type { Listing, Viewing } from '../types';
 import { downloadViewingInvite } from '../lib/invite';
-import { TIME_SLOTS, formatViewingDate, formatViewingTime, getAvailableSlots } from '../lib/schedule';
+import { TIME_SLOTS, formatViewingDate, formatViewingTime } from '../lib/schedule';
+import { useListingAvailability } from '../lib/useListingAvailability';
 import { cn, formatArea, formatPeso, listingLocation } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
-import { useNotifications } from '../context/NotificationsContext';
 import { useToast } from '../context/ToastContext';
 import { useViewings, type ViewingRequest } from '../context/ViewingsContext';
 import { Button } from './Button';
@@ -51,8 +51,8 @@ export function ViewingSchedulerModal({
   existing,
 }: ViewingSchedulerModalProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { showToast } = useToast();
-  const { pushNotification } = useNotifications();
   const { user } = useAuth();
   const { addViewing, rescheduleViewing } = useViewings();
   const [step, setStep] = useState<Step>(1);
@@ -60,7 +60,9 @@ export function ViewingSchedulerModal({
   const [selectedTime, setSelectedTime] = useState('');
   const [contact, setContact] = useState(initialContact);
   const [confirmed, setConfirmed] = useState<Viewing | null>(null);
+  const [busy, setBusy] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const availability = useListingAvailability(listing.id, open);
 
 
 
@@ -68,12 +70,12 @@ export function ViewingSchedulerModal({
     if (!open) return;
 
     const date = existing?.dateKey ?? '';
-    const slots = date ? getAvailableSlots(date) : [];
 
     setStep(1);
     setConfirmed(null);
+    setBusy(false);
     setSelectedDate(date);
-    setSelectedTime(existing && slots.includes(existing.time) ? existing.time : '');
+    setSelectedTime(existing?.time ?? '');
     setContact({
       name: existing?.contactName ?? user?.name ?? '',
       email: existing?.contactEmail ?? user?.email ?? '',
@@ -88,23 +90,35 @@ export function ViewingSchedulerModal({
   }, [step]);
 
   const slots = useMemo(
-    () => (selectedDate ? getAvailableSlots(selectedDate) : []),
-    [selectedDate],
+    () => (selectedDate ? availability.slotsByDate[selectedDate] ?? [] : []),
+    [selectedDate, availability.slotsByDate],
   );
+  const isCurrentSlot = (dateKey: string, time: string) =>
+    Boolean(existing && existing.dateKey === dateKey && existing.time === time);
   const canContinue = Boolean(selectedDate && selectedTime);
 
   const handleDateSelect = (dateKey: string) => {
     setSelectedDate(dateKey);
-    if (!getAvailableSlots(dateKey).includes(selectedTime)) setSelectedTime('');
+    const daySlots = availability.slotsByDate[dateKey] ?? [];
+    if (!daySlots.includes(selectedTime) && !isCurrentSlot(dateKey, selectedTime)) {
+      setSelectedTime('');
+    }
   };
 
   const updateContact = (field: keyof typeof contact, value: string) => {
     setContact((current) => ({ ...current, [field]: value }));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedDate || !selectedTime) return;
+    if (!user) {
+      showToast('Sign in to request a visit.', 'info');
+      const from = `${location.pathname}${location.search}`;
+      onClose();
+      navigate('/login', { state: { from: from.startsWith('/') ? from : '/listings' } });
+      return;
+    }
 
     const request: ViewingRequest = {
       dateKey: selectedDate,
@@ -115,26 +129,28 @@ export function ViewingSchedulerModal({
       note: contact.note.trim(),
     };
 
-    if (existing) {
-      rescheduleViewing(existing.id, request);
-      setConfirmed({ ...existing, ...request, status: 'requested' });
-      showToast('Demo visit time updated for this session. No advisor is notified.');
-    } else {
-      const viewing = addViewing({ listingId: listing.id, ...request });
-      setConfirmed(viewing);
-      showToast('Demo visit requested for this session. No advisor is notified.');
+    setBusy(true);
+    try {
+      if (existing) {
+        const updated = await rescheduleViewing(existing.id, request);
+        setConfirmed(updated);
+        showToast('Visit time updated. Your advisor will see the new request.');
+      } else {
+        const viewing = await addViewing({ listingId: listing.id, ...request });
+        setConfirmed(viewing);
+        showToast('Visit requested. Your advisor will confirm the time shortly.');
+      }
+      availability.reload();
+      setStep(3);
+    } catch (submitError) {
+      showToast(
+        submitError instanceof Error ? submitError.message : 'Unable to save your visit.',
+        'info',
+      );
+      availability.reload();
+    } finally {
+      setBusy(false);
     }
-
-    pushNotification({
-      type: 'visit',
-      title: existing ? 'Visit time updated' : 'Visit requested',
-      body: `${listing.title} — ${formatViewingDate(selectedDate)} at ${formatViewingTime(
-        selectedTime,
-      )}. Demo only — saved in this browser.`,
-      href: '/visits',
-    });
-
-    setStep(3);
   };
 
   const handleCopyReference = () => {
@@ -164,8 +180,8 @@ export function ViewingSchedulerModal({
 
   const heading = existing ? 'Choose a new time.' : 'See it for yourself.';
   const intro = existing
-    ? 'Pick a day that works better. This demo keeps the updated slot in your browser.'
-    : 'Choose a day and time that suits you. In a real visit, your advisor would meet you on site and walk the boundaries.';
+    ? 'Pick a day that works better. Your advisor will see the updated request.'
+    : 'Choose a day and time that suits you. Your advisor will meet you on site and walk the boundaries.';
 
   return (
     <Modal
@@ -226,7 +242,12 @@ export function ViewingSchedulerModal({
         {step === 1 && (
           <>
             <div className="mt-6 grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
-              <ViewingCalendar onSelect={handleDateSelect} selectedDate={selectedDate} />
+              <ViewingCalendar
+                loading={availability.loading}
+                onSelect={handleDateSelect}
+                selectedDate={selectedDate}
+                slotsByDate={availability.slotsByDate}
+              />
 
               <div>
                 {selectedDate ? (
@@ -243,9 +264,26 @@ export function ViewingSchedulerModal({
                       </p>
                     </div>
 
+                    {availability.error ? (
+                      <div className="mt-3 rounded-xl bg-error-container p-3 text-label-md font-semibold text-on-error-container">
+                        <p>{availability.error}</p>
+                        <button
+                          className="mt-2 underline underline-offset-4"
+                          onClick={availability.reload}
+                          type="button"
+                        >
+                          Try again
+                        </button>
+                      </div>
+                    ) : availability.loading ? (
+                      <p className="mt-3 rounded-xl bg-surface-container p-3 text-label-md text-on-surface-variant">
+                        Checking live availability…
+                      </p>
+                    ) : (
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       {TIME_SLOTS.map((slot) => {
-                        const available = slots.includes(slot.value);
+                        const current = isCurrentSlot(selectedDate, slot.value);
+                        const available = slots.includes(slot.value) || current;
                         const selected = selectedTime === slot.value;
 
                         return (
@@ -275,15 +313,22 @@ export function ViewingSchedulerModal({
                                     : 'text-on-surface/15 ',
                               )}
                             >
-                              {selected ? 'Selected' : available ? 'Available' : 'Taken'}
+                              {selected
+                                ? 'Selected'
+                                : current
+                                  ? 'Current slot'
+                                  : available
+                                    ? 'Available'
+                                    : 'Taken'}
                             </span>
                           </button>
                         );
                       })}
                     </div>
+                    )}
 
                     <p className="mt-4 rounded-xl bg-surface-container p-3 text-label-md leading-relaxed text-on-surface-variant ">
-                      All times are Philippine time. Some slots are already held by other viewings.
+                      All times are Philippine time. Availability updates as other visits are booked.
                     </p>
                   </>
                 ) : (
@@ -306,7 +351,7 @@ export function ViewingSchedulerModal({
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-label-md leading-relaxed text-on-surface-variant ">
                   <ShieldCheck className="size-3 shrink-0" />
-                  Prototype only — this request stays in this browser tab and no advisor is notified.
+                  Your request is sent to the listing&apos;s advisor. Visits are confirmed by the advisor.
                 </p>
                 <p
                   className={cn(
@@ -427,13 +472,19 @@ export function ViewingSchedulerModal({
                 />
               </div>
 
+              {!user && (
+                <p className="rounded-xl bg-surface-container px-3 py-2 text-label-sm font-medium text-on-surface-variant">
+                  You&apos;ll be asked to sign in before sending your request.
+                </p>
+              )}
+
               <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                <Button onClick={() => setStep(1)} variant="ghost">
+                <Button disabled={busy} onClick={() => setStep(1)} variant="ghost">
                   <ArrowLeft className="size-4" strokeWidth={1.8} />
                   Back
                 </Button>
-                <Button size="lg" type="submit">
-                  Confirm visit
+                <Button disabled={busy} size="lg" type="submit">
+                  {busy ? 'Sending request…' : existing ? 'Request new time' : 'Request visit'}
                   <ArrowRight className="size-4" strokeWidth={1.8} />
                 </Button>
               </div>
@@ -460,8 +511,8 @@ export function ViewingSchedulerModal({
               {existing ? 'Your new time is requested.' : 'Your walk is requested.'}
             </h2>
             <p className="mx-auto mt-3 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
-              This is a demo request — no advisor is notified. Keep the reference below for your
-              records.
+              Your request is with your KSN advisor. They will confirm the time shortly. Keep the
+              reference below for your records.
             </p>
 
             <div className="mt-5 flex justify-center">
@@ -565,7 +616,7 @@ export function ViewingSchedulerModal({
             </div>
 
             <p className="mx-auto mt-4 max-w-sm text-label-sm leading-relaxed text-on-surface-variant ">
-              Saved for this session only. No request leaves this browser.
+              Your visit request is saved to your account. Your advisor will confirm it in KSN.
             </p>
             <button
               className="mt-3 text-body-md font-semibold text-on-surface-variant underline-offset-4 transition hover:text-primary hover:underline "

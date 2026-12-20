@@ -76,14 +76,14 @@ function emptyCopy(filter: Filter) {
       eyebrow: 'Inbox zero',
       title: 'No notifications yet.',
       description:
- 'Demo alerts from this session — visit updates and simulated advisor replies — will gather here as you browse.',
+ 'Visit updates, advisor replies, and account alerts will gather here as you use KSN.',
     };
   }
   const label = FILTERS.find((item) => item.value === filter)?.label.toLowerCase() ?? 'new';
   return {
     eyebrow: 'A quiet channel',
     title: `No ${label} updates.`,
-    description: 'Demo alerts for this type will appear here as you use the prototype.',
+    description: 'Alerts of this type will appear here as you use KSN.',
   };
 }
 
@@ -128,8 +128,7 @@ export function Notifications() {
             <span className="italic text-on-surface-variant ">in one place.</span>
           </h1>
           <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-3 sm:block">
-            Demo alerts — visit updates and simulated KSN desk replies — collected here for this
-            browser session.
+            Visit updates, advisor replies, and account alerts for your account are collected here.
           </p>
         </div>
 
@@ -271,7 +270,9 @@ export function Notifications() {
         )}
       </div>
 
-      <SessionNote className="mt-4" />
+      <SessionNote className="mt-4">
+        Saved to your KSN account — visit updates and advisor replies appear here.
+      </SessionNote>
     </div>
   );
 }

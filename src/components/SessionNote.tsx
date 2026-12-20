@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { cn } from '../lib/utils';
 
-export function SessionNote({ className }: { className?: string }) {
+export function SessionNote({ className, children }: { className?: string; children?: ReactNode }) {
   return (
     <p className={cn('text-label-md text-muted', className)}>
-      Demo session — this prototype stores data only in this browser tab.
+      {children ?? 'Demo session — offers and reservations stay in this browser tab only.'}
     </p>
   );
 }

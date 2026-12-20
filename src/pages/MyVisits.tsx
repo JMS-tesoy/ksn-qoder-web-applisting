@@ -13,7 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { Listing, Viewing } from '../types';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import {
   formatDayOfMonth,
   formatMonthShort,
@@ -33,6 +33,7 @@ import { Reveal } from '../components/Reveal';
 import { TopographicLines } from '../components/TopographicLines';
 import { ViewingSchedulerModal } from '../components/ViewingScheduler';
 import { ViewingStatusBadge } from '../components/ViewingStatusBadge';
+import { viewingStatusLabel } from '../lib/visits';
 
 type Tab = 'upcoming' | 'past' | 'cancelled';
 
@@ -68,6 +69,7 @@ interface SchedulerState {
 }
 
 export function MyVisits() {
+  const { listings } = useListings();
   usePageTitle('Your visits');
   const { viewings, cancelViewing } = useViewings();
   const { showToast } = useToast();
@@ -125,7 +127,9 @@ export function MyVisits() {
   const handleCancel = () => {
     if (!cancelTarget) return;
 
-    cancelViewing(cancelTarget.id);
+    void cancelViewing(cancelTarget.id).catch((error) => {
+      showToast(error instanceof Error ? error.message : 'Unable to cancel this visit.', 'info');
+    });
     setCancelTarget(null);
     showToast('Visit cancelled. You can rebook whenever you are ready.');
   };
@@ -158,7 +162,7 @@ export function MyVisits() {
                 <p className="eyebrow text-on-surface-variant ">Your visit planner</p>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary-container px-2.5 py-1 text-label-sm font-bold text-primary ">
                   <Sparkles className="size-2.5" strokeWidth={2} />
-                  Saved in this session
+                  Saved to your account
                 </span>
               </div>
               <h1 className="mt-3 font-display text-headline-lg font-normal   text-on-surface  sm:text-display-lg">
@@ -166,7 +170,8 @@ export function MyVisits() {
               </h1>
               <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-4 sm:block sm:text-body-md">
                 A quiet record of the land you plan to walk — times, KSN advisors, and
-                confirmations gathered in one place.
+                confirmations gathered in one place. Your advisor confirms, reschedules, or
+                completes requests, and you&apos;ll see updates here.
               </p>
             </div>
 
@@ -251,7 +256,7 @@ export function MyVisits() {
           </div>
           <p className="hidden items-center gap-1.5 pb-1 text-label-md font-semibold text-on-surface-variant  sm:flex">
             <MapPin className="size-3" strokeWidth={1.8} />
-            Philippine time · shown in this session
+            Philippine time · saved to your account
           </p>
         </div>
 
@@ -383,7 +388,7 @@ function ViewingCard({
 
         <div className="min-w-0 p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <ViewingStatusBadge status={viewing.status} />
+            <ViewingStatusBadge label={viewingStatusLabel(viewing)} status={viewing.status} />
             <span className="text-label-sm font-bold uppercase  text-on-surface-variant ">
               {viewing.reference}
             </span>

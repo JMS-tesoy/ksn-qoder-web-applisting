@@ -11,6 +11,7 @@ import {
 } from '../lib/filters';
 import { PROPERTY_DOT } from '../lib/property';
 import { cn, formatCompactPeso, formatNumber } from '../lib/utils';
+import { useListings } from '../context/ListingsContext';
 import type { Filters, PropertyType } from '../types';
 import { Button, buttonStyles } from './Button';
 
@@ -35,6 +36,7 @@ export function FilterSidebar({
   onClose,
   className,
 }: FilterSidebarProps) {
+  const { listings } = useListings();
   const activeCount =
     filters.cities.length +
     filters.types.length +
@@ -146,7 +148,7 @@ export function FilterSidebar({
                     {city}
                   </span>
                   <span className="text-label-md font-medium tabular-nums text-on-surface-variant ">
-                    {cityCount(city)}
+                    {cityCount(city, listings)}
                   </span>
                 </label>
               );
@@ -270,7 +272,7 @@ export function FilterSidebar({
                     {type}
                   </span>
                   <span className="text-label-md font-medium tabular-nums text-on-surface-variant ">
-                    {typeCount(type)}
+                    {typeCount(type, listings)}
                   </span>
                 </label>
               );

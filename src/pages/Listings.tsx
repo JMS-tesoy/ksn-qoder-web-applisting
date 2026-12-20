@@ -10,7 +10,8 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { averagePricePerSqm, listings, locations } from '../data';
+import { locations } from '../data';
+import { useListings } from '../context/ListingsContext';
 import {
   MAX_PRICE,
   applyFilters,
@@ -35,24 +36,23 @@ import { TopographicLines } from '../components/TopographicLines';
 
 export function Listings() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [loading, setLoading] = useState(true);
+  const { listings, averagePricePerSqm, status, error, retry } = useListings();
+  const loading = status === 'loading';
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const sort = parseSort(searchParams.get('sort'));
   const view = parseView(searchParams.get('view'));
-  const results = useMemo(() => applyFilters(listings, filters, sort), [filters, sort]);
+  const results = useMemo(
+    () => applyFilters(listings, filters, sort),
+    [listings, filters, sort],
+  );
 
   const [queryDraft, setQueryDraft] = useState(filters.query);
 
   useEffect(() => {
     setQueryDraft(filters.query);
   }, [filters.query]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), 560);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   const updateParams = (mutate: (params: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams);
@@ -403,6 +403,18 @@ export function Listings() {
                   ) : (
                     <ListingsSkeleton count={6} variant={view === 'list' ? 'list' : 'grid'} />
                   )
+                ) : status === 'error' ? (
+                  <div className="rounded-2xl border border-outline-variant bg-surface-low p-8 text-center">
+                    <p className="font-display text-headline-sm text-on-surface">
+                      We couldn&apos;t load listings.
+                    </p>
+                    <p className="mt-2 text-body-md text-on-surface-variant">
+                      {error ?? 'Please try again.'}
+                    </p>
+                    <Button className="mt-4" onClick={retry}>
+                      Try again
+                    </Button>
+                  </div>
                 ) : results.length === 0 ? (
                   <EmptyState
                     action={

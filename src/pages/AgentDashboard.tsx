@@ -25,7 +25,9 @@ import { useAuth } from '../context/AuthContext';
 import { useAgentListings } from '../context/AgentListingsContext';
 import { useAgentServices } from '../context/AgentServicesContext';
 import { useLeads } from '../context/LeadsContext';
+import { useMessages } from '../context/MessagesContext';
 import { useToast } from '../context/ToastContext';
+import { useViewings } from '../context/ViewingsContext';
 import { VERIFICATION_STATUS_META, planById } from '../lib/agentServices';
 import { Button, buttonStyles } from '../components/Button';
 import { AgentListingStatusBadge } from '../components/AgentListingStatusBadge';
@@ -69,6 +71,8 @@ export function AgentDashboard() {
     isListingBoosted,
   } = useAgentServices();
   const { newCount: leadCount } = useLeads();
+  const { threads, advisorUnreadCount } = useMessages();
+  const { viewings } = useViewings();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<FilterValue>('all');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -165,7 +169,31 @@ export function AgentDashboard() {
   const currentPlan = planById(planId);
   const dueInvoiceCount = invoices.filter((invoice) => invoice.status === 'due').length;
   const verificationMeta = VERIFICATION_STATUS_META[verification.status];
+  const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
+  const activeVisitCount = viewings.filter(
+    (viewing) => viewing.status === 'requested' || viewing.status === 'confirmed',
+  ).length;
   const tools = [
+    {
+      to: '/agent/messages',
+      icon: MessageCircle,
+      label: 'Inquiries',
+      value:
+        advisorUnreadCount > 0
+          ? `${advisorUnreadCount} unread`
+          : `${threads.length} ${threads.length === 1 ? 'thread' : 'threads'}`,
+      note: 'Buyer conversations in KSN',
+    },
+    {
+      to: '/agent/visits',
+      icon: CalendarDays,
+      label: 'Visit requests',
+      value:
+        requestedVisitCount > 0
+          ? `${requestedVisitCount} awaiting confirmation`
+          : `${activeVisitCount} upcoming`,
+      note: 'Confirm, reschedule, or complete',
+    },
     {
       to: '/agent/verification',
       icon: ShieldCheck,
@@ -212,9 +240,9 @@ export function AgentDashboard() {
             <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:text-display-lg">
               Your parcels, <span className="italic text-on-surface-variant ">in hand.</span>
             </h1>
-            <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:block">
-              Publish, pause, and close your listings. Engagement numbers are simulated in this
-              session.
+            <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
+              Inquiries and visit requests sync live with buyers. Listing edits, statuses, and
+              engagement counts stay prototype data in this workspace.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
@@ -241,7 +269,22 @@ export function AgentDashboard() {
               View public catalog
               <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
             </Link>
-            <Link className={cn(buttonStyles('outline', 'md'), 'hidden sm:inline-flex')} to="/listings">
+            <Link
+              className={cn(buttonStyles('outline', 'md'), 'hidden sm:inline-flex')}
+              to="/agent/visits"
+            >
+              <CalendarDays className="size-3.5" strokeWidth={1.9} />
+              Visit requests
+              {requestedVisitCount > 0 && (
+                <span className="grid min-w-[16px] place-items-center rounded-full bg-tertiary px-1 py-0.5 text-label-sm font-bold leading-none text-on-tertiary">
+                  {requestedVisitCount}
+                </span>
+              )}
+            </Link>
+            <Link
+              className={cn(buttonStyles('outline', 'md'), 'hidden sm:inline-flex')}
+              to="/listings"
+            >
               View public catalog
               <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
             </Link>
@@ -264,15 +307,18 @@ export function AgentDashboard() {
             },
             {
               icon: MessageCircle,
-              value: totals.inquiries,
+              value: threads.length,
               label: 'Buyer inquiries',
-              note: 'Across all parcels',
+              note: 'Live buyer conversations',
             },
             {
               icon: CalendarDays,
-              value: totals.viewings,
+              value: activeVisitCount,
               label: 'Visits booked',
-              note: 'Visit requests',
+              note:
+                requestedVisitCount > 0
+                  ? `${requestedVisitCount} awaiting confirmation`
+                  : 'No visits awaiting confirmation',
             },
           ].map(({ icon: Icon, value, label, note }) => (
             <div
@@ -291,7 +337,7 @@ export function AgentDashboard() {
           ))}
         </div>
 
-        <div className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-3 sm:gap-3">
+        <div className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
           {tools.map(({ to, icon: Icon, label, value, note }) => (
             <Link
               className="group flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-low p-4 transition hover:border-primary/40 hover:bg-surface-container/60"
@@ -327,9 +373,10 @@ export function AgentDashboard() {
                 <h2 className="font-display text-headline-sm  text-on-surface  sm:text-headline-md">
                   Your parcels
                 </h2>
-                <p className="mt-1 text-label-md text-on-surface-variant ">
-                  Everything in this session workspace · {counts.all}{' '}
-                  {counts.all === 1 ? 'listing' : 'listings'}
+                <p className="mt-1 text-label-md text-on-surface-variant">
+                  Everything in this workspace · {counts.all}{' '}
+                  {counts.all === 1 ? 'listing' : 'listings'}. Listing edits and per-parcel
+                  engagement counters are prototype data.
                 </p>
               </div>
               <div className="-mx-4 flex w-[calc(100%+2rem)] gap-1.5 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
@@ -365,12 +412,19 @@ export function AgentDashboard() {
               </div>
             </div>
 
-            {(counts.draft > 0 || counts.paused > 0) && (
-              <div className="mt-4 rounded-2xl border border-secondary/40 bg-secondary-container p-3   lg:hidden">
-                <p className="text-label-sm font-bold uppercase  text-tertiary ">
-                  Needs attention
-                </p>
+            {(counts.draft > 0 || counts.paused > 0 || requestedVisitCount > 0) && (
+              <div className="mt-4 rounded-2xl border border-secondary/40 bg-secondary-container p-3 lg:hidden">
+                <p className="text-label-sm font-bold uppercase text-tertiary">Needs attention</p>
                 <div className="mt-2 flex flex-wrap gap-2">
+                  {requestedVisitCount > 0 && (
+                    <Link
+                      className="inline-flex items-center gap-1 rounded-full bg-surface-low px-3 py-1.5 text-label-md font-semibold text-on-surface-variant transition hover:text-primary"
+                      to="/agent/visits"
+                    >
+                      {requestedVisitCount} visit{' '}
+                      {requestedVisitCount === 1 ? 'request' : 'requests'} to confirm
+                    </Link>
+                  )}
                   {counts.draft > 0 && (
                     <button
                       className="inline-flex items-center gap-1 rounded-full bg-surface-low px-3 py-1.5 text-label-md font-semibold text-on-surface-variant  transition hover:text-primary "
@@ -596,13 +650,25 @@ export function AgentDashboard() {
               <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Needs attention
               </h2>
-              {counts.draft + counts.paused === 0 ? (
+              {counts.draft + counts.paused + requestedVisitCount === 0 ? (
                 <p className="mt-3 flex items-start gap-2 text-label-md leading-relaxed text-on-surface-variant ">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary " strokeWidth={2.4} />
                   Everything is tidy — all parcels are live or closed.
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
+                  {requestedVisitCount > 0 && (
+                    <li>
+                      <Link
+                        className="flex w-full items-center justify-between rounded-xl bg-surface-container px-3 py-2.5 text-left text-label-md font-semibold text-on-surface-variant transition hover:text-primary"
+                        to="/agent/visits"
+                      >
+                        {requestedVisitCount} visit{' '}
+                        {requestedVisitCount === 1 ? 'request' : 'requests'} awaiting confirmation
+                        <ArrowUpRight className="size-3" strokeWidth={2} />
+                      </Link>
+                    </li>
+                  )}
                   {counts.draft > 0 && (
                     <li>
                       <button
@@ -632,8 +698,8 @@ export function AgentDashboard() {
             </section>
 
             <p className="px-1 text-label-sm leading-relaxed text-on-surface-variant ">
-              Prototype workspace — listings and statuses reset when you refresh. Public catalog
-              pages remain read-only mock data.
+              Prototype workspace — listing edits and statuses stay local and reset when you
+              refresh. Inquiries and visit requests are shared with buyers.
             </p>
           </aside>
         </div>

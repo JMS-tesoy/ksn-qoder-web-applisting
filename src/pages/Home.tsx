@@ -16,14 +16,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { PropertyType } from '../types';
-import {
-  averagePricePerSqm,
-  cityCounts,
-  featuredListings,
-  listings,
-  locations,
-  totalListedHectares,
-} from '../data';
+import { locations } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { cn, formatArea, formatNumber, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { buttonStyles } from '../components/Button';
@@ -35,38 +29,6 @@ import { TopographicLines } from '../components/TopographicLines';
 import { HomeFeaturedCard } from '../components/mobile/HomeFeaturedCard';
 import { HomeLocationPill } from '../components/mobile/HomeLocationPill';
 import { useSellerModal } from '../context/SellerModalContext';
-
-const MARKET_STATS: Array<{
-  label: string;
-  value: string;
-  note: string;
-  icon: LucideIcon;
-}> = [
-  {
-    label: 'Active parcels',
-    value: `${listings.length}`,
-    note: 'Seller-advertised listings',
-    icon: LandPlot,
-  },
-  {
-    label: 'Average asking',
-    value: `₱${formatNumber(averagePricePerSqm)}/m²`,
-    note: 'Priced listings only',
-    icon: TrendingUp,
-  },
-  {
-    label: 'Land on market',
-    value: `${totalListedHectares.toFixed(1)} ha`,
-    note: 'Across farms, coast & town',
-    icon: Trees,
-  },
-  {
-    label: 'Towns covered',
-    value: `${locations.length}`,
-    note: locations.map((location) => location.city).join(' · '),
-    icon: MapPin,
-  },
-];
 
 const STANDARDS = [
   {
@@ -99,13 +61,55 @@ export function Home() {
   usePageTitle('Land for sale on Negros Island');
   const navigate = useNavigate();
   const { openSellerModal } = useSellerModal();
+  const {
+    listings,
+    featuredListings,
+    cityCounts,
+    averagePricePerSqm,
+    totalListedHectares,
+    status,
+    error,
+    retry,
+  } = useListings();
   const [city, setCity] = useState('');
   const [type, setType] = useState('');
   const [budget, setBudget] = useState('');
   const [homeCategory, setHomeCategory] = useState('all');
 
   const showcase = listings[0];
-  const showcaseNeedsVerification = showcase.verificationStatus === 'needs_verification';
+  const showcaseNeedsVerification = showcase?.verificationStatus === 'needs_verification';
+
+  const marketStats: Array<{
+    label: string;
+    value: string;
+    note: string;
+    icon: LucideIcon;
+  }> = [
+    {
+      label: 'Active parcels',
+      value: `${listings.length}`,
+      note: 'Seller-advertised listings',
+      icon: LandPlot,
+    },
+    {
+      label: 'Average asking',
+      value: `₱${formatNumber(averagePricePerSqm)}/m²`,
+      note: 'Priced listings only',
+      icon: TrendingUp,
+    },
+    {
+      label: 'Land on market',
+      value: `${totalListedHectares.toFixed(1)} ha`,
+      note: 'Across farms, coast & town',
+      icon: Trees,
+    },
+    {
+      label: 'Towns covered',
+      value: `${locations.length}`,
+      note: locations.map((location) => location.city).join(' · '),
+      icon: MapPin,
+    },
+  ];
 
   const activeCategory = HOME_CATEGORIES.find((category) => category.id === homeCategory) ?? HOME_CATEGORIES[0];
   const shortCity = city ? city.replace(' City', '') : '';
@@ -123,7 +127,7 @@ export function Home() {
             Number(b.featured) - Number(a.featured) || Number(b.isNew) - Number(a.isNew),
         )
         .slice(0, 8),
-    [activeCategory, city],
+    [activeCategory, city, listings],
   );
 
   const mobileHeading = activeCategory.types.length
@@ -140,6 +144,34 @@ export function Home() {
     if (activeCategory.types.length) params.set('type', activeCategory.types.join(','));
     return `/listings${params.size ? `?${params.toString()}` : ''}`;
   }, [activeCategory, city]);
+
+  if (status !== 'ready' || !showcase) {
+    return (
+      <div className="container-wide py-20 text-center">
+        {status === 'loading' ? (
+          <div className="mx-auto max-w-xl">
+            <div className="mx-auto h-6 w-40 animate-pulse rounded-full bg-surface-container" />
+            <div className="mt-4 h-12 w-3/4 animate-pulse rounded-xl bg-surface-container mx-auto" />
+            <p className="mt-5 text-body-md text-on-surface-variant">Loading listings…</p>
+          </div>
+        ) : status === 'error' ? (
+          <div className="mx-auto max-w-md rounded-2xl border border-outline-variant bg-surface-low p-6">
+            <p className="font-display text-headline-sm text-on-surface">We couldn&apos;t load listings.</p>
+            <p className="mt-2 text-body-md text-on-surface-variant">{error ?? 'Please try again.'}</p>
+            <button
+              className="mt-4 rounded-full bg-primary px-4 py-2 text-body-md font-bold text-on-primary"
+              onClick={retry}
+              type="button"
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <p className="text-body-md text-on-surface-variant">No active listings yet.</p>
+        )}
+      </div>
+    );
+  }
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -287,8 +319,8 @@ export function Home() {
                   <ShieldAlert className="size-4" strokeWidth={1.9} />
                 </span>
                 <p className="max-w-sm text-label-md font-medium leading-relaxed text-on-surface-variant ">
-                  Prototype catalogue — fictional, seller-advertised parcels. Nothing here is a live
-                  listing.
+                  Prototype catalogue — seller-advertised parcels from the KSN demo catalog. Details
+                  are not independently verified.
                 </p>
               </div>
             </div>
@@ -374,7 +406,7 @@ export function Home() {
         <div className="container-wide">
           <Reveal>
             <div className="grid divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low/75      sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-              {MARKET_STATS.map(({ label, value, note, icon: Icon }) => (
+              {marketStats.map(({ label, value, note, icon: Icon }) => (
                 <div className="flex items-center gap-4 px-5 py-5 sm:px-6 lg:px-7 lg:py-6" key={label}>
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-primary ">
                     <Icon className="size-[18px]" strokeWidth={1.6} />
@@ -397,7 +429,7 @@ export function Home() {
               <span className="size-1.5 rounded-full bg-primary" />
               Market snapshot · Q4 2026
             </span>
-            <span>Indicative asking prices from active mock listings</span>
+            <span>Indicative asking prices from active seller-advertised listings</span>
           </div>
         </div>
       </section>

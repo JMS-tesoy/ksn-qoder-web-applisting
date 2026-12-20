@@ -53,18 +53,21 @@ export function AccountProfile({ user }: { user: UserProfile }) {
     setDraft((current) => ({ ...current, [field]: value }));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    updateProfile({
-      name: draft.name.trim(),
-      email: draft.email.trim(),
-      phone: draft.phone.trim(),
-      location: draft.location.trim(),
-      bio: draft.bio.trim(),
-      avatarTone: draft.avatarTone,
-      intent: draft.intent,
-    });
-    showToast('Profile details saved for this session.');
+    try {
+      await updateProfile({
+        name: draft.name.trim(),
+        phone: draft.phone.trim(),
+        location: draft.location.trim(),
+        bio: draft.bio.trim(),
+        avatarTone: draft.avatarTone,
+        intent: draft.intent,
+      });
+      showToast('Profile details saved to your account.');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to save profile.', 'info');
+    }
   };
 
   const verificationToast = () =>
@@ -81,7 +84,7 @@ export function AccountProfile({ user }: { user: UserProfile }) {
             </h2>
           </div>
           <span className="rounded-full border border-primary/15 bg-primary-container px-2.5 py-1 text-label-sm font-bold uppercase  text-primary ">
-            Saved this session
+            Saved to your account
           </span>
         </div>
 
@@ -142,8 +145,7 @@ export function AccountProfile({ user }: { user: UserProfile }) {
                 autoComplete="email"
                 className={fieldClass}
                 id="profile-email"
-                onChange={(event) => update('email', event.target.value)}
-                required
+                readOnly
                 type="email"
                 value={draft.email}
               />

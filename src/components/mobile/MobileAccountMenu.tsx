@@ -3,6 +3,7 @@ import {
   Bell,
   BookOpen,
   Briefcase,
+  CalendarDays,
   ChevronRight,
   CreditCard,
   FileCheck2,
@@ -28,19 +29,22 @@ import { useOffers } from '../../context/OffersContext';
 import { useReservations } from '../../context/ReservationsContext';
 import { useSellerModal } from '../../context/SellerModalContext';
 import { useToast } from '../../context/ToastContext';
+import { useViewings } from '../../context/ViewingsContext';
 import { Button } from '../Button';
 
 export function MobileAccountMenu() {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { count } = useFavorites();
-  const { unreadCount: messageCount } = useMessages();
+  const { unreadCount: messageCount, advisorUnreadCount } = useMessages();
+  const { viewings } = useViewings();
   const { unreadCount: notificationCount } = useNotifications();
   const { activeCount: reservationCount } = useReservations();
   const { activeCount: offerCount } = useOffers();
   const { newCount: leadCount } = useLeads();
   const { openSellerModal } = useSellerModal();
   const { showToast } = useToast();
+  const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
 
   const links: Array<{ label: string; to: string; icon: LucideIcon; count?: number }> = [
     { label: 'Messages', to: '/messages', icon: MessageCircle, count: messageCount },
@@ -51,6 +55,8 @@ export function MobileAccountMenu() {
       ? [
           { label: 'Agent workspace', to: '/agent', icon: Briefcase },
           { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+          { label: 'Inquiries', to: '/agent/messages', icon: MessageCircle, count: advisorUnreadCount },
+          { label: 'Visit requests', to: '/agent/visits', icon: CalendarDays, count: requestedVisitCount },
           { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
           { label: 'Billing', to: '/agent/billing', icon: CreditCard },
           { label: 'Boosts', to: '/agent/boosts', icon: Rocket },
@@ -62,10 +68,14 @@ export function MobileAccountMenu() {
     { label: 'Preferences', to: '/account?tab=preferences', icon: Settings2 },
   ];
 
-  const handleSignOut = () => {
-    signOut();
-    showToast('Signed out. Your session activity remains in this browser tab.');
-    navigate('/');
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      showToast('Signed out.');
+      navigate('/');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to sign out.', 'info');
+    }
   };
 
   return (

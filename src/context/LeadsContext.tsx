@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { listings } from '../data';
+import { useListings } from './ListingsContext';
+import { LEAD_STATUS_ORDER } from '../lib/leads';
 import { offerTermsLabel } from '../lib/offers';
 import { formatPeso } from '../lib/utils';
 import { formatViewingDate } from '../lib/schedule';
@@ -165,6 +166,7 @@ function offerToLead(offer: Offer): Lead {
 }
 
 export function LeadsProvider({ children }: { children: ReactNode }) {
+  const { listings } = useListings();
   const { viewings } = useViewings();
   const { offers } = useOffers();
   const [extraLeads, setExtraLeads] = useState<Lead[]>([]);
@@ -181,7 +183,12 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
 
     return [...extraLeads, ...SEED_LEADS, ...derived].map((lead) => {
       const override = overrides[lead.id];
-      return override ? { ...lead, ...override } : lead;
+      if (!override) return lead;
+      const status =
+        LEAD_STATUS_ORDER[override.status] >= LEAD_STATUS_ORDER[lead.status]
+          ? override.status
+          : lead.status;
+      return { ...lead, ...override, status };
     });
   }, [viewings, offers, extraLeads, overrides]);
 
@@ -208,13 +215,13 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
     sequence.current += 1;
     const reference = `KSN-L-${sequence.current}`;
     const sample = SAMPLE_LEADS[sequence.current % SAMPLE_LEADS.length];
-    const listing = listings[sequence.current % listings.length];
+    const listing = listings[sequence.current % Math.max(listings.length, 1)];
     const lead: Lead = {
       id: `lead-sim-${sequence.current}`,
       name: sample.name,
       email: `${sample.name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`,
       phone: '+63 917 555 0100',
-      listingId: listing.id,
+      listingId: listing?.id ?? 'KSN01',
       source: sample.source,
       status: 'new',
       note: sample.note,
@@ -224,7 +231,7 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
 
     setExtraLeads((current) => [lead, ...current]);
     return lead;
-  }, []);
+  }, [listings]);
 
   const value = useMemo(
     () => ({

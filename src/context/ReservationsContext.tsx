@@ -2,11 +2,13 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
+import { DEMO_EMAIL, useAuth } from './AuthContext';
 import { nextReservationStatus, RESERVATION_FEE } from '../lib/reservations';
 import type { PaymentMethod, Reservation } from '../types';
 
@@ -62,8 +64,17 @@ function createSeedReservations(): Reservation[] {
 }
 
 export function ReservationsProvider({ children }: { children: ReactNode }) {
-  const [reservations, setReservations] = useState<Reservation[]>(createSeedReservations);
+  const { user } = useAuth();
+  const isDemoBuyer = user?.email === DEMO_EMAIL;
+  const [reservations, setReservations] = useState<Reservation[]>(() =>
+    isDemoBuyer ? createSeedReservations() : [],
+  );
   const sequence = useRef(2482);
+
+  useEffect(() => {
+    setReservations(isDemoBuyer ? createSeedReservations() : []);
+    sequence.current = 2482;
+  }, [user?.id, isDemoBuyer]);
 
   const createReservation = useCallback(
     (input: NewReservationInput) => {

@@ -61,8 +61,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
             </div>
 
             <p className="mt-12 text-label-sm leading-relaxed text-white/55">
-              A UI prototype for KSN Property Finder. Accounts and activity last only for this browser
-              session.
+              A prototype of KSN Property Finder. Listing details are illustrative; accounts, saved
+              lots, visits, and messages are stored in your KSN account.
             </p>
           </div>
         </aside>
@@ -76,7 +76,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
           <div className="my-auto w-full max-w-[480px] self-center">{children}</div>
           <p className="mt-8 text-center text-label-sm leading-relaxed text-on-surface-variant lg:hidden">
-            Accounts are session-only. No information is stored or sent anywhere.
+            Accounts are stored securely in your KSN account. Verification stays a demo.
           </p>
         </div>
       </div>

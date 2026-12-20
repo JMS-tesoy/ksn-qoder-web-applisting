@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Check, ChevronDown, MapPin, X } from 'lucide-react';
-import { cityCounts, locations } from '../../data';
+import { locations } from '../../data';
+import { useListings } from '../../context/ListingsContext';
 import { cn } from '../../lib/utils';
 import { Dialog } from '../Dialog';
 import { IconButton } from '../IconButton';
@@ -11,6 +12,7 @@ interface HomeLocationPillProps {
 }
 
 export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
+  const { cityCounts } = useListings();
   const [open, setOpen] = useState(false);
   const titleId = useId();
 

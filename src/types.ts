@@ -94,9 +94,10 @@ export interface Viewing {
   contactPhone: string;
   note: string;
   createdAt: string;
+  rescheduledBy?: 'buyer' | 'advisor';
 }
 
-export type MessageAuthor = 'buyer' | 'advisor';
+export type MessageAuthor = 'buyer' | 'advisor' | 'system';
 
 export interface InquiryMessage {
   id: string;
@@ -111,6 +112,8 @@ export interface InquiryThread {
   createdAt: string;
   messages: InquiryMessage[];
   unread: number;
+  advisorUnread: number;
+  buyerName?: string;
 }
 
 export type NotificationType = 'listing' | 'visit' | 'message' | 'system';
@@ -123,6 +126,7 @@ export interface AppNotification {
   createdAt: string;
   read: boolean;
   href?: string;
+  audience?: AccountRole;
 }
 
 export type ReservationStatus =

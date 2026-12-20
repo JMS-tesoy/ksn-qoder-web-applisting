@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Scale, X } from 'lucide-react';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { useCompare } from '../context/CompareContext';
 import { cn } from '../lib/utils';
 import { imageSrcSet } from '../lib/images';
@@ -8,6 +8,7 @@ import { buttonStyles } from './Button';
 import { IconButton } from './IconButton';
 
 export function CompareTray() {
+  const { listings } = useListings();
   const { compareIds, maxCompare, clearCompare } = useCompare();
   const { pathname } = useLocation();
   const selected = compareIds

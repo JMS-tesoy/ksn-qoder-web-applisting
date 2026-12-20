@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, LockKeyhole } from 'lucide-react';
-import { AGENT_DEMO_EMAIL, useAuth } from '../context/AuthContext';
+import { AGENT_DEMO_EMAIL, AGENT_DEMO_PASSWORD, useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePageTitle } from '../lib/usePageTitle';
 import { Button, buttonStyles } from './Button';
@@ -9,7 +9,7 @@ import { TopographicLines } from './TopographicLines';
 
 export function AgentAccessRequired() {
   usePageTitle('Agent access');
-  const { user, signIn } = useAuth();
+  const { user, signIn, signOut } = useAuth();
   const { showToast } = useToast();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -19,9 +19,18 @@ export function AgentAccessRequired() {
 
   if (!user) return null;
 
-  const openAgentDemo = () => {
-    signIn(AGENT_DEMO_EMAIL);
-    showToast('Agent demo ready. You are now signed in as Maya Villanueva.');
+  const signOutIfNeeded = async () => {
+    await signOut();
+  };
+
+  const openAgentDemo = async () => {
+    try {
+      await signOutIfNeeded();
+      const profile = await signIn(AGENT_DEMO_EMAIL, AGENT_DEMO_PASSWORD);
+      showToast(`Agent demo ready. You are now signed in as ${profile.name}.`);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to open the agent demo.', 'info');
+    }
   };
 
   return (

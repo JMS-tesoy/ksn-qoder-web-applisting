@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { CompareProvider } from './context/CompareContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { LeadsProvider } from './context/LeadsContext';
+import { ListingsProvider } from './context/ListingsContext';
 import { MessagesProvider } from './context/MessagesContext';
 import { NotificationsProvider } from './context/NotificationsContext';
 import { OffersProvider } from './context/OffersContext';
@@ -21,7 +22,9 @@ import { AgentBilling } from './pages/AgentBilling';
 import { AgentBoosts } from './pages/AgentBoosts';
 import { AgentDashboard } from './pages/AgentDashboard';
 import { AgentLeads } from './pages/AgentLeads';
+import { AgentMessages } from './pages/AgentMessages';
 import { AgentVerification } from './pages/AgentVerification';
+import { AgentVisits } from './pages/AgentVisits';
 import { Compare } from './pages/Compare';
 import { Favorites } from './pages/Favorites';
 import { Guide } from './pages/Guide';
@@ -44,6 +47,7 @@ export function App() {
     <BrowserRouter>
       <ThemeProvider>
         <ToastProvider>
+          <ListingsProvider>
           <AuthProvider>
             <FavoritesProvider>
               <CompareProvider>
@@ -78,6 +82,8 @@ export function App() {
                                     <Route element={<AgentRouteGate />}>
                                       <Route element={<AgentDashboard />} path="agent" />
                                       <Route element={<AgentLeads />} path="agent/leads" />
+                                      <Route element={<AgentMessages />} path="agent/messages" />
+                                      <Route element={<AgentVisits />} path="agent/visits" />
                                       <Route
                                         element={<AgentVerification />}
                                         path="agent/verification"
@@ -103,6 +109,7 @@ export function App() {
               </CompareProvider>
             </FavoritesProvider>
           </AuthProvider>
+          </ListingsProvider>
         </ToastProvider>
       </ThemeProvider>
     </BrowserRouter>

@@ -1,5 +1,6 @@
 import {
   createContext,
+  useEffect,
   useCallback,
   useContext,
   useMemo,
@@ -7,7 +8,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { listings, locations } from '../data';
+import { locations } from '../data';
+import type { Listing } from '../types';
+import { useListings } from './ListingsContext';
 import type { AgentListing, AgentListingStatus, PropertyType } from '../types';
 
 export interface AgentListingInput {
@@ -79,7 +82,7 @@ function provinceFor(city: string) {
   return locations.find((location) => location.city === city)?.province ?? 'Negros Occidental';
 }
 
-function createSeedListings(): AgentListing[] {
+function createSeedListings(listings: Listing[]): AgentListing[] {
   const seeded: AgentListing[] = SEED_META.flatMap((meta): AgentListing[] => {
     const listing = listings.find((item) => item.id === meta.catalogId);
     if (!listing) return [];
@@ -132,7 +135,15 @@ function createSeedListings(): AgentListing[] {
 }
 
 export function AgentListingsProvider({ children }: { children: ReactNode }) {
-  const [agentListings, setAgentListings] = useState<AgentListing[]>(createSeedListings);
+  const { listings, status } = useListings();
+  const [agentListings, setAgentListings] = useState<AgentListing[]>([]);
+  const [seeded, setSeeded] = useState(false);
+
+  useEffect(() => {
+    if (seeded || status !== 'ready') return;
+    setAgentListings(createSeedListings(listings));
+    setSeeded(true);
+  }, [seeded, status, listings]);
   const sequence = useRef(3001);
 
   const createListing = useCallback(

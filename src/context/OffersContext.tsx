@@ -2,12 +2,14 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { listings } from '../data';
+import { DEMO_EMAIL, useAuth } from './AuthContext';
+import { useListings } from './ListingsContext';
 import type { Offer, OfferTerms } from '../types';
 
 interface NewOfferInput {
@@ -87,8 +89,18 @@ function createSeedOffers(): Offer[] {
 }
 
 export function OffersProvider({ children }: { children: ReactNode }) {
-  const [offers, setOffers] = useState<Offer[]>(createSeedOffers);
+  const { user } = useAuth();
+  const { listings } = useListings();
+  const isDemoBuyer = user?.email === DEMO_EMAIL;
+  const [offers, setOffers] = useState<Offer[]>(() =>
+    isDemoBuyer ? createSeedOffers() : [],
+  );
   const sequence = useRef(1040);
+
+  useEffect(() => {
+    setOffers(isDemoBuyer ? createSeedOffers() : []);
+    sequence.current = 1040;
+  }, [user?.id, isDemoBuyer]);
 
   const createOffer = useCallback(
     (input: NewOfferInput) => {
@@ -163,7 +175,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
       );
       return countered;
     },
-    [offers],
+    [offers, listings],
   );
 
   const respondToCounter = useCallback(

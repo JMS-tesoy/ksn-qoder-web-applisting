@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import { offerTermsLabel } from '../lib/offers';
 import { usePageTitle } from '../lib/usePageTitle';
 import { formatDate, formatPeso, cn, listingLocation } from '../lib/utils';
@@ -29,6 +29,7 @@ import { PropertyImage } from '../components/PropertyImage';
 import { ReservationCheckout } from '../components/ReservationCheckout';
 
 export function OfferDetail() {
+  const { listings } = useListings();
   const { reference } = useParams();
   const { offerByReference, withdrawOffer, simulateAdvisorReview, respondToCounter } = useOffers();
   const { reservations } = useReservations();

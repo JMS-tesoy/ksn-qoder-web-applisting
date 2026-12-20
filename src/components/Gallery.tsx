@@ -4,7 +4,7 @@ import { cn } from '../lib/utils';
 import { Dialog } from './Dialog';
 import { IconButton } from './IconButton';
 import { PropertyImage } from './PropertyImage';
-import { imageSrcSet, imageVariant } from '../lib/images';
+import { imageSrcSet } from '../lib/images';
 
 interface GalleryProps {
   images: string[];

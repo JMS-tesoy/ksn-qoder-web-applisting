@@ -396,7 +396,7 @@ export function Guide() {
                   </h2>
                   <p className="mt-2 text-body-md leading-relaxed text-white/60">
                     Save a parcel, then request a visit or ask a question from its listing page.
-                    Everything in this prototype stays in your browser.
+                    Your saved lots, visits, and messages stay in your KSN account.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-col gap-2 sm:flex-row">

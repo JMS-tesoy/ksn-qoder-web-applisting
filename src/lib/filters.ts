@@ -1,4 +1,4 @@
-import { listings, locations } from '../data';
+import { locations } from '../data';
 import type { Filters, Listing, PropertyType } from '../types';
 
 export const MAX_PRICE = 20_000_000;
@@ -111,11 +111,11 @@ export function applyFilters(items: Listing[], filters: Filters, sort: SortOptio
     });
 }
 
-export function cityCount(city: string) {
+export function cityCount(city: string, listings: Listing[]) {
   return listings.filter((listing) => listing.city === city).length;
 }
 
-export function typeCount(type: PropertyType) {
+export function typeCount(type: PropertyType, listings: Listing[]) {
   return listings.filter((listing) => listing.propertyType === type).length;
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mountain } from 'lucide-react';
 import { cn } from '../lib/utils';
-import { imageSrcSet } from '../lib/images';
+import { imageSrcSetFor } from '../lib/images';
 
 interface PropertyImageProps {
   src?: string;
@@ -56,28 +56,40 @@ export function PropertyImage({
           <Mountain className="size-10" strokeWidth={1.1} />
         </div>
       ) : (
-        <img
-          alt={alt}
-          className={cn(
+        <picture>
+          <source
+            sizes={sizes ?? '100vw'}
+            srcSet={imageSrcSetFor(src, 'avif')}
+            type="image/avif"
+          />
+          <source
+            sizes={sizes ?? '100vw'}
+            srcSet={imageSrcSetFor(src, 'webp')}
+            type="image/webp"
+          />
+          <img
+            alt={alt}
+            className={cn(
  'absolute inset-0 h-full w-full transition-opacity duration-sheet ease-stitch',
-            priority && 'duration-0',
-            fit === 'contain' ? 'object-contain' : 'object-cover',
-            loaded || priority ? 'opacity-100' : 'opacity-0',
-            imgClassName,
-          )}
-          decoding="async"
-          {...(priority ? { fetchpriority: 'high' } : {})}
-          loading={priority ? 'eager' : 'lazy'}
-          ref={imgRef}
-          onError={() => {
-            setErrored(true);
-            setLoaded(true);
-          }}
-          onLoad={() => setLoaded(true)}
-          sizes={sizes ?? '100vw'}
-          src={src}
-          srcSet={imageSrcSet(src)}
-        />
+              priority && 'duration-0',
+              fit === 'contain' ? 'object-contain' : 'object-cover',
+              loaded || priority ? 'opacity-100' : 'opacity-0',
+              imgClassName,
+            )}
+            decoding="async"
+            {...(priority ? { fetchpriority: 'high' } : {})}
+            loading={priority ? 'eager' : 'lazy'}
+            ref={imgRef}
+            onError={() => {
+              setErrored(true);
+              setLoaded(true);
+            }}
+            onLoad={() => setLoaded(true)}
+            sizes={sizes ?? '100vw'}
+            src={src}
+            srcSet={imageSrcSetFor(src, 'webp')}
+          />
+        </picture>
       )}
     </div>
   );

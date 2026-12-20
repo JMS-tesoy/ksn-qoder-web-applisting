@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { UserProfile } from '../../types';
-import { listings } from '../../data';
+import { useListings } from '../../context/ListingsContext';
 import { INTENT_LABELS, getProfileCompletion } from '../../lib/account';
 import {
   formatDayOfMonth,
@@ -30,8 +30,10 @@ import { PropertyImage } from '../PropertyImage';
 import { SessionNote } from '../SessionNote';
 import { TopographicLines } from '../TopographicLines';
 import { ViewingStatusBadge } from '../ViewingStatusBadge';
+import { viewingStatusLabel } from '../../lib/visits';
 
 export function AccountOverview({ user }: { user: UserProfile }) {
+  const { listings } = useListings();
   const { favoriteIds } = useFavorites();
   const { viewings } = useViewings();
   const currentDateKey = todayKey();
@@ -105,7 +107,7 @@ export function AccountOverview({ user }: { user: UserProfile }) {
                 </Link>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <ViewingStatusBadge status={nextViewing.status} />
+                  <ViewingStatusBadge label={viewingStatusLabel(nextViewing)} status={nextViewing.status} />
                   <Link
                     className="mt-2.5 font-display text-headline-sm   text-on-surface transition hover:text-primary "
                     to={`/listings/${nextListing.slug}`}
@@ -428,7 +430,9 @@ export function AccountOverview({ user }: { user: UserProfile }) {
           </div>
         </section>
 
-        <SessionNote className="rounded-2xl border border-dashed border-outline-variant px-4 py-3 " />
+        <SessionNote className="rounded-2xl border border-dashed border-outline-variant px-4 py-3 ">
+          Stored in your KSN account — your saved lots, visits, and conversations follow you.
+        </SessionNote>
       </aside>
     </div>
   );

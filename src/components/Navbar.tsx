@@ -6,6 +6,7 @@ import {
   Bell,
   BookOpen,
   Briefcase,
+  CalendarDays,
   ChevronDown,
   CreditCard,
   FileCheck2,
@@ -15,6 +16,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageCircle,
   Moon,
   Plus,
   Rocket,
@@ -59,11 +61,11 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const { user, signOut } = useAuth();
   const { count } = useFavorites();
-  const { activeCount } = useViewings();
+  const { activeCount, viewings } = useViewings();
   const { activeCount: reservationCount } = useReservations();
   const { activeCount: offerCount } = useOffers();
   const { newCount: leadCount } = useLeads();
-  const { unreadCount } = useMessages();
+  const { unreadCount, advisorUnreadCount } = useMessages();
   const { unreadCount: notificationCount } = useNotifications();
   const { openSellerModal } = useSellerModal();
   const { showToast } = useToast();
@@ -94,16 +96,21 @@ export function Navbar() {
     };
   }, [accountOpen]);
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     setAccountOpen(false);
     setMenuOpen(false);
-    signOut();
-    showToast('Signed out. Your session activity remains in this browser tab.');
-    navigate('/');
+    try {
+      await signOut();
+      showToast('Signed out.');
+      navigate('/');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unable to sign out.', 'info');
+    }
   };
 
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
   const isAgent = user?.role === 'agent';
+  const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
   const navLinks = user
     ? NAV_LINKS
     : NAV_LINKS.filter((link) => PUBLIC_NAV_PATHS.has(link.to));
@@ -119,6 +126,8 @@ export function Navbar() {
       ? [
           { label: 'Agent workspace', to: '/agent', icon: Briefcase },
           { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+          { label: 'Inquiries', to: '/agent/messages', icon: MessageCircle, count: advisorUnreadCount },
+          { label: 'Visit requests', to: '/agent/visits', icon: CalendarDays, count: requestedVisitCount },
           { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
           { label: 'Billing', to: '/agent/billing', icon: CreditCard },
           { label: 'Boosts', to: '/agent/boosts', icon: Rocket },
@@ -356,7 +365,7 @@ export function Navbar() {
                         </button>
                       </div>
                       <p className="border-t border-outline-variant bg-surface-low px-4 py-2 text-label-sm text-on-surface-variant">
-                        Signed in for this browser session only.
+                        Signed in to your KSN account.
                       </p>
                     </div>
                   )}

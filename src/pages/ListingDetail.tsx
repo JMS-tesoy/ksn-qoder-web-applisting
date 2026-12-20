@@ -22,7 +22,7 @@ import {
   Trees,
 } from 'lucide-react';
 import type { Listing } from '../types';
-import { listingBySlug, listings } from '../data';
+import { useListings } from '../context/ListingsContext';
 import {
   cn,
   formatArea,
@@ -51,7 +51,7 @@ import { MobileBottomBar } from '../components/mobile/MobileBottomBar';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 
-function relatedToListing(listing: Listing) {
+function relatedToListing(listing: Listing, listings: Listing[]) {
   return listings
     .filter((item) => item.id !== listing.id)
     .map((item) => ({
@@ -68,6 +68,7 @@ function relatedToListing(listing: Listing) {
 
 export function ListingDetail() {
   const { slug } = useParams();
+  const { listings, listingBySlug, status, error, retry } = useListings();
   const listing = slug ? listingBySlug(slug) : undefined;
   const { isFavorite, toggleFavorite } = useFavorites();
   const { compareIds, maxCompare, isComparing, toggleCompare } = useCompare();
@@ -80,7 +81,7 @@ export function ListingDetail() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [offerOpen, setOfferOpen] = useState(false);
 
-  usePageTitle(listing?.title ?? 'Listing not found');
+  usePageTitle(listing?.title ?? (status === 'loading' ? 'Loading listing' : 'Listing not found'));
 
   useEffect(() => {
     if (!listing || !user || searchParams.get('reserve') !== '1') return;
@@ -97,7 +98,40 @@ export function ListingDetail() {
     setSearchParams(next, { replace: true });
   }, [listing, reservations, searchParams, setSearchParams, user]);
 
-  const related = useMemo(() => (listing ? relatedToListing(listing) : []), [listing]);
+  const related = useMemo(
+    () => (listing ? relatedToListing(listing, listings) : []),
+    [listing, listings],
+  );
+
+  if (status === 'loading') {
+    return (
+      <div className="container-wide py-8 sm:py-12">
+        <div className="h-5 w-32 animate-pulse rounded-full bg-surface-container" />
+        <div className="mt-6 h-10 w-2/3 animate-pulse rounded-xl bg-surface-container" />
+        <div className="mt-4 h-5 w-1/2 animate-pulse rounded-full bg-surface-container" />
+        <div className="mt-6 aspect-[16/9] w-full animate-pulse rounded-3xl bg-surface-container" />
+        <p className="mt-4 text-body-md text-on-surface-variant">Loading listing…</p>
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="container-wide py-16 sm:py-24">
+        <EmptyState
+          action={
+            <Button onClick={retry}>
+              Try again
+              <ArrowRight className="size-4" strokeWidth={1.8} />
+            </Button>
+          }
+          description={error ?? 'Please check your connection and try again.'}
+          eyebrow="Couldn't load listing"
+          title="Something went wrong on our side."
+        />
+      </div>
+    );
+  }
 
   if (!listing) {
     return (
@@ -368,10 +402,10 @@ export function ListingDetail() {
                             KSN advisory desk
                           </p>
                           <p className="mt-0.5 text-label-md text-on-surface-variant ">
-                            Prototype desk — inquiries stay in this browser
+                            Messages are saved to your account
                           </p>
                           <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant ">
-                            Replies are simulated
+                            Advisor replies arrive in your Messages
                           </p>
                         </div>
                       </>

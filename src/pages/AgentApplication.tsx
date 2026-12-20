@@ -39,7 +39,7 @@ import {
 import { cn } from '../lib/utils';
 import { normalizePhone, phoneError } from '../lib/phone';
 import { Button, buttonStyles } from '../components/Button';
-import { fieldClass, iconFieldClass, labelClass, textareaClass } from '../components/FormStyles';
+import { iconFieldClass, labelClass, textareaClass } from '../components/FormStyles';
 import { TopographicLines } from '../components/TopographicLines';
 
 interface FormState {

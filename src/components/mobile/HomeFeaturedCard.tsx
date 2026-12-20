@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Heart, MapPin, Maximize2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Heart, MapPin, Maximize2, ShieldAlert } from 'lucide-react';
 import type { Listing } from '../../types';
 import { cn, formatArea, formatPeso } from '../../lib/utils';
 import { useFavorites } from '../../context/FavoritesContext';

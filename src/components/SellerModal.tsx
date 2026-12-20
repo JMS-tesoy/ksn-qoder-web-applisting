@@ -3,7 +3,7 @@ import { ArrowRight, CalendarCheck2, Check, ChevronDown, MapPin, ShieldCheck } f
 import { CITY_LIST, PROPERTY_TYPES } from '../lib/filters';
 import { useToast } from '../context/ToastContext';
 import { Button } from './Button';
-import { fieldClass, labelClass, textareaClass } from './FormStyles';
+import { fieldClass, labelClass } from './FormStyles';
 import { Modal } from './Modal';
 
 interface SellerModalProps {

@@ -7,7 +7,6 @@ import {
   Maximize2,
   Scale,
   ShieldAlert,
-  ShieldCheck,
 } from 'lucide-react';
 import type { Listing } from '../types';
 import {

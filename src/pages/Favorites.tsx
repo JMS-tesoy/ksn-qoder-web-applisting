@@ -185,7 +185,7 @@ export function Favorites() {
                   <ArrowRight className="size-4" strokeWidth={1.8} />
                 </Link>
               }
-              description="Saving parcels needs a signed-in account — use a demo account or your email. Your saved lots follow you across devices."
+              description="Saving parcels needs a signed-in account. Your saved lots follow you across devices."
               eyebrow="Sign in required"
               title="Sign in to view your saved lots."
               variant="favorites"

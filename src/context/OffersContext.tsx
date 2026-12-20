@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEMO_EMAIL, useAuth } from './AuthContext';
+import { DEMO_BUYER_EMAIL } from '../lib/demoAccounts';
+import { useAuth } from './AuthContext';
 import { useListings } from './ListingsContext';
 import type { Offer, OfferTerms } from '../types';
 
@@ -91,7 +92,7 @@ function createSeedOffers(): Offer[] {
 export function OffersProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const { listings } = useListings();
-  const isDemoBuyer = user?.email === DEMO_EMAIL;
+  const isDemoBuyer = user?.email === DEMO_BUYER_EMAIL;
   const [offers, setOffers] = useState<Offer[]>(() =>
     isDemoBuyer ? createSeedOffers() : [],
   );

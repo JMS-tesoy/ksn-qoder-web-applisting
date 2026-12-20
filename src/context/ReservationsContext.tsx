@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { DEMO_EMAIL, useAuth } from './AuthContext';
+import { DEMO_BUYER_EMAIL } from '../lib/demoAccounts';
+import { useAuth } from './AuthContext';
 import { nextReservationStatus, RESERVATION_FEE } from '../lib/reservations';
 import type { PaymentMethod, Reservation } from '../types';
 
@@ -65,7 +66,7 @@ function createSeedReservations(): Reservation[] {
 
 export function ReservationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const isDemoBuyer = user?.email === DEMO_EMAIL;
+  const isDemoBuyer = user?.email === DEMO_BUYER_EMAIL;
   const [reservations, setReservations] = useState<Reservation[]>(() =>
     isDemoBuyer ? createSeedReservations() : [],
   );

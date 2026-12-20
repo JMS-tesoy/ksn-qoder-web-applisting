@@ -14,10 +14,13 @@ import { SellerModalProvider } from './context/SellerModalContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { ViewingsProvider } from './context/ViewingsContext';
+import { AdminRouteGate } from './components/AdminRouteGate';
 import { AgentRouteGate } from './components/AgentRouteGate';
 import { Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Account } from './pages/Account';
+import { AdminAgentApplications } from './pages/AdminAgentApplications';
+import { AgentApplication } from './pages/AgentApplication';
 import { AgentBilling } from './pages/AgentBilling';
 import { AgentBoosts } from './pages/AgentBoosts';
 import { AgentDashboard } from './pages/AgentDashboard';
@@ -79,6 +82,16 @@ export function App() {
                                     <Route element={<OfferDetail />} path="offers/:reference" />
                                     <Route element={<Messages />} path="messages" />
                                     <Route element={<Notifications />} path="notifications" />
+                                    <Route
+                                      element={<AgentApplication />}
+                                      path="become-agent"
+                                    />
+                                    <Route element={<AdminRouteGate />}>
+                                      <Route
+                                        element={<AdminAgentApplications />}
+                                        path="admin/agents"
+                                      />
+                                    </Route>
                                     <Route element={<AgentRouteGate />}>
                                       <Route element={<AgentDashboard />} path="agent" />
                                       <Route element={<AgentLeads />} path="agent/leads" />

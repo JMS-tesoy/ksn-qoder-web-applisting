@@ -157,6 +157,50 @@ export type AccountIntent = 'home' | 'investment' | 'farm' | 'browsing';
 
 export type AccountRole = 'buyer' | 'agent';
 
+export type AgentStatus = 'none' | 'pending' | 'active' | 'rejected' | 'suspended' | 'revoked';
+
+export type AgentApplicationStatus = Exclude<AgentStatus, 'none'>;
+
+export type AgentApplicationEventAction =
+  | 'submitted'
+  | 'resubmitted'
+  | 'approved'
+  | 'rejected'
+  | 'suspended'
+  | 'reinstated'
+  | 'revoked';
+
+export interface AgentApplicationEvent {
+  id: string;
+  applicationId: string;
+  actorId?: string;
+  action: AgentApplicationEventAction;
+  note: string;
+  createdAt: string;
+}
+
+export interface AgentApplication {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  serviceArea: string;
+  agencyName: string;
+  licenseNumber: string;
+  experienceYears: number;
+  specialties: PropertyType[];
+  motivation: string;
+  status: AgentApplicationStatus;
+  decisionNote: string;
+  submittedAt: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
+  createdAt: string;
+  updatedAt: string;
+  events: AgentApplicationEvent[];
+}
+
 export type AvatarTone = 'forest' | 'clay' | 'sun' | 'moss' | 'sage';
 
 export type ContactPreference = 'email' | 'phone' | 'either';
@@ -183,6 +227,7 @@ export interface UserProfile {
   memberSince: string;
   verified: boolean;
   role: AccountRole;
+  agentStatus: AgentStatus;
   intent: AccountIntent;
   preferences: UserPreferences;
 }

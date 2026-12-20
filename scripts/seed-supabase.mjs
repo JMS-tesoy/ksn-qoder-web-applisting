@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import WebSocket from 'ws';
@@ -33,7 +34,6 @@ const supabase = createClient(url, serviceKey, {
 
 export const BUYER_DEMO = {
   email: 'maria@example.com',
-  password: 'KsnBuyerDemo#2026',
   profile: {
     name: 'Maria Santos',
     phone: '+63 917 123 4567',
@@ -58,7 +58,6 @@ export const BUYER_DEMO = {
 
 export const AGENT_DEMO = {
   email: 'maya@ksnland.ph',
-  password: 'KsnAgentDemo#2026',
   profile: {
     name: 'Maya Villanueva',
     phone: '+63 917 555 0142',
@@ -80,7 +79,7 @@ export const AGENT_DEMO = {
   },
 };
 
-async function ensureUser(demo) {
+async function ensureUser(demo, password) {
   const { data, error } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (error) throw error;
   let user = data.users.find((item) => item.email?.toLowerCase() === demo.email.toLowerCase());
@@ -88,7 +87,7 @@ async function ensureUser(demo) {
   if (!user) {
     const created = await supabase.auth.admin.createUser({
       email: demo.email,
-      password: demo.password,
+      password,
       email_confirm: true,
       user_metadata: { name: demo.profile.name, phone: demo.profile.phone, intent: demo.profile.intent },
     });
@@ -96,7 +95,7 @@ async function ensureUser(demo) {
     user = created.data.user;
   } else {
     const updated = await supabase.auth.admin.updateUserById(user.id, {
-      password: demo.password,
+      password,
       email_confirm: true,
     });
     if (updated.error) throw updated.error;
@@ -104,11 +103,11 @@ async function ensureUser(demo) {
   return user;
 }
 
-async function upsertProfile(userId, profile, role) {
+async function upsertProfile(userId, profile, role, agentStatus) {
   const { error } = await supabase
     .from('profiles')
     .upsert(
-      { id: userId, ...profile, role, verified: false },
+      { id: userId, ...profile, role, agent_status: agentStatus, verified: false },
       { onConflict: 'id' },
     );
   if (error) throw error;
@@ -153,11 +152,13 @@ function listingRow(listing, agentId) {
 }
 
 async function main() {
-  const agentUser = await ensureUser(AGENT_DEMO);
-  await upsertProfile(agentUser.id, AGENT_DEMO.profile, 'agent');
+  const agentPassword = env.AGENT_DEMO_PASSWORD || randomBytes(24).toString('base64url');
+  const buyerPassword = env.BUYER_DEMO_PASSWORD || randomBytes(24).toString('base64url');
+  const agentUser = await ensureUser(AGENT_DEMO, agentPassword);
+  await upsertProfile(agentUser.id, AGENT_DEMO.profile, 'agent', 'active');
 
-  const buyerUser = await ensureUser(BUYER_DEMO);
-  await upsertProfile(buyerUser.id, BUYER_DEMO.profile, 'buyer');
+  const buyerUser = await ensureUser(BUYER_DEMO, buyerPassword);
+  await upsertProfile(buyerUser.id, BUYER_DEMO.profile, 'buyer', 'none');
 
   const listings = properties.map(toListing);
   const { error: listingError } = await supabase
@@ -180,6 +181,9 @@ async function main() {
   console.log(`Seeded buyer ${BUYER_DEMO.email} (${buyerUser.id})`);
   console.log(`Seeded ${listings.length} listings owned by the agent`);
   console.log(`Seeded ${BUYER_DEMO.starterFavorites.length} favorites for the buyer`);
+  if (!env.AGENT_DEMO_PASSWORD || !env.BUYER_DEMO_PASSWORD) {
+    console.log('Demo passwords were rotated to random values because env overrides were not set.');
+  }
 }
 
 main().catch((error) => {

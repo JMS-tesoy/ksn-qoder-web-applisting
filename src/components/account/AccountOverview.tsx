@@ -2,18 +2,21 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   CalendarDays,
   Clock3,
   Compass,
   Mail,
   MapPin,
   Phone,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import type { UserProfile } from '../../types';
 import { useListings } from '../../context/ListingsContext';
-import { INTENT_LABELS, getProfileCompletion } from '../../lib/account';
+import { INTENT_LABELS, getProfileCompletion, hasActiveAgentAccess } from '../../lib/account';
+import { AGENT_APPLICATION_STATUS_META } from '../../lib/agentApplications';
 import {
   formatDayOfMonth,
   formatMonthShort,
@@ -62,6 +65,15 @@ export function AccountOverview({ user }: { user: UserProfile }) {
     0,
   );
   const completion = getProfileCompletion(user);
+  const activeAgent = hasActiveAgentAccess(user);
+  const applicationMeta =
+    user.agentStatus !== 'none' ? AGENT_APPLICATION_STATUS_META[user.agentStatus] : null;
+  const ApplicationIcon =
+    user.agentStatus === 'pending'
+      ? Clock3
+      : activeAgent
+        ? BadgeCheck
+        : ShieldAlert;
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.42fr)_minmax(300px,0.58fr)]">
@@ -265,6 +277,85 @@ export function AccountOverview({ user }: { user: UserProfile }) {
       </div>
 
       <aside className="space-y-5">
+        {activeAgent ? (
+          <section className="surface rounded-2xl p-5">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
+                <BadgeCheck className="size-5" strokeWidth={1.8} />
+              </span>
+              <div className="min-w-0">
+                <p className="eyebrow text-on-surface-variant">Advisor account</p>
+                <h2 className="mt-1 font-display text-headline-sm leading-tight text-on-surface">
+                  Agent workspace active
+                </h2>
+              </div>
+            </div>
+            <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
+              Manage your parcel portfolio, buyer inquiries, and visit requests.
+            </p>
+            <Link
+              className={buttonStyles('primary', 'sm', 'mt-4 w-full')}
+              to="/agent"
+            >
+              Open agent workspace
+              <ArrowRight className="size-3.5" strokeWidth={1.9} />
+            </Link>
+          </section>
+        ) : applicationMeta ? (
+          <section className="surface rounded-2xl p-5">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
+                <ApplicationIcon className="size-5" strokeWidth={1.8} />
+              </span>
+              <div className="min-w-0">
+                <p className="eyebrow text-on-surface-variant">Advisor application</p>
+                <h2 className="mt-1 font-display text-headline-sm leading-tight text-on-surface">
+                  {applicationMeta.label}
+                </h2>
+              </div>
+            </div>
+            <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
+              {applicationMeta.description}
+            </p>
+            <Link
+              className={buttonStyles('outline', 'sm', 'mt-4 w-full')}
+              to="/become-agent"
+            >
+              {user.agentStatus === 'rejected'
+                ? 'Review note and reapply'
+                : user.agentStatus === 'pending'
+                  ? 'View application status'
+                  : 'View application record'}
+              <ArrowRight className="size-3.5" strokeWidth={1.9} />
+            </Link>
+          </section>
+        ) : (
+          <section className="surface rounded-2xl p-5">
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
+                <BadgeCheck className="size-5" strokeWidth={1.8} />
+              </span>
+              <div className="min-w-0">
+                <p className="eyebrow text-on-surface-variant">Advisor applications</p>
+                <h2 className="mt-1 font-display text-headline-sm leading-tight text-on-surface">
+                  Want to advise KSN buyers?
+                </h2>
+              </div>
+            </div>
+            <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
+              Apply to become a KSN advisor. An administrator reviews every application before
+              workspace access is activated.
+            </p>
+            <Link
+              className={buttonStyles('outline', 'sm', 'mt-4 w-full')}
+              to="/become-agent"
+            >
+              Become an agent
+              <ArrowRight className="size-3.5" strokeWidth={1.9} />
+            </Link>
+          </section>
+        )}
+
         {agent ? (
           <section className="relative overflow-hidden rounded-2xl bg-deep p-5 text-white ">
             <TopographicLines className="absolute -right-28 -top-32 h-[420px] w-[420px] text-white/[0.055]" />

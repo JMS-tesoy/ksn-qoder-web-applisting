@@ -3,11 +3,13 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
+  BadgeCheck,
   Bell,
   BookOpen,
   Briefcase,
   CalendarDays,
   ChevronDown,
+  ClipboardList,
   CreditCard,
   FileCheck2,
   Handshake,
@@ -29,6 +31,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { hasActiveAgentAccess } from '../lib/account';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useLeads } from '../context/LeadsContext';
@@ -59,7 +62,7 @@ export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
-  const { user, signOut } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const { count } = useFavorites();
   const { activeCount, viewings } = useViewings();
   const { activeCount: reservationCount } = useReservations();
@@ -109,7 +112,7 @@ export function Navbar() {
   };
 
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
-  const isAgent = user?.role === 'agent';
+  const isAgent = hasActiveAgentAccess(user);
   const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
   const navLinks = user
     ? NAV_LINKS
@@ -131,6 +134,23 @@ export function Navbar() {
           { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
           { label: 'Billing', to: '/agent/billing', icon: CreditCard },
           { label: 'Boosts', to: '/agent/boosts', icon: Rocket },
+        ]
+      : []),
+    ...(isAdmin
+      ? [{ label: 'Admin review', to: '/admin/agents', icon: BadgeCheck }]
+      : []),
+    ...(user && !isAgent
+      ? [
+          {
+            label:
+              user.agentStatus === 'none'
+                ? 'Become an agent'
+                : user.agentStatus === 'rejected'
+                  ? 'Update agent application'
+                  : 'Agent application',
+            to: '/become-agent',
+            icon: user.agentStatus === 'none' ? Briefcase : ClipboardList,
+          },
         ]
       : []),
     {
@@ -453,13 +473,22 @@ export function Navbar() {
                     Profile
                     <ArrowUpRight className="size-3" strokeWidth={2} />
                   </Link>
-                  {user.role === 'agent' && (
+                  {isAgent ? (
                     <Link
                       className="inline-flex items-center gap-1 text-label-sm font-semibold uppercase text-primary/80 transition-colors duration-tap hover:text-primary"
                       onClick={() => setMenuOpen(false)}
                       to="/agent"
                     >
                       Agent workspace
+                      <ArrowUpRight className="size-2.5" strokeWidth={2.2} />
+                    </Link>
+                  ) : (
+                    <Link
+                      className="inline-flex items-center gap-1 text-label-sm font-semibold uppercase text-primary/80 transition-colors duration-tap hover:text-primary"
+                      onClick={() => setMenuOpen(false)}
+                      to="/become-agent"
+                    >
+                      {user.agentStatus === 'none' ? 'Become an agent' : 'Application status'}
                       <ArrowUpRight className="size-2.5" strokeWidth={2.2} />
                     </Link>
                   )}

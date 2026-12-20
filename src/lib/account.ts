@@ -57,6 +57,12 @@ export function formatMemberSince(dateKey: string) {
   }).format(new Date(`${dateKey.slice(0, 10)}T12:00:00`));
 }
 
+export function hasActiveAgentAccess(
+  user: Pick<UserProfile, 'role' | 'agentStatus'> | null | undefined,
+) {
+  return user?.role === 'agent' && user.agentStatus === 'active';
+}
+
 export function getProfileCompletion(user: UserProfile) {
   const fields = [
     { label: 'Name', complete: Boolean(user.name.trim()) },

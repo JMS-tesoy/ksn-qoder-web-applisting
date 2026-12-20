@@ -12,6 +12,7 @@ import {
 import type { Listing } from '../types';
 import { useListings } from '../context/ListingsContext';
 import { cn, formatPeso, listingLocation, pluralize } from '../lib/utils';
+import { hasActiveAgentAccess } from '../lib/account';
 import { usePageTitle } from '../lib/usePageTitle';
 import { lastMessage, sortThreadsByActivity, threadStamp } from '../lib/messages';
 import { useAuth } from '../context/AuthContext';
@@ -29,7 +30,7 @@ export function Messages() {
   const { user } = useAuth();
   const { showToast } = useToast();
   const { threads, unreadCount, sendMessage, markRead } = useMessages();
-  const isAgent = user?.role === 'agent';
+  const isAgent = hasActiveAgentAccess(user);
   const [searchParams, setSearchParams] = useSearchParams();
   const [draft, setDraft] = useState('');
   const messagesRef = useRef<HTMLDivElement>(null);

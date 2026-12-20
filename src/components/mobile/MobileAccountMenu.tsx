@@ -1,10 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  BadgeCheck,
   Bell,
   BookOpen,
   Briefcase,
   CalendarDays,
   ChevronRight,
+  ClipboardList,
   CreditCard,
   FileCheck2,
   Handshake,
@@ -20,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { hasActiveAgentAccess } from '../../lib/account';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useLeads } from '../../context/LeadsContext';
@@ -34,7 +37,7 @@ import { Button } from '../Button';
 
 export function MobileAccountMenu() {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const { count } = useFavorites();
   const { unreadCount: messageCount, advisorUnreadCount } = useMessages();
   const { viewings } = useViewings();
@@ -45,13 +48,14 @@ export function MobileAccountMenu() {
   const { openSellerModal } = useSellerModal();
   const { showToast } = useToast();
   const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
+  const hasAgentAccess = hasActiveAgentAccess(user);
 
   const links: Array<{ label: string; to: string; icon: LucideIcon; count?: number }> = [
     { label: 'Messages', to: '/messages', icon: MessageCircle, count: messageCount },
     { label: 'Notifications', to: '/notifications', icon: Bell, count: notificationCount },
     { label: 'Reservations', to: '/reservations', icon: FileCheck2, count: reservationCount },
     { label: 'Offers', to: '/offers', icon: Handshake, count: offerCount },
-    ...(user?.role === 'agent'
+    ...(hasAgentAccess
       ? [
           { label: 'Agent workspace', to: '/agent', icon: Briefcase },
           { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
@@ -60,6 +64,17 @@ export function MobileAccountMenu() {
           { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
           { label: 'Billing', to: '/agent/billing', icon: CreditCard },
           { label: 'Boosts', to: '/agent/boosts', icon: Rocket },
+        ]
+      : []),
+    ...(isAdmin ? [{ label: 'Admin review', to: '/admin/agents', icon: BadgeCheck }] : []),
+    ...(user && !hasAgentAccess
+      ? [
+          {
+            label:
+              user.agentStatus === 'none' ? 'Become an agent' : 'Agent application',
+            to: '/become-agent',
+            icon: ClipboardList,
+          },
         ]
       : []),
     { label: 'Compare lots', to: '/compare', icon: Scale },

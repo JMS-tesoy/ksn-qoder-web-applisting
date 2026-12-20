@@ -17,11 +17,6 @@ import {
 } from '../lib/db';
 import type { AccountIntent, UserPreferences, UserProfile } from '../types';
 
-export const DEMO_EMAIL = 'maria@example.com';
-export const DEMO_PASSWORD = 'KsnBuyerDemo#2026';
-export const AGENT_DEMO_EMAIL = 'maya@ksnland.ph';
-export const AGENT_DEMO_PASSWORD = 'KsnAgentDemo#2026';
-
 export interface SignUpInput {
   name: string;
   email: string;
@@ -36,6 +31,7 @@ export type ProfileUpdates = Partial<
 
 interface AuthContextValue {
   user: UserProfile | null;
+  isAdmin: boolean;
   isAuthenticated: boolean;
   signIn: (email: string, password: string) => Promise<UserProfile>;
   signUp: (input: SignUpInput) => Promise<UserProfile>;
@@ -43,6 +39,7 @@ interface AuthContextValue {
   deleteAccount: () => Promise<void>;
   updateProfile: (updates: ProfileUpdates) => Promise<void>;
   updatePreferences: (updates: Partial<UserPreferences>) => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 function authErrorMessage(error: unknown) {
@@ -60,6 +57,10 @@ function authErrorMessage(error: unknown) {
   return message || 'Something went wrong. Please try again.';
 }
 
+function isAdminUser(authUser: AuthUser | null) {
+  return authUser?.app_metadata?.ksn_role === 'admin';
+}
+
 async function fetchProfile(authUser: AuthUser): Promise<UserProfile> {
   const { data, error } = await supabase
     .from('profiles')
@@ -74,16 +75,14 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
-    const hydrate = (authUser: AuthUser | null) => {
-      if (!authUser) {
-        setUser(null);
-        return;
-      }
+    const hydrate = (authUser: AuthUser) => {
+      setIsAdmin(isAdminUser(authUser));
       fetchProfile(authUser)
         .then((profile) => {
           if (!cancelled) setUser(profile);
@@ -100,9 +99,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const authUser = data.session?.user ?? null;
         if (!authUser) {
           setUser(null);
+          setIsAdmin(false);
           setReady(true);
           return;
         }
+        setIsAdmin(isAdminUser(authUser));
         fetchProfile(authUser)
           .then((profile) => {
             if (!cancelled) setUser(profile);
@@ -121,6 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
         setUser(null);
+        setIsAdmin(false);
         return;
       }
       if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
@@ -135,6 +137,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  const refreshProfile = useCallback(async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    const authUser = data.session?.user ?? null;
+    if (!authUser) {
+      setUser(null);
+      setIsAdmin(false);
+      return;
+    }
+    setIsAdmin(isAdminUser(authUser));
+    const profile = await fetchProfile(authUser);
+    setUser(profile);
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+
+    let lastRefresh = 0;
+    const refresh = () => {
+      const now = Date.now();
+      if (now - lastRefresh < 1500) return;
+      lastRefresh = now;
+      void refreshProfile().catch(() => {});
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [user, refreshProfile]);
+
   const signIn = useCallback(async (emailInput: string, password: string) => {
     const email = emailInput.trim().toLowerCase();
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -142,6 +180,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!data.user) throw new Error('Unable to sign in. Please try again.');
     const profile = await fetchProfile(data.user);
     setUser(profile);
+    setIsAdmin(isAdminUser(data.user));
     return profile;
   }, []);
 
@@ -165,6 +204,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const profile = await fetchProfile(data.user);
     setUser(profile);
+    setIsAdmin(isAdminUser(data.user));
     return profile;
   }, []);
 
@@ -172,6 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await supabase.auth.signOut();
     if (error) throw new Error(authErrorMessage(error));
     setUser(null);
+    setIsAdmin(false);
   }, []);
 
   const deleteAccount = useCallback(async () => {
@@ -180,6 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error(authErrorMessage(error));
     await supabase.auth.signOut({ scope: 'local' });
     setUser(null);
+    setIsAdmin(false);
   }, [user]);
 
   const updateProfile = useCallback(
@@ -218,6 +260,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       user,
+      isAdmin,
       isAuthenticated: Boolean(user),
       signIn,
       signUp,
@@ -225,8 +268,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       deleteAccount,
       updateProfile,
       updatePreferences,
+      refreshProfile,
     }),
-    [user, signIn, signUp, signOut, deleteAccount, updateProfile, updatePreferences],
+    [
+      user,
+      isAdmin,
+      signIn,
+      signUp,
+      signOut,
+      deleteAccount,
+      updateProfile,
+      updatePreferences,
+      refreshProfile,
+    ],
   );
 
   if (!ready) return null;

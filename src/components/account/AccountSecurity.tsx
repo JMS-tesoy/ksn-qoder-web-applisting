@@ -12,7 +12,8 @@ import {
   Smartphone,
   Trash2,
 } from 'lucide-react';
-import { AGENT_DEMO_EMAIL, DEMO_EMAIL, useAuth } from '../../context/AuthContext';
+import { isProtectedDemoEmail } from '../../lib/demoAccounts';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../Button';
 import { fieldClass, iconFieldClass, labelClass } from '../FormStyles';
@@ -31,7 +32,7 @@ export function AccountSecurity() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
-  const isDemoAccount = user?.email === DEMO_EMAIL || user?.email === AGENT_DEMO_EMAIL;
+  const isDemoAccount = isProtectedDemoEmail(user?.email);
 
   const handlePasswordSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

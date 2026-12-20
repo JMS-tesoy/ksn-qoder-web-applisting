@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { hasActiveAgentAccess } from '../lib/account';
 import { AgentAccessRequired } from './AgentAccessRequired';
 
 export function AgentRouteGate() {
@@ -7,6 +8,6 @@ export function AgentRouteGate() {
   const { pathname } = useLocation();
 
   if (!user) return <Navigate replace state={{ from: pathname }} to="/login" />;
-  if (user.role !== 'agent') return <AgentAccessRequired />;
+  if (!hasActiveAgentAccess(user)) return <AgentAccessRequired />;
   return <Outlet />;
 }

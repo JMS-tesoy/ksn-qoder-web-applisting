@@ -1,5 +1,10 @@
 import type {
   AccountIntent,
+  AgentApplication,
+  AgentApplicationEvent,
+  AgentApplicationEventAction,
+  AgentApplicationStatus,
+  AgentStatus,
   AppNotification,
   AvatarTone,
   ContactPreference,
@@ -60,10 +65,42 @@ export type ProfileRow = {
   avatar_tone: AvatarTone;
   intent: AccountIntent;
   role: 'buyer' | 'agent';
+  agent_status: AgentStatus;
   preferences: Partial<UserPreferences> | null;
   verified: boolean;
   member_since: string;
   created_at: string;
+};
+
+export type AgentApplicationEventRow = {
+  id: string;
+  application_id: string;
+  actor_id: string | null;
+  action: AgentApplicationEventAction;
+  note: string;
+  created_at: string;
+};
+
+export type AgentApplicationRow = {
+  id: string;
+  user_id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  service_area: string;
+  agency_name: string;
+  license_number: string;
+  experience_years: number;
+  specialties: AgentApplication['specialties'];
+  motivation: string;
+  status: AgentApplicationStatus;
+  decision_note: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  created_at: string;
+  updated_at: string;
+  agent_application_events?: AgentApplicationEventRow[];
 };
 
 export type ViewingRow = {
@@ -179,8 +216,48 @@ export function toUserProfile(row: ProfileRow, email: string): UserProfile {
     memberSince: row.member_since,
     verified: row.verified,
     role: row.role,
+    agentStatus: row.agent_status ?? 'none',
     intent: row.intent,
     preferences,
+  };
+}
+
+function toAgentApplicationEvent(row: AgentApplicationEventRow): AgentApplicationEvent {
+  return {
+    id: row.id,
+    applicationId: row.application_id,
+    actorId: row.actor_id ?? undefined,
+    action: row.action,
+    note: row.note,
+    createdAt: row.created_at,
+  };
+}
+
+export function toAgentApplication(row: AgentApplicationRow): AgentApplication {
+  const events = (row.agent_application_events ?? [])
+    .map(toAgentApplicationEvent)
+    .sort((first, second) => first.createdAt.localeCompare(second.createdAt));
+
+  return {
+    id: row.id,
+    userId: row.user_id,
+    fullName: row.full_name,
+    email: row.email,
+    phone: row.phone,
+    serviceArea: row.service_area,
+    agencyName: row.agency_name,
+    licenseNumber: row.license_number,
+    experienceYears: Number(row.experience_years),
+    specialties: (row.specialties ?? []) as AgentApplication['specialties'],
+    motivation: row.motivation,
+    status: row.status,
+    decisionNote: row.decision_note,
+    submittedAt: row.submitted_at,
+    reviewedAt: row.reviewed_at ?? undefined,
+    reviewedBy: row.reviewed_by ?? undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    events,
   };
 }
 

@@ -63,6 +63,7 @@ export type ProfileRow = {
   location: string;
   bio: string;
   avatar_tone: AvatarTone;
+  avatar_path: string | null;
   intent: AccountIntent;
   role: 'buyer' | 'agent';
   agent_status: AgentStatus;
@@ -213,6 +214,7 @@ export function toUserProfile(row: ProfileRow, email: string): UserProfile {
     location: row.location,
     bio: row.bio,
     avatarTone: row.avatar_tone,
+    avatarPath: row.avatar_path ?? null,
     memberSince: row.member_since,
     verified: row.verified,
     role: row.role,

@@ -17,6 +17,7 @@ import { newPasswordError, PASSWORD_HINT, PASSWORD_MIN_LENGTH } from '../../lib/
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../Button';
+import { PasswordRequirements } from '../PasswordRequirements';
 import { fieldClass, iconFieldClass, labelClass } from '../FormStyles';
 import { Modal } from '../Modal';
 
@@ -44,7 +45,7 @@ export function AccountSecurity() {
       setError('Demo account passwords are fixed so everyone can keep exploring.');
       return;
     }
-    const problem = newPasswordError(nextPassword);
+    const problem = newPasswordError(nextPassword, { email: user?.email, name: user?.name });
     if (problem) {
       setError(problem);
       return;
@@ -196,6 +197,12 @@ export function AccountSecurity() {
                   />
                 </div>
               </div>
+
+              <PasswordRequirements
+                email={user?.email}
+                name={user?.name}
+                value={nextPassword}
+              />
             </div>
 
             {error && (

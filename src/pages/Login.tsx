@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePageTitle } from '../lib/usePageTitle';
 import type { AuthNoticeData } from '../lib/authErrors';
+import { emailError, normalizeEmail } from '../lib/email';
 import { AuthShell } from '../components/AuthShell';
 import { AuthNotice } from '../components/AuthNotice';
 import { Button, buttonStyles } from '../components/Button';
@@ -74,7 +75,14 @@ export function Login() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void finishSignIn(email, password);
+    const cleanEmail = normalizeEmail(email);
+    const problem = emailError(cleanEmail);
+    if (problem) {
+      setError(problem);
+      setNotice(null);
+      return;
+    }
+    void finishSignIn(cleanEmail, password);
   };
 
   return (

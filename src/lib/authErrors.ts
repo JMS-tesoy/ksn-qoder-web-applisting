@@ -25,7 +25,7 @@ const FALLBACKS: Record<AuthErrorContext, string> = {
 };
 
 const STRONG_PASSWORD_MESSAGE =
-  'Choose a stronger password with at least 8 characters, including a letter and a number.';
+  'Choose a stronger password with at least 10 characters, including upper- and lowercase letters, a number, and a symbol.';
 
 export function authErrorMessage(error: unknown, context: AuthErrorContext = 'signin') {
   const message = errorMessage(error, '').trim();

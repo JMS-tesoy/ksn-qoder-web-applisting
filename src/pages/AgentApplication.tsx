@@ -37,6 +37,7 @@ import {
   submitAgentApplication,
 } from '../lib/agentApplications';
 import { cn } from '../lib/utils';
+import { normalizePhone, phoneError } from '../lib/phone';
 import { Button, buttonStyles } from '../components/Button';
 import { fieldClass, iconFieldClass, labelClass, textareaClass } from '../components/FormStyles';
 import { TopographicLines } from '../components/TopographicLines';
@@ -201,8 +202,9 @@ export function AgentApplication() {
       setError('Enter your full legal name.');
       return;
     }
-    if (form.phone.trim().length < 6) {
-      setError('Enter a reachable mobile number.');
+    const phoneProblem = phoneError(form.phone);
+    if (phoneProblem) {
+      setError(phoneProblem);
       return;
     }
     if (form.serviceArea.trim().length < 2) {
@@ -230,7 +232,7 @@ export function AgentApplication() {
     try {
       const submitted = await submitAgentApplication({
         fullName: form.fullName,
-        phone: form.phone,
+        phone: normalizePhone(form.phone) ?? form.phone,
         serviceArea: form.serviceArea,
         agencyName: form.agencyName,
         licenseNumber: form.licenseNumber,

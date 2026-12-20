@@ -20,8 +20,11 @@ import { INTENT_OPTIONS } from '../lib/account';
 import { cn } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { getPasswordStrength, newPasswordError, PASSWORD_HINT, PASSWORD_MIN_LENGTH } from '../lib/password';
+import { emailError, normalizeEmail } from '../lib/email';
+import { normalizePhone, PHONE_HINT, phoneError } from '../lib/phone';
 import { AuthShell } from '../components/AuthShell';
 import { Button } from '../components/Button';
+import { PasswordRequirements } from '../components/PasswordRequirements';
 import { iconFieldClass, labelClass } from '../components/FormStyles';
 
 const INTENT_ICONS = {
@@ -48,21 +51,38 @@ export function Signup() {
 
   const from = (location.state as { from?: string } | null)?.from;
   const nextPath = from?.startsWith('/') && !from.startsWith('//') ? from : '/account';
-  const strength = getPasswordStrength(password);
+  const strength = getPasswordStrength(password, { email, name });
 
   if (user) return <Navigate replace to={nextPath} />;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
-    const passwordProblem = newPasswordError(password);
+    const cleanEmail = normalizeEmail(email);
+    const emailProblem = emailError(cleanEmail);
+    if (emailProblem) {
+      setError(emailProblem);
+      return;
+    }
+    const phoneProblem = phoneError(phone);
+    if (phoneProblem) {
+      setError(phoneProblem);
+      return;
+    }
+    const passwordProblem = newPasswordError(password, { email: cleanEmail, name });
     if (passwordProblem) {
       setError(passwordProblem);
       return;
     }
     setBusy(true);
     try {
-      const result = await signUp({ name, email, phone, password, intent });
+      const result = await signUp({
+        name,
+        email: cleanEmail,
+        phone: normalizePhone(phone) ?? phone,
+        password,
+        intent,
+      });
       if (result.status === 'confirmation-required') {
         navigate('/confirm-email', {
           replace: true,
@@ -154,8 +174,9 @@ export function Signup() {
                 autoComplete="tel"
                 className={iconFieldClass}
                 id="signup-phone"
+                inputMode="tel"
                 onChange={(event) => setPhone(event.target.value)}
-                placeholder="+63 917 000 0000"
+                placeholder={PHONE_HINT}
                 required
                 type="tel"
                 value={phone}
@@ -198,6 +219,8 @@ export function Signup() {
             </div>
           </div>
         </div>
+
+        <PasswordRequirements email={email} name={name} value={password} />
 
         <div className="mt-3 flex items-center gap-2.5" aria-live="polite">
           <div className="flex flex-1 gap-1">

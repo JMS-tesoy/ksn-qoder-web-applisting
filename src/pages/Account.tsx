@@ -15,6 +15,7 @@ import { useFavorites } from '../context/FavoritesContext';
 import { useViewings } from '../context/ViewingsContext';
 import { useListings } from '../context/ListingsContext';
 import { INTENT_LABELS, formatMemberSince } from '../lib/account';
+import { avatarPublicUrl } from '../lib/avatars';
 import { todayKey } from '../lib/schedule';
 import { formatCompactPeso } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -114,6 +115,7 @@ export function Account() {
                     className="border border-white/15  !size-16 !text-headline-sm sm:!size-20 sm:!text-title-md lg:!size-24 lg:!text-headline-md"
                     name={user.name}
                     size="xl"
+                    src={avatarPublicUrl(user.avatarPath)}
                     tone={user.avatarTone}
                   />
                   <div className="min-w-0">

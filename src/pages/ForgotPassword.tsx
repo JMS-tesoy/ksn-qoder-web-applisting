@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { emailError, normalizeEmail } from '../lib/email';
 import { usePageTitle } from '../lib/usePageTitle';
 import type { AuthNoticeData } from '../lib/authErrors';
 import { AuthShell } from '../components/AuthShell';
@@ -30,9 +31,10 @@ export function ForgotPassword() {
     setNotice(null);
     setSent(false);
 
-    const clean = email.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
-      setError('Enter a valid email address.');
+    const clean = normalizeEmail(email);
+    const problem = emailError(clean);
+    if (problem) {
+      setError(problem);
       return;
     }
 

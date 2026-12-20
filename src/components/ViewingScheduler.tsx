@@ -15,6 +15,7 @@ import {
 import type { Listing, Viewing } from '../types';
 import { downloadViewingInvite } from '../lib/invite';
 import { TIME_SLOTS, formatViewingDate, formatViewingTime } from '../lib/schedule';
+import { normalizePhone, PHONE_HINT, phoneError } from '../lib/phone';
 import { useListingAvailability } from '../lib/useListingAvailability';
 import { cn, formatArea, formatPeso, listingLocation } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
@@ -60,6 +61,7 @@ export function ViewingSchedulerModal({
   const [selectedTime, setSelectedTime] = useState('');
   const [contact, setContact] = useState(initialContact);
   const [confirmed, setConfirmed] = useState<Viewing | null>(null);
+  const [contactError, setContactError] = useState('');
   const [busy, setBusy] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const availability = useListingAvailability(listing.id, open);
@@ -73,6 +75,7 @@ export function ViewingSchedulerModal({
 
     setStep(1);
     setConfirmed(null);
+    setContactError('');
     setBusy(false);
     setSelectedDate(date);
     setSelectedTime(existing?.time ?? '');
@@ -120,12 +123,19 @@ export function ViewingSchedulerModal({
       return;
     }
 
+    const phoneProblem = phoneError(contact.phone);
+    if (phoneProblem) {
+      setContactError(phoneProblem);
+      return;
+    }
+    setContactError('');
+
     const request: ViewingRequest = {
       dateKey: selectedDate,
       time: selectedTime,
       contactName: contact.name.trim(),
       contactEmail: contact.email.trim(),
-      contactPhone: contact.phone.trim(),
+      contactPhone: normalizePhone(contact.phone) ?? contact.phone.trim(),
       note: contact.note.trim(),
     };
 
@@ -451,12 +461,21 @@ export function ViewingSchedulerModal({
                   autoComplete="tel"
                   className={fieldClass}
                   id="viewing-phone"
-                  onChange={(event) => updateContact('phone', event.target.value)}
-                  placeholder="+63 917 000 0000"
+                  inputMode="tel"
+                  onChange={(event) => {
+                    updateContact('phone', event.target.value);
+                    if (contactError) setContactError('');
+                  }}
+                  placeholder={PHONE_HINT}
                   required
                   type="tel"
                   value={contact.phone}
                 />
+                {contactError ? (
+                  <p className="mt-1.5 text-label-sm font-semibold text-error" role="alert">
+                    {contactError}
+                  </p>
+                ) : null}
               </div>
 
               <div>

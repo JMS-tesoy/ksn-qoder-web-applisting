@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { Listing, PaymentMethod } from '../types';
 import { PAYMENT_METHODS, RESERVATION_FEE } from '../lib/reservations';
+import { normalizePhone, PHONE_HINT, phoneError } from '../lib/phone';
 import { cn, formatPeso, listingLocation } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { useReservations } from '../context/ReservationsContext';
@@ -62,7 +63,7 @@ export function ReservationCheckout({
   const detailsReady =
     contact.name.trim().length > 1 &&
     contact.email.includes('@') &&
-    contact.phone.trim().length >= 7;
+    !phoneError(contact.phone);
 
   const updateContact = (field: keyof typeof contact, value: string) => {
     setContact((current) => ({ ...current, [field]: value }));
@@ -76,7 +77,7 @@ export function ReservationCheckout({
       buyer: {
         name: contact.name.trim(),
         email: contact.email.trim(),
-        phone: contact.phone.trim(),
+        phone: normalizePhone(contact.phone) ?? contact.phone.trim(),
       },
     });
     onClose();
@@ -265,12 +266,18 @@ export function ReservationCheckout({
                 autoComplete="tel"
                 className={fieldClass}
                 id="reserve-phone"
+                inputMode="tel"
                 maxLength={24}
                 onChange={(event) => updateContact('phone', event.target.value)}
-                placeholder="+63 917 000 0000"
+                placeholder={PHONE_HINT}
                 type="tel"
                 value={contact.phone}
               />
+              {contact.phone.trim() && phoneError(contact.phone) ? (
+                <p className="mt-1.5 text-label-sm font-semibold text-error" role="alert">
+                  {phoneError(contact.phone)}
+                </p>
+              ) : null}
             </div>
           </div>
         )}

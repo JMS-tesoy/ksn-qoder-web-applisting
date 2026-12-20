@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { VERIFICATION_DOCS, VERIFICATION_STATUS_META } from '../lib/agentServices';
 import { formatMemberSince } from '../lib/account';
+import { avatarPublicUrl } from '../lib/avatars';
 import { cn, formatDate } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAuth } from '../context/AuthContext';
@@ -289,7 +290,12 @@ export function AgentVerification() {
           <aside className="space-y-4">
             <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
               <div className="flex items-center gap-3">
-                <UserAvatar name={user.name} size="md" tone={user.avatarTone} />
+                <UserAvatar
+                  name={user.name}
+                  size="md"
+                  src={avatarPublicUrl(user.avatarPath)}
+                  tone={user.avatarTone}
+                />
                 <div className="min-w-0">
                   <p className="truncate font-display text-title-md text-on-surface">
                     {user.name}

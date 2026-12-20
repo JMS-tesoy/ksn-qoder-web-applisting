@@ -14,6 +14,13 @@ import { profileUpdatesToRow, toUserProfile, type ProfileRow } from '../lib/db';
 import { authErrorMessage } from '../lib/authErrors';
 import { authRedirectUrl, clearRecoverySession, markRecoverySession } from '../lib/authFlow';
 import { isProtectedDemoEmail } from '../lib/demoAccounts';
+import {
+  AvatarError,
+  removeAvatarObject,
+  setAvatarPointer,
+  uploadAvatar,
+  type PreparedAvatar,
+} from '../lib/avatars';
 import type { AccountIntent, UserPreferences, UserProfile } from '../types';
 
 export interface SignUpInput {
@@ -46,6 +53,8 @@ interface AuthContextValue {
   cancelPasswordReset: () => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   updateProfile: (updates: ProfileUpdates) => Promise<void>;
+  changeAvatar: (prepared: PreparedAvatar) => Promise<void>;
+  removeAvatar: () => Promise<void>;
   updatePreferences: (updates: Partial<UserPreferences>) => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -71,6 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [ready, setReady] = useState(false);
   const sessionEpoch = useRef(0);
+  const avatarOperation = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -223,8 +233,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = useCallback(async () => {
     if (!user) throw new Error('You need to be signed in to delete your account.');
+    const ownerId = user.id;
+    const avatarPath = user.avatarPath;
     const { error } = await supabase.rpc('delete_my_account');
     if (error) throw new Error(authErrorMessage(error, 'account'));
+    await removeAvatarObject(avatarPath, ownerId);
     await supabase.auth.signOut({ scope: 'local' });
     sessionEpoch.current += 1;
     clearRecoverySession();
@@ -320,6 +333,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user],
   );
 
+  const changeAvatar = useCallback(
+    async (prepared: PreparedAvatar) => {
+      if (!user) throw new Error('You need to be signed in to update your profile photo.');
+      if (avatarOperation.current) {
+        throw new AvatarError('busy', 'Your photo is already being updated. Please wait.');
+      }
+
+      avatarOperation.current = true;
+      const ownerId = user.id;
+      let uploadedPath: string | null = null;
+
+      try {
+        uploadedPath = await uploadAvatar(ownerId, prepared);
+        const nextPath = uploadedPath;
+        const previousPath = await setAvatarPointer(nextPath);
+        uploadedPath = null;
+        setUser((current) =>
+          current?.id === ownerId ? { ...current, avatarPath: nextPath } : current,
+        );
+        if (previousPath && previousPath !== nextPath) {
+          void removeAvatarObject(previousPath, ownerId);
+        }
+      } catch (error) {
+        if (uploadedPath) await removeAvatarObject(uploadedPath, ownerId);
+        if (error instanceof AvatarError) throw error;
+        throw new AvatarError('profile', 'We could not update your profile photo. Please try again.');
+      } finally {
+        avatarOperation.current = false;
+      }
+    },
+    [user],
+  );
+
+  const removeAvatar = useCallback(async () => {
+    if (!user) throw new Error('You need to be signed in to remove your profile photo.');
+    if (avatarOperation.current) {
+      throw new AvatarError('busy', 'Your photo is already being updated. Please wait.');
+    }
+
+    avatarOperation.current = true;
+    const ownerId = user.id;
+
+    try {
+      const previousPath = await setAvatarPointer(null);
+      setUser((current) => (current?.id === ownerId ? { ...current, avatarPath: null } : current));
+      if (previousPath) await removeAvatarObject(previousPath, ownerId);
+    } catch (error) {
+      if (error instanceof AvatarError) throw error;
+      throw new AvatarError('profile', 'We could not remove your profile photo. Please try again.');
+    } finally {
+      avatarOperation.current = false;
+    }
+  }, [user]);
+
   const updatePreferences = useCallback(
     async (updates: Partial<UserPreferences>) => {
       if (!user) throw new Error('You need to be signed in to update your preferences.');
@@ -351,6 +418,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelPasswordReset,
       changePassword,
       updateProfile,
+      changeAvatar,
+      removeAvatar,
       updatePreferences,
       refreshProfile,
     }),
@@ -367,6 +436,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelPasswordReset,
       changePassword,
       updateProfile,
+      changeAvatar,
+      removeAvatar,
       updatePreferences,
       refreshProfile,
     ],

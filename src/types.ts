@@ -224,6 +224,7 @@ export interface UserProfile {
   location: string;
   bio: string;
   avatarTone: AvatarTone;
+  avatarPath: string | null;
   memberSince: string;
   verified: boolean;
   role: AccountRole;

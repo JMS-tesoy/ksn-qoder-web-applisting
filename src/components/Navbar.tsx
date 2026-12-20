@@ -32,6 +32,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { hasActiveAgentAccess } from '../lib/account';
+import { avatarPublicUrl } from '../lib/avatars';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useLeads } from '../context/LeadsContext';
@@ -319,7 +320,12 @@ export function Navbar() {
                     onClick={() => setAccountOpen((open) => !open)}
                     type="button"
                   >
-                    <UserAvatar name={user.name} size="xs" tone={user.avatarTone} />
+                    <UserAvatar
+                      name={user.name}
+                      size="xs"
+                      src={avatarPublicUrl(user.avatarPath)}
+                      tone={user.avatarTone}
+                    />
                     <span className="hidden max-w-[76px] truncate text-label-lg font-semibold xl:block">
                       {firstName}
                     </span>
@@ -338,7 +344,12 @@ export function Navbar() {
                       role="menu"
                     >
                       <div className="flex items-center gap-3 border-b border-outline-variant p-4">
-                        <UserAvatar name={user.name} size="sm" tone={user.avatarTone} />
+                        <UserAvatar
+                          name={user.name}
+                          size="sm"
+                          src={avatarPublicUrl(user.avatarPath)}
+                          tone={user.avatarTone}
+                        />
                         <div className="min-w-0">
                           <p className="truncate text-label-lg font-semibold text-on-surface">
                             {user.name}
@@ -396,7 +407,12 @@ export function Navbar() {
                   className="rounded-full transition-opacity duration-tap hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
                   to="/account"
                 >
-                  <UserAvatar name={user.name} size="xs" tone={user.avatarTone} />
+                  <UserAvatar
+                    name={user.name}
+                    size="xs"
+                    src={avatarPublicUrl(user.avatarPath)}
+                    tone={user.avatarTone}
+                  />
                 </Link>
               </>
             ) : (
@@ -455,7 +471,12 @@ export function Navbar() {
           <div className="container-wide py-5">
             {user ? (
               <div className="mb-2 flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-low p-3">
-                <UserAvatar name={user.name} size="sm" tone={user.avatarTone} />
+                <UserAvatar
+                  name={user.name}
+                  size="sm"
+                  src={avatarPublicUrl(user.avatarPath)}
+                  tone={user.avatarTone}
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-label-lg font-semibold text-on-surface">
                     {user.name}

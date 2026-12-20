@@ -9,6 +9,7 @@ import { newPasswordError, PASSWORD_HINT, PASSWORD_MIN_LENGTH } from '../lib/pas
 import { AuthShell } from '../components/AuthShell';
 import { AuthNotice } from '../components/AuthNotice';
 import { Button, buttonStyles } from '../components/Button';
+import { PasswordRequirements } from '../components/PasswordRequirements';
 import { iconFieldClass, labelClass } from '../components/FormStyles';
 
 export function ResetPassword() {
@@ -60,7 +61,7 @@ export function ResetPassword() {
     event.preventDefault();
     setError('');
 
-    const problem = newPasswordError(nextPassword);
+    const problem = newPasswordError(nextPassword, { email: user?.email });
     if (problem) {
       setError(problem);
       return;
@@ -157,6 +158,8 @@ export function ResetPassword() {
               </button>
             </div>
           </div>
+
+          <PasswordRequirements email={user?.email} value={nextPassword} />
 
           <div>
             <label className={labelClass} htmlFor="reset-confirm-password">

@@ -23,6 +23,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { hasActiveAgentAccess } from '../../lib/account';
+import { avatarPublicUrl } from '../../lib/avatars';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useLeads } from '../../context/LeadsContext';
@@ -34,6 +35,7 @@ import { useSellerModal } from '../../context/SellerModalContext';
 import { useToast } from '../../context/ToastContext';
 import { useViewings } from '../../context/ViewingsContext';
 import { Button } from '../Button';
+import { UserAvatar } from '../UserAvatar';
 
 export function MobileAccountMenu() {
   const navigate = useNavigate();
@@ -96,6 +98,29 @@ export function MobileAccountMenu() {
   return (
     <div className="lg:hidden">
       <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface">
+        {user ? (
+          <Link
+            className="flex min-h-[64px] items-center gap-3 border-b border-outline-variant px-4 py-3 transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+            to="/account?tab=profile"
+          >
+            <UserAvatar
+              name={user.name}
+              size="sm"
+              src={avatarPublicUrl(user.avatarPath)}
+              tone={user.avatarTone}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-label-lg font-semibold text-on-surface">
+                {user.name}
+              </span>
+              <span className="mt-0.5 block truncate text-label-sm text-on-surface-variant">
+                {user.email}
+              </span>
+            </span>
+            <span className="text-label-sm font-semibold text-primary">Edit profile</span>
+            <ChevronRight className="size-3.5 text-on-surface-variant" strokeWidth={1.9} />
+          </Link>
+        ) : null}
         <p className="border-b border-outline-variant px-4 py-2.5 text-label-sm font-semibold uppercase text-on-surface-variant">
           More in your workspace
         </p>

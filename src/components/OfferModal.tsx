@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Handshake, Info, ShieldCheck } from 'lucide-react';
 import type { Listing, OfferTerms } from '../types';
 import { OFFER_TERMS } from '../lib/offers';
+import { normalizePhone, PHONE_HINT, phoneError } from '../lib/phone';
 import { cn, formatPeso } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { useOffers } from '../context/OffersContext';
@@ -57,7 +58,7 @@ export function OfferModal({
   const detailsReady =
     contact.name.trim().length > 1 &&
     contact.email.includes('@') &&
-    contact.phone.trim().length >= 7;
+    !phoneError(contact.phone);
   const valid =
     amountValue >= 100000 &&
     (listing.price === null || amountValue <= listing.price * 1.2) &&
@@ -79,7 +80,7 @@ export function OfferModal({
       buyer: {
         name: contact.name.trim(),
         email: contact.email.trim(),
-        phone: contact.phone.trim(),
+        phone: normalizePhone(contact.phone) ?? contact.phone.trim(),
       },
     });
     onClose();
@@ -257,11 +258,20 @@ export function OfferModal({
               Phone
             </label>
             <input
+              autoComplete="tel"
               className={cn(fieldClass, 'mt-1.5')}
               id="offer-phone"
+              inputMode="tel"
               onChange={(event) => updateContact('phone', event.target.value)}
+              placeholder={PHONE_HINT}
+              type="tel"
               value={contact.phone}
             />
+            {contact.phone.trim() && phoneError(contact.phone) ? (
+              <p className="mt-1.5 text-label-sm font-semibold text-error" role="alert">
+                {phoneError(contact.phone)}
+              </p>
+            ) : null}
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { BookOpen, CalendarDays, Compass, Heart, House, UserRound } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { avatarPublicUrl } from '../../lib/avatars';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import { useMessages } from '../../context/MessagesContext';
@@ -120,7 +121,12 @@ export function MobileTabBar() {
         >
           {user ? (
             <span className="relative grid size-[22px] place-items-center">
-              <UserAvatar name={user.name} size="xxs" tone={user.avatarTone} />
+              <UserAvatar
+                name={user.name}
+                size="xxs"
+                src={avatarPublicUrl(user.avatarPath)}
+                tone={user.avatarTone}
+              />
               <TabBadge count={unreadCount} />
             </span>
           ) : (

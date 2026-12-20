@@ -29,6 +29,7 @@ import { useMessages } from '../context/MessagesContext';
 import { useToast } from '../context/ToastContext';
 import { useViewings } from '../context/ViewingsContext';
 import { VERIFICATION_STATUS_META, planById } from '../lib/agentServices';
+import { avatarPublicUrl } from '../lib/avatars';
 import { Button, buttonStyles } from '../components/Button';
 import { AgentListingStatusBadge } from '../components/AgentListingStatusBadge';
 import { AgentSectionNav } from '../components/AgentSectionNav';
@@ -36,6 +37,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ListingEditor } from '../components/ListingEditor';
 import { Modal } from '../components/Modal';
 import { PropertyImage } from '../components/PropertyImage';
+import { UserAvatar } from '../components/UserAvatar';
 
 type FilterValue = 'all' | AgentListingStatus;
 
@@ -232,10 +234,19 @@ export function AgentDashboard() {
           <div className="min-w-0 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
               <p className="eyebrow text-on-surface-variant ">Agent workspace</p>
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-primary-container px-2.5 py-1 text-label-sm font-bold uppercase  text-primary ">
-                <ShieldCheck className="size-3" strokeWidth={2} />
-                Signed in · {firstName}
-              </span>
+              <Link
+                aria-label={`Profile settings for ${user.name}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary-container py-1 pl-1 pr-2.5 text-label-sm font-bold uppercase text-primary transition hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                to="/account?tab=profile"
+              >
+                <UserAvatar
+                  name={user.name}
+                  size="xxs"
+                  src={avatarPublicUrl(user.avatarPath)}
+                  tone={user.avatarTone}
+                />
+                <span>Signed in · {firstName}</span>
+              </Link>
             </div>
             <h1 className="mt-3 text-balance font-display text-headline-lg   text-on-surface  sm:text-display-lg">
               Your parcels, <span className="italic text-on-surface-variant ">in hand.</span>

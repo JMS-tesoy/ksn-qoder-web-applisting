@@ -33,9 +33,11 @@ import {
   type AgentReviewAction,
 } from '../lib/agentApplications';
 import { cn } from '../lib/utils';
+import { avatarPublicUrl } from '../lib/avatars';
 import { Button, buttonStyles } from '../components/Button';
 import { textareaClass } from '../components/FormStyles';
 import { TopographicLines } from '../components/TopographicLines';
+import { UserAvatar } from '../components/UserAvatar';
 
 type FilterValue = 'all' | AgentApplicationStatus;
 
@@ -333,15 +335,36 @@ export function AdminAgentApplications() {
                 existing agents. Every decision is recorded on the application history.
               </p>
             </div>
-            <Button
-              className="shrink-0 self-start sm:self-auto"
-              disabled={loading}
-              onClick={() => setReloadKey((value) => value + 1)}
-              variant="outline"
-            >
-              <RefreshCw className={cn('size-4', loading && 'animate-spin')} strokeWidth={1.8} />
-              Refresh
-            </Button>
+            <div className="flex shrink-0 items-center gap-2 self-start sm:self-auto">
+              {user ? (
+                <Link
+                  aria-label={`Profile settings for ${user.name}`}
+                  className="flex min-h-[44px] items-center gap-2 rounded-full border border-outline-variant bg-surface py-1 pl-1 pr-3 text-left transition hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
+                  to="/account?tab=profile"
+                >
+                  <UserAvatar
+                    name={user.name}
+                    size="xs"
+                    src={avatarPublicUrl(user.avatarPath)}
+                    tone={user.avatarTone}
+                  />
+                  <span className="hidden min-w-0 sm:block">
+                    <span className="block max-w-[150px] truncate text-label-md font-semibold text-on-surface">
+                      {user.name}
+                    </span>
+                    <span className="block text-label-sm text-on-surface-variant">Administrator</span>
+                  </span>
+                </Link>
+              ) : null}
+              <Button
+                disabled={loading}
+                onClick={() => setReloadKey((value) => value + 1)}
+                variant="outline"
+              >
+                <RefreshCw className={cn('size-4', loading && 'animate-spin')} strokeWidth={1.8} />
+                Refresh
+              </Button>
+            </div>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>Reset your KSN password — KSN Property Finder</title>
+  <style>
+    @media (max-width: 620px) {
+      .email-shell { width: 100% !important; }
+      .px { padding-left: 20px !important; padding-right: 20px !important; }
+      .py { padding-top: 28px !important; padding-bottom: 28px !important; }
+      .headline { font-size: 24px !important; line-height: 31px !important; }
+      .hide-mobile { display: none !important; }
+      .btn a { display: block !important; text-align: center !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;width:100%;background-color:#F1DEB8;color-scheme:light;">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Use this link to choose a new password for your KSN Property Finder account.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F1DEB8" style="background-color:#F1DEB8;">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table role="presentation" class="email-shell" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;border-collapse:collapse;">
+          <tr>
+            <td class="px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:34px 36px 0 36px;border-radius:20px 20px 0 0;border-top:1px solid #D9C7A3;border-left:1px solid #D9C7A3;border-right:1px solid #D9C7A3;">
+              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="padding-bottom:12px;">
+                    <img src="https://ksn.tesoy.online/images/brand/ksn-property-finder-logo.png" width="56" height="56" alt="KSN Property Finder" style="display:block;width:56px;height:56px;border:0;border-radius:999px;">
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;line-height:24px;font-weight:600;letter-spacing:-0.2px;color:#002117;">KSN&nbsp;&nbsp;<span style="font-size:11px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:#6A5D40;">Property Finder</span></td>
+                </tr>
+              </table>
+              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
+                <tr>
+                  <td align="center" bgcolor="#002117" style="background-color:#002117;border-radius:999px;padding:7px 14px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:#D9C7A3;">Account recovery</td>
+                </tr>
+              </table>
+              <h1 class="headline" align="center" style="margin:18px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:30px;line-height:37px;font-weight:600;letter-spacing:-0.4px;color:#191C1B;">Forgot your password?<br><em style="font-style:italic;color:#1B4D3E;">Set a new one.</em></h1>
+              <p align="center" style="margin:16px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#404945;">We received a request to reset the password for <strong style="color:#191C1B;">{{ .Email }}</strong>. Choose a new password below. For your security, updating it signs you out everywhere.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="btn" style="margin-top:24px;">
+                <tr>
+                  <td align="center" bgcolor="#1B4D3E" style="background-color:#1B4D3E;border-radius:12px;">
+                    <a href="{{ .ConfirmationURL }}" style="display:block;padding:15px 24px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Choose a new password</a>
+                  </td>
+                </tr>
+              </table>
+              <p align="center" style="margin:18px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;color:#404945;">Button not working? Paste this link into your browser:</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+                <tr>
+                  <td bgcolor="#F6F7F4" style="background-color:#F6F7F4;border:1px solid #D9C7A3;border-radius:12px;padding:12px 14px;">
+                    <a href="{{ .ConfirmationURL }}" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#1B4D3E;text-decoration:underline;word-break:break-all;">{{ .ConfirmationURL }}</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:28px 36px 32px 36px;border-left:1px solid #D9C7A3;border-right:1px solid #D9C7A3;">
+              <p align="center" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:#6A5D40;">What happens next</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+                <tr>
+                  <td align="center" width="26" valign="top">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" bgcolor="#F1DEB8" width="26" height="26" style="width:26px;height:26px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16;">1</td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td valign="middle" style="padding-left:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945;">Choose a new password on the secure page.</td>
+                </tr>
+                <tr>
+                  <td align="center" width="26" valign="top" style="padding-top:10px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" bgcolor="#F1DEB8" width="26" height="26" style="width:26px;height:26px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16;">2</td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td valign="middle" style="padding-left:12px;padding-top:10px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945;">Every other session is signed out automatically.</td>
+                </tr>
+                <tr>
+                  <td align="center" width="26" valign="top" style="padding-top:10px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" bgcolor="#F1DEB8" width="26" height="26" style="width:26px;height:26px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16;">3</td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td valign="middle" style="padding-left:12px;padding-top:10px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945;">Sign back in with your new password.</td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+                <tr>
+                  <td bgcolor="#F1DEB8" style="background-color:#F1DEB8;border-radius:12px;padding:14px 16px;">
+                    <p style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#3A2F16;">If you didn't ask to reset your password, you can ignore this email — your password stays the same. This link can be used once and expires after a short time.</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td class="px" bgcolor="#002117" style="background-color:#002117;padding:24px 36px;border-radius:0 0 20px 20px;">
+              <p style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;color:#B8C1BE;">You received this email because a password reset was requested for {{ .Email }} at <a href="https://ksn.tesoy.online" style="color:#D9C7A3;text-decoration:underline;">KSN Property Finder</a>. If this wasn't you, you can safely ignore it.</p>
+              <p style="margin:14px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#73857F;">Land across Negros Island</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

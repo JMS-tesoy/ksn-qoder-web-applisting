@@ -14,6 +14,7 @@ import {
   boundsForPoints,
   NEGROS_ORIENTAL_BOUNDS,
   townCentersFor,
+  type Bounds,
   type ListingPoint,
 } from '../../lib/geo';
 import type { MapStyleKey } from '../../lib/mapStyles';
@@ -48,6 +49,9 @@ export interface MapCanvasProps {
   className?: string;
   ariaLabel: string;
   onFail?: (reason: string) => void;
+  onViewportChange?: (bounds: Bounds, source: 'user' | 'auto') => void;
+  autoFitKey?: string;
+  focusTarget?: { id: string; nonce: number } | null;
 }
 
 interface MarkerEntry {
@@ -59,18 +63,28 @@ interface MarkerEntry {
 
 const MARKER_BASE =
   'flex cursor-pointer items-center justify-center whitespace-nowrap rounded-full border-2 font-bold shadow-soft outline-none transition duration-200 focus-visible:ring-2 focus-visible:ring-warm-sand focus-visible:ring-offset-2';
-const MARKER_SELECTED = 'border-warm-sand bg-primary text-on-primary';
-const MARKER_IDLE = 'border-white/90 bg-surface/95 text-primary hover:bg-surface-low';
+const MARKER_SELECTED = 'border-warm-sand bg-primary text-on-primary scale-110';
+const MARKER_IDLE = 'border-white/90 bg-surface/95 text-primary hover:scale-105 hover:bg-surface-low';
 const MARKER_PRICE = 'px-2.5 py-1 text-label-sm';
 const MARKER_DOT = 'size-7 p-0';
 
 const CLUSTER_MARKER =
-  'flex h-10 min-w-10 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-white bg-primary px-2.5 text-label-sm font-bold uppercase tracking-wide text-on-primary shadow-card outline-none transition hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-warm-sand focus-visible:ring-offset-2';
+  'flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-white font-bold uppercase tracking-wide shadow-soft outline-none transition duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-warm-sand focus-visible:ring-offset-2';
+
+function clusterClasses(count: number) {
+  if (count >= 10) {
+    return cn(CLUSTER_MARKER, 'h-12 min-w-12 bg-secondary-container px-3.5 text-label-md text-on-secondary-container');
+  }
+  if (count >= 5) {
+    return cn(CLUSTER_MARKER, 'h-10 min-w-10 bg-primary px-3 text-label-sm text-on-primary');
+  }
+  return cn(CLUSTER_MARKER, 'h-9 min-w-9 bg-primary px-2.5 text-label-sm text-on-primary');
+}
 
 const FOCUS_ZOOM = 15.5;
 
 const TOWN_LABEL =
-  'pointer-events-none select-none whitespace-nowrap rounded-full border border-white/60 bg-surface/85 px-2 py-1 text-label-sm font-bold uppercase tracking-wider text-primary shadow-soft';
+  'pointer-events-none select-none whitespace-nowrap rounded-full border border-white/50 bg-surface/80 px-2 py-1 text-label-sm font-bold uppercase tracking-wider text-primary';
 
 function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -119,6 +133,9 @@ export function MapCanvas({
   className,
   ariaLabel,
   onFail,
+  onViewportChange,
+  autoFitKey,
+  focusTarget,
 }: MapCanvasProps) {
   const [initialLoading, setInitialLoading] = useState(true);
   const [mapReady, setMapReady] = useState(false);
@@ -134,6 +151,8 @@ export function MapCanvas({
   const lastFitKeyRef = useRef<string>('');
   const lastFitSignalRef = useRef<number | undefined>(fitSignal);
   const appliedStyleRef = useRef<MapStyleKey | null>(null);
+  const autoMoveCountRef = useRef(0);
+  const lastFocusNonceRef = useRef<number | null>(null);
 
   const listingsRef = useRef(listings);
   listingsRef.current = listings;
@@ -145,6 +164,8 @@ export function MapCanvas({
   onSelectRef.current = onSelect;
   const onFailRef = useRef(onFail);
   onFailRef.current = onFail;
+  const onViewportChangeRef = useRef(onViewportChange);
+  onViewportChangeRef.current = onViewportChange;
   const styleKeyRef = useRef(styleKey);
   styleKeyRef.current = styleKey;
   const fitInsetsRef = useRef(fitInsets);
@@ -154,15 +175,28 @@ export function MapCanvas({
   const showTownsRef = useRef(showTowns);
   showTownsRef.current = showTowns;
 
-  const focusOnPoint = (point: ListingPoint, animate: boolean) => {
+  const runAutoMove = (move: () => void) => {
+    autoMoveCountRef.current += 1;
+    move();
+  };
+
+  const focusOffsetY = () => {
+    const map = mapRef.current;
+    if (!map) return 0;
+    const width = map.getContainer().clientWidth;
+    const mobile = width > 0 && width < 640;
+    if (!mobile) return 0;
+    return -(fitInsetsRef.current?.bottomMobile ?? 32) / 2;
+  };
+
+  const focusOnPoint = (point: ListingPoint, animate: boolean, offsetY = 0) => {
     const map = mapRef.current;
     if (!map || !styleLoadedRef.current) return;
     const center: [number, number] = [point.lng, point.lat];
-    if (animate && !prefersReducedMotion()) {
-      map.easeTo({ center, zoom: FOCUS_ZOOM, duration: 650 });
-    } else {
-      map.jumpTo({ center, zoom: FOCUS_ZOOM });
-    }
+    const duration = animate && !prefersReducedMotion() ? 650 : 0;
+    runAutoMove(() =>
+      map.easeTo({ center, zoom: FOCUS_ZOOM, offset: [0, offsetY], duration }),
+    );
   };
 
   const applyFit = (animate: boolean) => {
@@ -186,16 +220,18 @@ export function MapCanvas({
     const width = map.getContainer().clientWidth;
     const mobile = width > 0 && width < 640;
     const insets = fitInsetsRef.current ?? {};
-    map.fitBounds(bounds, {
-      padding: {
-        top: insets.top ?? 56,
-        bottom: mobile ? (insets.bottomMobile ?? 32) : (insets.bottomDesktop ?? 32),
-        left: insets.side ?? 32,
-        right: insets.side ?? 32,
-      },
-      maxZoom: 15,
-      duration: animate && !prefersReducedMotion() ? 650 : 0,
-    });
+    runAutoMove(() =>
+      map.fitBounds(bounds, {
+        padding: {
+          top: insets.top ?? 56,
+          bottom: mobile ? (insets.bottomMobile ?? 32) : (insets.bottomDesktop ?? 32),
+          left: insets.side ?? 32,
+          right: insets.side ?? 32,
+        },
+        maxZoom: 15,
+        duration: animate && !prefersReducedMotion() ? 650 : 0,
+      }),
+    );
   };
 
   const rebuildMarkers = () => {
@@ -262,7 +298,7 @@ export function MapCanvas({
         const select = onSelectRef.current;
         if (!select) return;
         select(listing.id);
-        focusOnPoint(point, true);
+        focusOnPoint(point, true, focusOffsetY());
       });
       const marker = new Marker({ element: el, anchor: 'center' })
         .setLngLat([point.lng, point.lat])
@@ -276,7 +312,7 @@ export function MapCanvas({
       const el = document.createElement('button');
       el.type = 'button';
       el.dataset.clusterKey = key;
-      el.className = CLUSTER_MARKER;
+      el.className = clusterClasses(group.length);
       el.textContent = `${group.length} parcels`;
       const cities = Array.from(new Set(group.map((entry) => entry.listing.city))).join(', ');
       el.title = `${group.length} parcels near ${cities} — click to zoom in`;
@@ -284,25 +320,49 @@ export function MapCanvas({
         'aria-label',
         `${group.length} parcels near ${cities}. Zoom in to see them separately.`,
       );
+      const lng = group.reduce((sum, entry) => sum + entry.point.lng, 0) / group.length;
+      const lat = group.reduce((sum, entry) => sum + entry.point.lat, 0) / group.length;
       el.addEventListener('click', (event) => {
         event.stopPropagation();
+        const xs = group.map((entry) => entry.x);
+        const ys = group.map((entry) => entry.y);
+        const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        const duration = prefersReducedMotion() ? 0 : 500;
+        if (span < 24) {
+          runAutoMove(() =>
+            map.easeTo({
+              center: [lng, lat],
+              zoom: Math.min(map.getZoom() + 2, 17),
+              duration,
+            }),
+          );
+          return;
+        }
         const lngs = group.map((entry) => entry.point.lng);
         const lats = group.map((entry) => entry.point.lat);
         const pad = 0.0012;
-        map.fitBounds(
-          [
-            [Math.min(...lngs) - pad, Math.min(...lats) - pad],
-            [Math.max(...lngs) + pad, Math.max(...lats) + pad],
-          ],
-          {
-            padding: { top: 72, bottom: 88, left: 56, right: 56 },
-            maxZoom: 16,
-            duration: prefersReducedMotion() ? 0 : 500,
-          },
+        const insets = fitInsetsRef.current ?? {};
+        const width = map.getContainer().clientWidth;
+        const mobile = width > 0 && width < 640;
+        runAutoMove(() =>
+          map.fitBounds(
+            [
+              [Math.min(...lngs) - pad, Math.min(...lats) - pad],
+              [Math.max(...lngs) + pad, Math.max(...lats) + pad],
+            ],
+            {
+              padding: {
+                top: insets.top ?? 72,
+                bottom: mobile ? (insets.bottomMobile ?? 88) : (insets.bottomDesktop ?? 88),
+                left: insets.side ?? 56,
+                right: insets.side ?? 56,
+              },
+              maxZoom: 16,
+              duration,
+            },
+          ),
         );
       });
-      const lng = group.reduce((sum, entry) => sum + entry.point.lng, 0) / group.length;
-      const lat = group.reduce((sum, entry) => sum + entry.point.lat, 0) / group.length;
       const marker = new Marker({ element: el, anchor: 'center' })
         .setLngLat([lng, lat])
         .addTo(map);
@@ -387,6 +447,7 @@ export function MapCanvas({
         townMarkersRef.current = [];
         styleLoadedRef.current = false;
         appliedStyleRef.current = initialKey;
+        autoMoveCountRef.current = 0;
 
         instance.addControl(
           new AttributionControl({
@@ -419,6 +480,26 @@ export function MapCanvas({
 
         instance.on('idle', () => {
           rebuildMarkersRef.current();
+        });
+
+        instance.on('zoomend', () => {
+          rebuildMarkersRef.current();
+        });
+
+        instance.on('moveend', () => {
+          if (!styleLoadedRef.current) return;
+          const auto = autoMoveCountRef.current > 0;
+          if (auto) autoMoveCountRef.current -= 1;
+          const callback = onViewportChangeRef.current;
+          if (!callback) return;
+          const bounds = instance.getBounds();
+          callback(
+            [
+              [bounds.getWest(), bounds.getSouth()],
+              [bounds.getEast(), bounds.getNorth()],
+            ],
+            auto ? 'auto' : 'user',
+          );
         });
 
         observer = new ResizeObserver(() => {
@@ -498,16 +579,18 @@ export function MapCanvas({
   }, [listings, showTowns]);
 
   useEffect(() => {
-    const key = listings
-      .map((listing) => {
-        const point = points.get(listing.id);
-        return `${listing.id}:${point?.lng ?? ''}:${point?.lat ?? ''}`;
-      })
-      .join('|');
+    const key =
+      autoFitKey ??
+      listings
+        .map((listing) => {
+          const point = points.get(listing.id);
+          return `${listing.id}:${point?.lng ?? ''}:${point?.lat ?? ''}`;
+        })
+        .join('|');
     if (key === lastFitKeyRef.current) return;
     lastFitKeyRef.current = key;
     applyFit(false);
-  }, [listings, points]);
+  }, [listings, points, autoFitKey]);
 
   useEffect(() => {
     if (fitSignal === undefined) return;
@@ -515,6 +598,15 @@ export function MapCanvas({
     lastFitSignalRef.current = fitSignal;
     applyFit(true);
   }, [fitSignal]);
+
+  useEffect(() => {
+    if (!focusTarget) return;
+    if (lastFocusNonceRef.current === focusTarget.nonce) return;
+    lastFocusNonceRef.current = focusTarget.nonce;
+    const point = pointsRef.current.get(focusTarget.id);
+    if (!point) return;
+    focusOnPoint(point, true, focusOffsetY());
+  }, [focusTarget]);
 
   const zoom = (direction: 'in' | 'out') => {
     const map = mapRef.current;

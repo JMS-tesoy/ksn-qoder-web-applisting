@@ -124,6 +124,22 @@ export function townCentersFor(listings: Listing[]): Array<{ city: string; lng: 
   return towns;
 }
 
+export function boundsContainPoint(bounds: Bounds, point: { lng: number; lat: number }): boolean {
+  const [[west, south], [east, north]] = bounds;
+  return point.lng >= west && point.lng <= east && point.lat >= south && point.lat <= north;
+}
+
+export function filterListingsByBounds(
+  listings: Listing[],
+  points: Map<string, ListingPoint>,
+  bounds: Bounds,
+): Listing[] {
+  return listings.filter((listing) => {
+    const point = points.get(listing.id);
+    return point ? boundsContainPoint(bounds, point) : false;
+  });
+}
+
 export function boundsForPoints(points: ListingPoint[]): Bounds {
   if (points.length === 0) return NEGROS_ORIENTAL_BOUNDS;
 

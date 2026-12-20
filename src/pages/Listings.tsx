@@ -47,6 +47,7 @@ export function Listings() {
     () => applyFilters(listings, filters, sort),
     [listings, filters, sort],
   );
+  const filterKey = useMemo(() => JSON.stringify({ filters, sort }), [filters, sort]);
 
   const [queryDraft, setQueryDraft] = useState(filters.query);
 
@@ -267,15 +268,24 @@ export function Listings() {
 
       <section className="py-4 sm:py-9 lg:py-11">
         <div className="container-wide">
-          <div className="grid gap-5 lg:grid-cols-[276px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[290px_minmax(0,1fr)]">
-            <aside className="hidden lg:block">
-              <FilterSidebar
-                filters={filters}
-                onChange={commitFilters}
-                onReset={resetFilters}
-                resultCount={results.length}
-              />
-            </aside>
+          <div
+            className={cn(
+              'grid gap-5 lg:gap-8',
+              view === 'map'
+                ? 'grid-cols-1'
+                : 'lg:grid-cols-[276px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)]',
+            )}
+          >
+            {view !== 'map' && (
+              <aside className="hidden lg:block">
+                <FilterSidebar
+                  filters={filters}
+                  onChange={commitFilters}
+                  onReset={resetFilters}
+                  resultCount={results.length}
+                />
+              </aside>
+            )}
 
             <div className="min-w-0">
               <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface px-4 py-2.5 sm:-mx-8 sm:px-8 lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4 lg:pt-0">
@@ -292,7 +302,11 @@ export function Listings() {
 
                 <div className="flex items-center gap-2">
                   <button
-                    className={cn(buttonStyles('outline', 'sm'), 'gap-1.5 lg:hidden')}
+                    className={cn(
+                      buttonStyles('outline', 'sm'),
+                      'gap-1.5',
+                      view === 'map' ? '' : 'lg:hidden',
+                    )}
                     onClick={() => setFiltersOpen(true)}
                     type="button"
                   >
@@ -429,7 +443,7 @@ export function Listings() {
                     variant="search"
                   />
                 ) : view === 'map' ? (
-                  <ListingsMap listings={results} />
+                  <ListingsMap filterKey={filterKey} listings={results} />
                 ) : view === 'grid' ? (
                   <div
                     className="grid animate-fade-in grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3"
@@ -474,7 +488,7 @@ export function Listings() {
         ariaLabel="Property filters"
         onClose={() => setFiltersOpen(false)}
         open={filtersOpen}
-        overlayClassName="z-[80] lg:hidden"
+        overlayClassName={cn('z-[80]', view === 'map' ? '' : 'lg:hidden')}
         panelClassName="absolute inset-y-0 right-0 w-[92%] max-w-[390px] overflow-y-auto bg-surface-container  animate-slide-in-right no-scrollbar "
       >
         <FilterSidebar

@@ -50,7 +50,7 @@ export function MapViewSkeleton() {
       className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low"
       role="status"
     >
-      <div className="flex items-center justify-between gap-4 border-b border-outline-variant px-4 py-3">
+      <div className="flex items-center justify-between gap-4 border-b border-outline-variant bg-surface px-4 py-2.5">
         <div className="flex items-center gap-3">
           <Shimmer className="size-8 rounded-full" />
           <div className="space-y-2">
@@ -59,16 +59,35 @@ export function MapViewSkeleton() {
           </div>
         </div>
         <div className="hidden gap-2 sm:flex">
+          <Shimmer className="h-8 w-28 rounded-full" />
           <Shimmer className="h-8 w-20 rounded-full" />
           <Shimmer className="h-8 w-20 rounded-full" />
         </div>
       </div>
-      <div className="relative h-[540px] sm:h-[600px] lg:h-[650px]">
-        <Shimmer className="absolute inset-0" />
-        <div className="absolute left-1/4 top-1/3 size-3 rounded-full bg-primary/20" />
-        <div className="absolute left-1/2 top-1/2 size-3 rounded-full bg-primary/20" />
-        <div className="absolute left-2/3 top-2/3 size-3 rounded-full bg-primary/20" />
-        <div className="absolute inset-x-3 bottom-3 h-24 rounded-xl border border-outline-variant bg-surface/90 sm:left-4 sm:right-auto sm:w-[360px]" />
+      <div className="relative lg:grid lg:grid-cols-[minmax(300px,340px)_minmax(0,1fr)]">
+        <div className="hidden space-y-2 border-r border-outline-variant bg-surface p-2.5 lg:block">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              className="flex gap-3 rounded-2xl border border-outline-variant bg-surface-low p-2.5"
+              key={index}
+            >
+              <Shimmer className="h-[84px] w-[96px] shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2 py-1">
+                <Shimmer className="h-2.5 w-1/3 rounded-full" />
+                <Shimmer className="h-3.5 w-4/5 rounded-full" />
+                <Shimmer className="h-2.5 w-1/2 rounded-full" />
+                <Shimmer className="mt-3 h-4 w-2/5 rounded-full" />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="relative h-[calc(100dvh-350px)] min-h-[300px] lg:h-[640px] lg:min-h-0">
+          <Shimmer className="absolute inset-0" />
+          <div className="absolute left-1/4 top-1/3 size-3 rounded-full bg-primary/20" />
+          <div className="absolute left-1/2 top-1/2 size-3 rounded-full bg-primary/20" />
+          <div className="absolute left-2/3 top-2/3 size-3 rounded-full bg-primary/20" />
+          <div className="absolute inset-x-3 bottom-3 h-[172px] rounded-3xl border border-outline-variant bg-surface/90 lg:hidden" />
+        </div>
       </div>
     </div>
   );

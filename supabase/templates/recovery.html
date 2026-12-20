@@ -3,110 +3,252 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="supported-color-schemes" content="light">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light dark">
   <title>Reset your KSN password — KSN Property Finder</title>
   <style>
     @media (max-width: 620px) {
       .email-shell { width: 100% !important; }
       .px { padding-left: 20px !important; padding-right: 20px !important; }
       .py { padding-top: 28px !important; padding-bottom: 28px !important; }
-      .headline { font-size: 24px !important; line-height: 31px !important; }
+      .headline { font-size: 26px !important; line-height: 32px !important; }
       .hide-mobile { display: none !important; }
       .btn a { display: block !important; text-align: center !important; }
     }
+    :root { color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      body.email-body { background-color: #002117 !important; }
+      table.email-bg { background-color: #002117 !important; }
+      table.email-shell { background-color: #002117 !important; border-color: #2D4D41 !important; }
+      td.email-header { border-bottom-color: #2D4D41 !important; }
+      img.email-logo { border: 0 !important; }
+      div.brand-name { color: #FFFFFF !important; }
+      div.brand-sub { color: #D9C7A3 !important; }
+      td.pill-neutral { background-color: #002117 !important; border: 1px solid #2D4D41 !important; color: #ABCEBE !important; }
+      p.eyebrow { color: #D9C7A3 !important; }
+      h1.headline { color: #FFFFFF !important; }
+      em.headline-accent { color: #D9C7A3 !important; }
+      p.lead { color: #B8C1BE !important; }
+      strong.lead-strong { color: #FFFFFF !important; }
+      td.cta-cell { background-color: #D9C7A3 !important; }
+      a.cta-link { color: #002117 !important; }
+      table.panel { background-color: #002117 !important; border-color: #2D4D41 !important; }
+      p.panel-label { color: #ABCEBE !important; }
+      td.step-badge { background-color: #1B4D3E !important; color: #FFFFFF !important; }
+      td.step-text { color: #FFFFFF !important; }
+      p.fallback { color: #B8C1BE !important; }
+      a.fallback-link { color: #D9C7A3 !important; }
+      td.footer { background-color: #002117 !important; border-top-color: #2D4D41 !important; }
+      p.footer-text { color: #B8C1BE !important; }
+      a.footer-link { color: #D9C7A3 !important; }
+    }
+    body.email-body[data-ogsc],
+      body.email-body[data-ogsb],
+      [data-ogsc] body.email-body,
+      [data-ogsb] body.email-body { background-color: #002117 !important; }
+    table.email-bg[data-ogsc],
+      table.email-bg[data-ogsb],
+      [data-ogsc] table.email-bg,
+      [data-ogsb] table.email-bg { background-color: #002117 !important; }
+    table.email-shell[data-ogsc],
+      table.email-shell[data-ogsb],
+      [data-ogsc] table.email-shell,
+      [data-ogsb] table.email-shell { background-color: #002117 !important; border-color: #2D4D41 !important; }
+    td.email-header[data-ogsc],
+      td.email-header[data-ogsb],
+      [data-ogsc] td.email-header,
+      [data-ogsb] td.email-header { border-bottom-color: #2D4D41 !important; }
+    img.email-logo[data-ogsc],
+      img.email-logo[data-ogsb],
+      [data-ogsc] img.email-logo,
+      [data-ogsb] img.email-logo { border: 0 !important; }
+    div.brand-name[data-ogsc],
+      div.brand-name[data-ogsb],
+      [data-ogsc] div.brand-name,
+      [data-ogsb] div.brand-name { color: #FFFFFF !important; }
+    div.brand-sub[data-ogsc],
+      div.brand-sub[data-ogsb],
+      [data-ogsc] div.brand-sub,
+      [data-ogsb] div.brand-sub { color: #D9C7A3 !important; }
+    td.pill-neutral[data-ogsc],
+      td.pill-neutral[data-ogsb],
+      [data-ogsc] td.pill-neutral,
+      [data-ogsb] td.pill-neutral { background-color: #002117 !important; border: 1px solid #2D4D41 !important; color: #ABCEBE !important; }
+    p.eyebrow[data-ogsc],
+      p.eyebrow[data-ogsb],
+      [data-ogsc] p.eyebrow,
+      [data-ogsb] p.eyebrow { color: #D9C7A3 !important; }
+    h1.headline[data-ogsc],
+      h1.headline[data-ogsb],
+      [data-ogsc] h1.headline,
+      [data-ogsb] h1.headline { color: #FFFFFF !important; }
+    em.headline-accent[data-ogsc],
+      em.headline-accent[data-ogsb],
+      [data-ogsc] em.headline-accent,
+      [data-ogsb] em.headline-accent { color: #D9C7A3 !important; }
+    p.lead[data-ogsc],
+      p.lead[data-ogsb],
+      [data-ogsc] p.lead,
+      [data-ogsb] p.lead { color: #B8C1BE !important; }
+    strong.lead-strong[data-ogsc],
+      strong.lead-strong[data-ogsb],
+      [data-ogsc] strong.lead-strong,
+      [data-ogsb] strong.lead-strong { color: #FFFFFF !important; }
+    td.cta-cell[data-ogsc],
+      td.cta-cell[data-ogsb],
+      [data-ogsc] td.cta-cell,
+      [data-ogsb] td.cta-cell { background-color: #D9C7A3 !important; }
+    a.cta-link[data-ogsc],
+      a.cta-link[data-ogsb],
+      [data-ogsc] a.cta-link,
+      [data-ogsb] a.cta-link { color: #002117 !important; }
+    table.panel[data-ogsc],
+      table.panel[data-ogsb],
+      [data-ogsc] table.panel,
+      [data-ogsb] table.panel { background-color: #002117 !important; border-color: #2D4D41 !important; }
+    p.panel-label[data-ogsc],
+      p.panel-label[data-ogsb],
+      [data-ogsc] p.panel-label,
+      [data-ogsb] p.panel-label { color: #ABCEBE !important; }
+    td.step-badge[data-ogsc],
+      td.step-badge[data-ogsb],
+      [data-ogsc] td.step-badge,
+      [data-ogsb] td.step-badge { background-color: #1B4D3E !important; color: #FFFFFF !important; }
+    td.step-text[data-ogsc],
+      td.step-text[data-ogsb],
+      [data-ogsc] td.step-text,
+      [data-ogsb] td.step-text { color: #FFFFFF !important; }
+    p.fallback[data-ogsc],
+      p.fallback[data-ogsb],
+      [data-ogsc] p.fallback,
+      [data-ogsb] p.fallback { color: #B8C1BE !important; }
+    a.fallback-link[data-ogsc],
+      a.fallback-link[data-ogsb],
+      [data-ogsc] a.fallback-link,
+      [data-ogsb] a.fallback-link { color: #D9C7A3 !important; }
+    td.footer[data-ogsc],
+      td.footer[data-ogsb],
+      [data-ogsc] td.footer,
+      [data-ogsb] td.footer { background-color: #002117 !important; border-top-color: #2D4D41 !important; }
+    p.footer-text[data-ogsc],
+      p.footer-text[data-ogsb],
+      [data-ogsc] p.footer-text,
+      [data-ogsb] p.footer-text { color: #B8C1BE !important; }
+    a.footer-link[data-ogsc],
+      a.footer-link[data-ogsb],
+      [data-ogsc] a.footer-link,
+      [data-ogsb] a.footer-link { color: #D9C7A3 !important; }
   </style>
 </head>
-<body style="margin:0;padding:0;width:100%;background-color:#F1DEB8;color-scheme:light;">
-  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Use this link to choose a new password for your KSN Property Finder account.</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F1DEB8" style="background-color:#F1DEB8;">
+<body class="email-body" style="margin:0;padding:0;width:100%;background-color:#F6F7F4;color-scheme:light dark">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Reset the password for your KSN Property Finder account.</div>
+  <table class="email-bg" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F6F7F4" style="background-color:#F6F7F4">
     <tr>
       <td align="center" style="padding:32px 12px;">
-        <table role="presentation" class="email-shell" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;border-collapse:collapse;">
+        <table class="email-shell" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:600px;max-width:600px;border-collapse:separate;border-spacing:0;background-color:#FFFFFF;border:1px solid #2D4D41;border-radius:20px;overflow:hidden;border-color:#C0C9C3">
+          <!-- Top Header -->
           <tr>
-            <td class="px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:34px 36px 0 36px;border-radius:20px 20px 0 0;border-top:1px solid #D9C7A3;border-left:1px solid #D9C7A3;border-right:1px solid #D9C7A3;">
-              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0">
+            <td class="px email-header" style="padding:24px 36px;border-bottom:1px solid #2D4D41;border-bottom-color:#EDEEEA">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td align="center" style="padding-bottom:12px;">
-                    <img src="https://ksn.tesoy.online/images/brand/ksn-property-finder-logo.png" width="56" height="56" alt="KSN Property Finder" style="display:block;width:56px;height:56px;border:0;border-radius:999px;">
+                  <td align="left" valign="middle">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td valign="middle" style="padding-right:12px;">
+                          <img class="email-logo" src="https://ksn.tesoy.online/images/brand/ksn-property-finder-logo.png" width="40" height="40" alt="KSN Property Finder" style="display:block;width:40px;height:40px;border:1px solid #EDEEEA;border-radius:999px;background-color:#FFFFFF">
+                        </td>
+                        <td valign="middle">
+                          <div class="brand-name" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;line-height:22px;font-weight:600;letter-spacing:-0.2px;color:#002117">KSN</div>
+                          <div class="brand-sub" style="margin-top:2px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#6A5D40">Property Finder</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td class="hide-mobile" align="right" valign="middle">
+                    <table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td class="pill-neutral" align="center" style="border:1px solid #C0C9C3;border-radius:999px;padding:5px 14px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#1B4D3E;white-space:nowrap;background-color:#F6F7F4" bgcolor="#F6F7F4">Account recovery</td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>
-                <tr>
-                  <td align="center" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;line-height:24px;font-weight:600;letter-spacing:-0.2px;color:#002117;">KSN&nbsp;&nbsp;<span style="font-size:11px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:#6A5D40;">Property Finder</span></td>
-                </tr>
               </table>
-              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
-                <tr>
-                  <td align="center" bgcolor="#002117" style="background-color:#002117;border-radius:999px;padding:7px 14px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:#D9C7A3;">Account recovery</td>
-                </tr>
-              </table>
-              <h1 class="headline" align="center" style="margin:18px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:30px;line-height:37px;font-weight:600;letter-spacing:-0.4px;color:#191C1B;">Forgot your password?<br><em style="font-style:italic;color:#1B4D3E;">Set a new one.</em></h1>
-              <p align="center" style="margin:16px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#404945;">We received a request to reset the password for <strong style="color:#191C1B;">{{ .Email }}</strong>. Choose a new password below. For your security, updating it signs you out everywhere.</p>
+            </td>
+          </tr>
+
+          <!-- Main Canvas -->
+          <tr>
+            <td class="px py" style="padding:34px 36px;">
+              <p class="eyebrow" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:#1B4D3E">Password recovery</p>
+              <h1 class="headline" style="margin:12px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:32px;line-height:38px;font-weight:600;letter-spacing:-0.6px;color:#191C1B">
+                Reset your <em class="headline-accent" style="font-style:italic;color:#1B4D3E">account password.</em>
+              </h1>
+              <p class="lead" style="margin:16px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#404945">
+                We received a request to reset the password for your KSN Property Finder account (<strong class="lead-strong" style="color:#191C1B;font-weight:600">{{ .Email }}</strong>). Use the button below to choose a new password.
+              </p>
+
+              <!-- Primary CTA -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="btn" style="margin-top:24px;">
                 <tr>
-                  <td align="center" bgcolor="#1B4D3E" style="background-color:#1B4D3E;border-radius:12px;">
-                    <a href="{{ .ConfirmationURL }}" style="display:block;padding:15px 24px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:12px;">Choose a new password</a>
+                  <td class="cta-cell" align="center" bgcolor="#1B4D3E" style="background-color:#1B4D3E;border-radius:999px">
+                    <a class="cta-link" href="{{ .ConfirmationURL }}" style="display:block;padding:16px 24px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:999px">Reset password</a>
                   </td>
                 </tr>
               </table>
-              <p align="center" style="margin:18px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;color:#404945;">Button not working? Paste this link into your browser:</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+
+              <!-- Outlined Steps -->
+              <table class="panel" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;border:1px solid #2D4D41;border-radius:16px;background-color:#F6F7F4;border-color:#C0C9C3" bgcolor="#F6F7F4">
                 <tr>
-                  <td bgcolor="#F6F7F4" style="background-color:#F6F7F4;border:1px solid #D9C7A3;border-radius:12px;padding:12px 14px;">
-                    <a href="{{ .ConfirmationURL }}" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#1B4D3E;text-decoration:underline;word-break:break-all;">{{ .ConfirmationURL }}</a>
+                  <td style="padding:20px;">
+                    <p class="panel-label" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#6A5D40">How this works</p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
+                      <tr>
+                        <td width="28" valign="middle">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td class="step-badge" align="center" bgcolor="#F1DEB8" width="28" height="28" style="width:28px;height:28px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16">1</td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td class="step-text" valign="middle" style="padding-left:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#191C1B">Open the secure reset link above to create a new password.</td>
+                      </tr>
+                      <tr>
+                        <td width="28" valign="middle" style="padding-top:12px;">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td class="step-badge" align="center" bgcolor="#F1DEB8" width="28" height="28" style="width:28px;height:28px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16">2</td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td class="step-text" valign="middle" style="padding-left:12px;padding-top:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#191C1B">All other active sessions will be signed out for your protection.</td>
+                      </tr>
+                      <tr>
+                        <td width="28" valign="middle" style="padding-top:12px;">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td class="step-badge" align="center" bgcolor="#F1DEB8" width="28" height="28" style="width:28px;height:28px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16">3</td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td class="step-text" valign="middle" style="padding-left:12px;padding-top:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#191C1B">Sign in to KSN Property Finder using your new credentials.</td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>
               </table>
+
+              <p class="fallback" style="margin:24px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945">
+                Button not working? <a class="fallback-link" href="{{ .ConfirmationURL }}" style="color:#1B4D3E;text-decoration:underline">Reset your password in a browser</a>.
+              </p>
             </td>
           </tr>
+
+          <!-- Footer -->
           <tr>
-            <td class="px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:28px 36px 32px 36px;border-left:1px solid #D9C7A3;border-right:1px solid #D9C7A3;">
-              <p align="center" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:#6A5D40;">What happens next</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
-                <tr>
-                  <td align="center" width="26" valign="top">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td align="center" bgcolor="#F1DEB8" width="26" height="26" style="width:26px;height:26px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16;">1</td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td valign="middle" style="padding-left:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945;">Choose a new password on the secure page.</td>
-                </tr>
-                <tr>
-                  <td align="center" width="26" valign="top" style="padding-top:10px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td align="center" bgcolor="#F1DEB8" width="26" height="26" style="width:26px;height:26px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16;">2</td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td valign="middle" style="padding-left:12px;padding-top:10px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945;">Every other session is signed out automatically.</td>
-                </tr>
-                <tr>
-                  <td align="center" width="26" valign="top" style="padding-top:10px;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                      <tr>
-                        <td align="center" bgcolor="#F1DEB8" width="26" height="26" style="width:26px;height:26px;background-color:#F1DEB8;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#3A2F16;">3</td>
-                      </tr>
-                    </table>
-                  </td>
-                  <td valign="middle" style="padding-left:12px;padding-top:10px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945;">Sign back in with your new password.</td>
-                </tr>
-              </table>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
-                <tr>
-                  <td bgcolor="#F1DEB8" style="background-color:#F1DEB8;border-radius:12px;padding:14px 16px;">
-                    <p style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#3A2F16;">If you didn't ask to reset your password, you can ignore this email — your password stays the same. This link can be used once and expires after a short time.</p>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td class="px" bgcolor="#002117" style="background-color:#002117;padding:24px 36px;border-radius:0 0 20px 20px;">
-              <p style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:19px;color:#B8C1BE;">You received this email because a password reset was requested for {{ .Email }} at <a href="https://ksn.tesoy.online" style="color:#D9C7A3;text-decoration:underline;">KSN Property Finder</a>. If this wasn't you, you can safely ignore it.</p>
-              <p style="margin:14px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#73857F;">Land across Negros Island</p>
+            <td class="px footer" style="padding:20px 36px;border-top:1px solid #2D4D41;background-color:#F6F7F4;border-top-color:#EDEEEA" bgcolor="#F6F7F4">
+              <p class="footer-text" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945">
+                This link will expire shortly. If you did not request a password reset, no changes have been made and you can safely ignore this email. Sent to {{ .Email }} by <a class="footer-link" href="https://ksn.tesoy.online" style="color:#1B4D3E;text-decoration:underline">KSN Property Finder</a>.
+              </p>
             </td>
           </tr>
         </table>

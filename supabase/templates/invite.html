@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>You're invited to KSN Property Finder</title>
+  <style>
+    @media (max-width: 620px) {
+      .email-shell { width: 100% !important; }
+      .px { padding-left: 20px !important; padding-right: 20px !important; }
+      .py { padding-top: 28px !important; padding-bottom: 28px !important; }
+      .headline { font-size: 26px !important; line-height: 32px !important; }
+      .hide-mobile { display: none !important; }
+      .btn a { display: block !important; text-align: center !important; }
+    }
+    :root { color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      body.email-body { background-color: #002117 !important; }
+      table.email-bg { background-color: #002117 !important; }
+      table.email-shell { background-color: #002117 !important; border-color: #2D4D41 !important; }
+      td.email-header { border-bottom-color: #2D4D41 !important; }
+      div.brand-name { color: #FFFFFF !important; }
+      div.brand-sub { color: #D9C7A3 !important; }
+      td.pill-neutral { background-color: #002117 !important; border: 1px solid #2D4D41 !important; color: #ABCEBE !important; }
+      p.eyebrow { color: #D9C7A3 !important; }
+      h1.headline { color: #FFFFFF !important; }
+      em.headline-accent { color: #D9C7A3 !important; }
+      p.lead { color: #B8C1BE !important; }
+      strong.lead-strong { color: #FFFFFF !important; }
+      td.cta-cell { background-color: #D9C7A3 !important; }
+      a.cta-link { color: #002117 !important; }
+      table.panel { background-color: #002117 !important; border-color: #2D4D41 !important; }
+      p.panel-label { color: #ABCEBE !important; }
+      td.step-badge { background-color: #1B4D3E !important; color: #FFFFFF !important; }
+      td.step-text { color: #FFFFFF !important; }
+      p.fallback { color: #B8C1BE !important; }
+      a.fallback-link { color: #D9C7A3 !important; }
+      td.footer { background-color: #002117 !important; border-top-color: #2D4D41 !important; }
+      p.footer-text { color: #B8C1BE !important; }
+      a.footer-link { color: #D9C7A3 !important; }
+    }
+    body.email-body[data-ogsc],
+      body.email-body[data-ogsb],
+      [data-ogsc] body.email-body,
+      [data-ogsb] body.email-body { background-color: #002117 !important; }
+    table.email-shell[data-ogsc],
+      table.email-shell[data-ogsb],
+      [data-ogsc] table.email-shell,
+      [data-ogsb] table.email-shell { background-color: #002117 !important; border-color: #2D4D41 !important; }
+    div.brand-name[data-ogsc],
+      div.brand-name[data-ogsb],
+      [data-ogsc] div.brand-name,
+      [data-ogsb] div.brand-name { color: #FFFFFF !important; }
+    div.brand-sub[data-ogsc],
+      div.brand-sub[data-ogsb],
+      [data-ogsc] div.brand-sub,
+      [data-ogsb] div.brand-sub { color: #D9C7A3 !important; }
+    td.pill-neutral[data-ogsc],
+      td.pill-neutral[data-ogsb],
+      [data-ogsc] td.pill-neutral,
+      [data-ogsb] td.pill-neutral { background-color: #002117 !important; border: 1px solid #2D4D41 !important; color: #ABCEBE !important; }
+    p.eyebrow[data-ogsc],
+      p.eyebrow[data-ogsb],
+      [data-ogsc] p.eyebrow,
+      [data-ogsb] p.eyebrow { color: #D9C7A3 !important; }
+    h1.headline[data-ogsc],
+      h1.headline[data-ogsb],
+      [data-ogsc] h1.headline,
+      [data-ogsb] h1.headline { color: #FFFFFF !important; }
+    em.headline-accent[data-ogsc],
+      em.headline-accent[data-ogsb],
+      [data-ogsc] em.headline-accent,
+      [data-ogsb] em.headline-accent { color: #D9C7A3 !important; }
+    p.lead[data-ogsc],
+      p.lead[data-ogsb],
+      [data-ogsc] p.lead,
+      [data-ogsb] p.lead { color: #B8C1BE !important; }
+    td.cta-cell[data-ogsc],
+      td.cta-cell[data-ogsb],
+      [data-ogsc] td.cta-cell,
+      [data-ogsb] td.cta-cell { background-color: #D9C7A3 !important; }
+    a.cta-link[data-ogsc],
+      a.cta-link[data-ogsb],
+      [data-ogsc] a.cta-link,
+      [data-ogsb] a.cta-link { color: #002117 !important; }
+    table.panel[data-ogsc],
+      table.panel[data-ogsb],
+      [data-ogsc] table.panel,
+      [data-ogsb] table.panel { background-color: #002117 !important; border-color: #2D4D41 !important; }
+    p.panel-label[data-ogsc],
+      p.panel-label[data-ogsb],
+      [data-ogsc] p.panel-label,
+      [data-ogsb] p.panel-label { color: #ABCEBE !important; }
+    td.step-text[data-ogsc],
+      td.step-text[data-ogsb],
+      [data-ogsc] td.step-text,
+      [data-ogsb] td.step-text { color: #FFFFFF !important; }
+    p.fallback[data-ogsc],
+      p.fallback[data-ogsb],
+      [data-ogsc] p.fallback,
+      [data-ogsb] p.fallback { color: #B8C1BE !important; }
+    a.fallback-link[data-ogsc],
+      a.fallback-link[data-ogsb],
+      [data-ogsc] a.fallback-link,
+      [data-ogsb] a.fallback-link { color: #D9C7A3 !important; }
+    p.footer-text[data-ogsc],
+      p.footer-text[data-ogsb],
+      [data-ogsc] p.footer-text,
+      [data-ogsb] p.footer-text { color: #B8C1BE !important; }
+    a.footer-link[data-ogsc],
+      a.footer-link[data-ogsb],
+      [data-ogsc] a.footer-link,
+      [data-ogsb] a.footer-link { color: #D9C7A3 !important; }
+  </style>
+</head>
+<body class="email-body" style="margin:0;padding:0;width:100%;background-color:#F6F7F4;color-scheme:light dark">
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">Accept your invitation to create a KSN Property Finder account.</div>
+  <table class="email-bg" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F6F7F4" style="background-color:#F6F7F4">
+    <tr>
+      <td align="center" style="padding:32px 12px;">
+        <table class="email-shell" role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="width:600px;max-width:600px;border-collapse:separate;border-spacing:0;background-color:#FFFFFF;border:1px solid #C0C9C3;border-radius:20px;overflow:hidden">
+          <!-- Top Header -->
+          <tr>
+            <td class="px email-header" style="padding:24px 36px;border-bottom:1px solid #EDEEEA">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="left" valign="middle">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td valign="middle" style="padding-right:12px;">
+                          <img class="email-logo" src="https://ksn.tesoy.online/images/brand/ksn-property-finder-logo.png" width="40" height="40" alt="KSN Property Finder" style="display:block;width:40px;height:40px;border:1px solid #EDEEEA;border-radius:999px;background-color:#FFFFFF">
+                        </td>
+                        <td valign="middle">
+                          <div class="brand-name" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;line-height:22px;font-weight:600;letter-spacing:-0.2px;color:#002117">KSN</div>
+                          <div class="brand-sub" style="margin-top:2px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#6A5D40">Property Finder</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td class="hide-mobile" align="right" valign="middle">
+                    <table role="presentation" align="right" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td class="pill-neutral" align="center" bgcolor="#F6F7F4" style="border:1px solid #C0C9C3;border-radius:999px;padding:5px 14px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#1B4D3E;white-space:nowrap;background-color:#F6F7F4">Invitation</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Canvas -->
+          <tr>
+            <td class="px py" style="padding:34px 36px;">
+              <p class="eyebrow" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:#1B4D3E">Account invitation</p>
+              <h1 class="headline" style="margin:12px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:32px;line-height:38px;font-weight:600;letter-spacing:-0.6px;color:#191C1B">
+                You&rsquo;re invited to <em class="headline-accent" style="font-style:italic;color:#1B4D3E">KSN Property Finder.</em>
+              </h1>
+              <p class="lead" style="margin:16px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#404945">
+                You&rsquo;ve been invited to create an account for <strong class="lead-strong" style="color:#191C1B;font-weight:600">{{ .Email }}</strong> on KSN Property Finder, a land marketplace for Negros Island. Accept the invitation to set your password and get started.
+              </p>
+
+              <!-- Primary CTA -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="btn" style="margin-top:24px;">
+                <tr>
+                  <td class="cta-cell" align="center" bgcolor="#002117" style="background-color:#002117;border-radius:999px">
+                    <a class="cta-link" href="{{ .ConfirmationURL }}" style="display:block;padding:16px 24px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:999px">Accept invitation</a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Outlined Steps -->
+              <table class="panel" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F6F7F4" style="margin-top:24px;border:1px solid #C0C9C3;border-radius:16px;background-color:#F6F7F4">
+                <tr>
+                  <td style="padding:20px;">
+                    <p class="panel-label" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#6A5D40">Once you accept</p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
+                      <tr>
+                        <td width="28" valign="middle">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td class="step-badge" align="center" bgcolor="#D9C7A3" width="28" height="28" style="width:28px;height:28px;background-color:#D9C7A3;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#002117">1</td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td class="step-text" valign="middle" style="padding-left:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#191C1B">Create your password and sign in securely.</td>
+                      </tr>
+                      <tr>
+                        <td width="28" valign="middle" style="padding-top:12px;">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td class="step-badge" align="center" bgcolor="#D9C7A3" width="28" height="28" style="width:28px;height:28px;background-color:#D9C7A3;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#002117">2</td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td class="step-text" valign="middle" style="padding-left:12px;padding-top:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#191C1B">Complete your profile details and preferences.</td>
+                      </tr>
+                      <tr>
+                        <td width="28" valign="middle" style="padding-top:12px;">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td class="step-badge" align="center" bgcolor="#D9C7A3" width="28" height="28" style="width:28px;height:28px;background-color:#D9C7A3;border-radius:999px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;color:#002117">3</td>
+                            </tr>
+                          </table>
+                        </td>
+                        <td class="step-text" valign="middle" style="padding-left:12px;padding-top:12px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#191C1B">Explore and save land listings across Negros Island.</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Alert Box -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+                <tr>
+                  <td bgcolor="#F7E9E3" style="background-color:#F7E9E3;border:1px solid #E6CEC4;border-radius:16px;padding:16px;">
+                    <p style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;font-weight:700;color:#4C221C;">Not expecting this invitation?</p>
+                    <p style="margin:4px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945;">If you weren&rsquo;t expecting to join KSN Property Finder, you can safely ignore this email. No account is created unless the invitation link is used.</p>
+                  </td>
+                </tr>
+              </table>
+
+              <p class="fallback" style="margin:24px 0 0 0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945">
+                Button not working? <a class="fallback-link" href="{{ .ConfirmationURL }}" style="color:#1B4D3E;text-decoration:underline">Accept your invitation in a browser</a>.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td class="px footer" style="padding:20px 36px;border-top:1px solid #EDEEEA;background-color:#F6F7F4" bgcolor="#F6F7F4">
+              <p class="footer-text" style="margin:0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#404945">
+                For your security, this invitation link expires shortly and can only be used once. Sent to {{ .Email }} by <a class="footer-link" href="https://ksn.tesoy.online" style="color:#1B4D3E;text-decoration:underline">KSN Property Finder</a>.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -239,16 +239,32 @@ otp_expiry = 3600
 # Branded auth emails, pushed to hosted Auth with `supabase config push`.
 # Template content_path is relative to the repo root; notification content_path is relative to ./supabase.
 [auth.email.template.confirmation]
-subject = "Confirm your email to activate your KSN account"
+subject = "Verify Your Email Address | KSN Property Finder"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Reset your KSN password"
+subject = "Reset Your Password | KSN Property Finder"
 content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.magic_link]
+subject = "Your Sign-In Link | KSN Property Finder"
+content_path = "./supabase/templates/magic-link.html"
+
+[auth.email.template.invite]
+subject = "You're Invited to KSN Property Finder"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.email_change]
+subject = "Confirm Your New Email Address | KSN Property Finder"
+content_path = "./supabase/templates/email-change.html"
+
+[auth.email.template.reauthentication]
+subject = "Your KSN Verification Code"
+content_path = "./supabase/templates/reauthentication.html"
 
 [auth.email.notification.password_changed]
 enabled = true
-subject = "Your KSN password was changed"
+subject = "Your Password Was Changed | KSN Property Finder"
 content_path = "./templates/password-changed.html"
 
 [auth.sms]

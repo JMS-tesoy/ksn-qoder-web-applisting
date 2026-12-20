@@ -4,9 +4,16 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePageTitle } from '../lib/usePageTitle';
+import type { AuthNoticeData } from '../lib/authErrors';
 import { AuthShell } from '../components/AuthShell';
+import { AuthNotice } from '../components/AuthNotice';
 import { Button, buttonStyles } from '../components/Button';
 import { iconFieldClass, labelClass } from '../components/FormStyles';
+
+interface LoginLocationState {
+  from?: string;
+  authNotice?: AuthNoticeData;
+}
 
 function GoogleMark() {
   return (
@@ -42,14 +49,17 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const routeState = location.state as LoginLocationState | null;
+  const [notice, setNotice] = useState<AuthNoticeData | null>(routeState?.authNotice ?? null);
 
-  const from = (location.state as { from?: string } | null)?.from;
-  const nextPath = from?.startsWith('/') ? from : '/account';
+  const from = routeState?.from;
+  const nextPath = from?.startsWith('/') && !from.startsWith('//') ? from : '/account';
 
   if (user) return <Navigate replace to={nextPath} />;
 
   const finishSignIn = async (emailAddress: string, passwordValue: string) => {
     setError('');
+    setNotice(null);
     setBusy(true);
     try {
       const profile = await signIn(emailAddress, passwordValue);
@@ -76,6 +86,8 @@ export function Login() {
       <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
         Pick up your saved lots, visits, and conversations with your KSN advisor.
       </p>
+
+      {notice ? <AuthNotice className="mt-5" notice={notice} /> : null}
 
       <button
         className={buttonStyles('outline', 'md', 'mt-7 w-full')}
@@ -128,15 +140,12 @@ export function Login() {
               >
                 Password
               </label>
-              <button
+              <Link
                 className="-mx-1 -my-2 inline-flex items-center rounded-sm px-1 py-2 text-body-md font-semibold text-primary/80 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary "
-                onClick={() =>
-                  showToast('Password reset emails are not enabled yet in this prototype.', 'info')
-                }
-                type="button"
+                to="/forgot-password"
               >
                 Forgot password?
-              </button>
+              </Link>
             </div>
             <div className="relative">
               <LockKeyhole
@@ -147,9 +156,8 @@ export function Login() {
                 autoComplete="current-password"
                 className={`${iconFieldClass} !pr-12`}
                 id="login-password"
-                minLength={8}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="At least 8 characters"
+                placeholder="Enter your password"
                 required
                 type={showPassword ? 'text' : 'password'}
                 value={password}
@@ -172,12 +180,21 @@ export function Login() {
         </div>
 
         {error ? (
-          <p
+          <div
             className="mt-4 rounded-xl border border-outline-variant bg-error-container px-3.5 py-2.5 text-label-md font-semibold text-on-error-container"
             role="alert"
           >
-            {error}
-          </p>
+            <p>{error}</p>
+            {/confirm your email/i.test(error) ? (
+              <Link
+                className="mt-1 inline-flex underline decoration-current/40 underline-offset-2 transition hover:decoration-current"
+                state={{ email }}
+                to="/confirm-email"
+              >
+                Resend confirmation email
+              </Link>
+            ) : null}
+          </div>
         ) : null}
 
         <Button className="mt-5 w-full" disabled={busy} size="lg" type="submit">
@@ -194,6 +211,17 @@ export function Login() {
           to="/signup"
         >
           Create an account
+        </Link>
+      </p>
+
+      <p className="mt-4 text-center text-label-md text-on-surface-variant ">
+        Waiting on a confirmation email?{' '}
+        <Link
+          className="font-bold text-primary underline decoration-primary/30 underline-offset-4 transition hover:decoration-primary "
+          state={{ email }}
+          to="/confirm-email"
+        >
+          Resend it
         </Link>
       </p>
 

@@ -19,6 +19,7 @@ import { useToast } from '../context/ToastContext';
 import { INTENT_OPTIONS } from '../lib/account';
 import { cn } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
+import { getPasswordStrength, newPasswordError, PASSWORD_HINT, PASSWORD_MIN_LENGTH } from '../lib/password';
 import { AuthShell } from '../components/AuthShell';
 import { Button } from '../components/Button';
 import { iconFieldClass, labelClass } from '../components/FormStyles';
@@ -29,21 +30,6 @@ const INTENT_ICONS = {
   farm: Sprout,
   browsing: Compass,
 } as const;
-
-function getPasswordStrength(value: string) {
-  if (!value) return { score: 0, label: 'Use 8 or more characters', color: 'bg-surface-container ' };
-
-  let score = 0;
-  if (value.length >= 8) score += 1;
-  if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score += 1;
-  if (/\d/.test(value)) score += 1;
-  if (/[^A-Za-z0-9]/.test(value)) score += 1;
-
-  if (score <= 1) return { score, label: 'A little more length', color: 'bg-secondary' };
-  if (score === 2) return { score, label: 'Fair — add a number or symbol', color: 'bg-warm-sand' };
-  if (score === 3) return { score, label: 'Good password', color: 'bg-primary/70' };
-  return { score, label: 'Strong password', color: 'bg-primary' };
-}
 
 export function Signup() {
   usePageTitle('Create account');
@@ -61,7 +47,7 @@ export function Signup() {
   const [busy, setBusy] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
-  const nextPath = from?.startsWith('/') ? from : '/account';
+  const nextPath = from?.startsWith('/') && !from.startsWith('//') ? from : '/account';
   const strength = getPasswordStrength(password);
 
   if (user) return <Navigate replace to={nextPath} />;
@@ -69,10 +55,28 @@ export function Signup() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
+    const passwordProblem = newPasswordError(password);
+    if (passwordProblem) {
+      setError(passwordProblem);
+      return;
+    }
     setBusy(true);
     try {
-      const profile = await signUp({ name, email, phone, password, intent });
-      const firstName = profile.name.split(' ')[0];
+      const result = await signUp({ name, email, phone, password, intent });
+      if (result.status === 'confirmation-required') {
+        navigate('/confirm-email', {
+          replace: true,
+          state: {
+            email: result.email,
+            authNotice: {
+              tone: 'success',
+              message: `Account created. We sent a confirmation link to ${result.email}. Open it to activate your account, then sign in.`,
+            },
+          },
+        });
+        return;
+      }
+      const firstName = result.profile.name.split(' ')[0];
       showToast(`Welcome to KSN, ${firstName}. Your account is ready.`);
       navigate(nextPath, { replace: true });
     } catch (signUpError) {
@@ -171,9 +175,9 @@ export function Signup() {
                 autoComplete="new-password"
                 className={`${iconFieldClass} !pr-12`}
                 id="signup-password"
-                minLength={8}
+                minLength={PASSWORD_MIN_LENGTH}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="8+ characters"
+                placeholder={PASSWORD_HINT}
                 required
                 type={showPassword ? 'text' : 'password'}
                 value={password}

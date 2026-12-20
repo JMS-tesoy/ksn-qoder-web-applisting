@@ -4,17 +4,16 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type { User as AuthUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
-import {
-  errorMessage,
-  profileUpdatesToRow,
-  toUserProfile,
-  type ProfileRow,
-} from '../lib/db';
+import { profileUpdatesToRow, toUserProfile, type ProfileRow } from '../lib/db';
+import { authErrorMessage } from '../lib/authErrors';
+import { authRedirectUrl, clearRecoverySession, markRecoverySession } from '../lib/authFlow';
+import { isProtectedDemoEmail } from '../lib/demoAccounts';
 import type { AccountIntent, UserPreferences, UserProfile } from '../types';
 
 export interface SignUpInput {
@@ -25,6 +24,10 @@ export interface SignUpInput {
   intent: AccountIntent;
 }
 
+export type SignUpResult =
+  | { status: 'signed-in'; profile: UserProfile }
+  | { status: 'confirmation-required'; email: string };
+
 export type ProfileUpdates = Partial<
   Pick<UserProfile, 'name' | 'phone' | 'location' | 'bio' | 'avatarTone' | 'intent'>
 >;
@@ -34,27 +37,17 @@ interface AuthContextValue {
   isAdmin: boolean;
   isAuthenticated: boolean;
   signIn: (email: string, password: string) => Promise<UserProfile>;
-  signUp: (input: SignUpInput) => Promise<UserProfile>;
+  signUp: (input: SignUpInput) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  resendConfirmation: (email: string) => Promise<void>;
+  updatePasswordAfterReset: (password: string) => Promise<void>;
+  cancelPasswordReset: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   updateProfile: (updates: ProfileUpdates) => Promise<void>;
   updatePreferences: (updates: Partial<UserPreferences>) => Promise<void>;
   refreshProfile: () => Promise<void>;
-}
-
-function authErrorMessage(error: unknown) {
-  const message = errorMessage(error, '');
-  if (/invalid login credentials/i.test(message)) return 'Incorrect email or password.';
-  if (/email not confirmed/i.test(message)) return 'Please confirm your email before signing in.';
-  if (/already registered|already been registered/i.test(message)) {
-    return 'An account already exists for this email. Try signing in instead.';
-  }
-  if (/rate limit|too many/i.test(message)) return 'Too many attempts. Please wait a moment and try again.';
-  if (/demo_account_protected/i.test(message)) return 'Demo accounts cannot be deleted.';
-  if (/unauthenticated|account_not_found/i.test(message)) {
-    return 'Please sign in again to delete your account.';
-  }
-  return message || 'Something went wrong. Please try again.';
 }
 
 function isAdminUser(authUser: AuthUser | null) {
@@ -77,18 +70,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [ready, setReady] = useState(false);
+  const sessionEpoch = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
 
     const hydrate = (authUser: AuthUser) => {
+      const epoch = sessionEpoch.current;
       setIsAdmin(isAdminUser(authUser));
       fetchProfile(authUser)
         .then((profile) => {
-          if (!cancelled) setUser(profile);
+          if (!cancelled && epoch === sessionEpoch.current) setUser(profile);
         })
         .catch(() => {
-          if (!cancelled) setUser(null);
+          if (!cancelled && epoch === sessionEpoch.current) setUser(null);
         });
     };
 
@@ -103,13 +98,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setReady(true);
           return;
         }
+        const epoch = sessionEpoch.current;
         setIsAdmin(isAdminUser(authUser));
         fetchProfile(authUser)
           .then((profile) => {
-            if (!cancelled) setUser(profile);
+            if (!cancelled && epoch === sessionEpoch.current) setUser(profile);
           })
           .catch(() => {
-            if (!cancelled) setUser(null);
+            if (!cancelled && epoch === sessionEpoch.current) setUser(null);
           })
           .finally(() => {
             if (!cancelled) setReady(true);
@@ -121,8 +117,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_OUT') {
+        sessionEpoch.current += 1;
         setUser(null);
         setIsAdmin(false);
+        return;
+      }
+      if (event === 'PASSWORD_RECOVERY') {
+        markRecoverySession();
+        const authUser = session?.user ?? null;
+        if (authUser) setTimeout(() => hydrate(authUser), 0);
         return;
       }
       if (event === 'SIGNED_IN' || event === 'USER_UPDATED') {
@@ -176,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (emailInput: string, password: string) => {
     const email = emailInput.trim().toLowerCase();
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw new Error(authErrorMessage(error));
+    if (error) throw new Error(authErrorMessage(error, 'signin'));
     if (!data.user) throw new Error('Unable to sign in. Please try again.');
     const profile = await fetchProfile(data.user);
     setUser(profile);
@@ -184,12 +187,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return profile;
   }, []);
 
-  const signUp = useCallback(async (input: SignUpInput) => {
+  const signUp = useCallback(async (input: SignUpInput): Promise<SignUpResult> => {
     const email = input.email.trim().toLowerCase();
     const { data, error } = await supabase.auth.signUp({
       email,
       password: input.password,
       options: {
+        emailRedirectTo: authRedirectUrl('confirm'),
         data: {
           name: input.name.trim(),
           phone: input.phone.trim(),
@@ -197,20 +201,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       },
     });
-    if (error) throw new Error(authErrorMessage(error));
+    if (error) throw new Error(authErrorMessage(error, 'signup'));
     if (!data.user) throw new Error('Unable to create your account. Please try again.');
     if (!data.session) {
-      throw new Error('Account created, but sign-in needs email confirmation. Please sign in.');
+      return { status: 'confirmation-required', email };
     }
     const profile = await fetchProfile(data.user);
     setUser(profile);
     setIsAdmin(isAdminUser(data.user));
-    return profile;
+    return { status: 'signed-in', profile };
   }, []);
 
   const signOut = useCallback(async () => {
     const { error } = await supabase.auth.signOut();
-    if (error) throw new Error(authErrorMessage(error));
+    if (error) throw new Error(authErrorMessage(error, 'account'));
+    sessionEpoch.current += 1;
+    clearRecoverySession();
     setUser(null);
     setIsAdmin(false);
   }, []);
@@ -218,11 +224,84 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const deleteAccount = useCallback(async () => {
     if (!user) throw new Error('You need to be signed in to delete your account.');
     const { error } = await supabase.rpc('delete_my_account');
-    if (error) throw new Error(authErrorMessage(error));
+    if (error) throw new Error(authErrorMessage(error, 'account'));
     await supabase.auth.signOut({ scope: 'local' });
+    sessionEpoch.current += 1;
+    clearRecoverySession();
     setUser(null);
     setIsAdmin(false);
   }, [user]);
+
+  const requestPasswordReset = useCallback(async (emailInput: string) => {
+    const email = emailInput.trim().toLowerCase();
+    if (isProtectedDemoEmail(email)) return;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: authRedirectUrl('recovery'),
+    });
+    if (error) throw new Error(authErrorMessage(error, 'reset-request'));
+  }, []);
+
+  const resendConfirmation = useCallback(async (emailInput: string) => {
+    const email = emailInput.trim().toLowerCase();
+    if (isProtectedDemoEmail(email)) return;
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: authRedirectUrl('confirm') },
+    });
+    if (error) throw new Error(authErrorMessage(error, 'resend'));
+  }, []);
+
+  const updatePasswordAfterReset = useCallback(async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw new Error(authErrorMessage(error, 'password-update'));
+    try {
+      await supabase.auth.signOut({ scope: 'global' });
+    } catch {
+      // Fall through to local cleanup below.
+    }
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch {
+      // Local state is cleared regardless.
+    }
+    sessionEpoch.current += 1;
+    clearRecoverySession();
+    setUser(null);
+    setIsAdmin(false);
+  }, []);
+
+  const cancelPasswordReset = useCallback(async () => {
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch {
+      // Local state is cleared regardless.
+    }
+    sessionEpoch.current += 1;
+    clearRecoverySession();
+    setUser(null);
+    setIsAdmin(false);
+  }, []);
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      if (!user) throw new Error('You need to be signed in to change your password.');
+      if (isProtectedDemoEmail(user.email)) throw new Error('Demo account passwords are fixed.');
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
+      });
+      if (reauthError) throw new Error(authErrorMessage(reauthError, 'current-password'));
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+      if (updateError) throw new Error(authErrorMessage(updateError, 'password-update'));
+      try {
+        await supabase.auth.signOut({ scope: 'others' });
+      } catch {
+        // Non-fatal: the password change itself succeeded.
+      }
+    },
+    [user],
+  );
 
   const updateProfile = useCallback(
     async (updates: ProfileUpdates) => {
@@ -266,6 +345,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUp,
       signOut,
       deleteAccount,
+      requestPasswordReset,
+      resendConfirmation,
+      updatePasswordAfterReset,
+      cancelPasswordReset,
+      changePassword,
       updateProfile,
       updatePreferences,
       refreshProfile,
@@ -277,6 +361,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signUp,
       signOut,
       deleteAccount,
+      requestPasswordReset,
+      resendConfirmation,
+      updatePasswordAfterReset,
+      cancelPasswordReset,
+      changePassword,
       updateProfile,
       updatePreferences,
       refreshProfile,

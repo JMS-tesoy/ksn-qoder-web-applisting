@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { isProtectedDemoEmail } from '../../lib/demoAccounts';
+import { newPasswordError, PASSWORD_HINT, PASSWORD_MIN_LENGTH } from '../../lib/password';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../Button';
@@ -21,33 +22,58 @@ import { Modal } from '../Modal';
 
 export function AccountSecurity() {
   const navigate = useNavigate();
-  const { user, signOut, deleteAccount } = useAuth();
+  const { user, signOut, deleteAccount, changePassword } = useAuth();
   const { showToast } = useToast();
   const [currentPassword, setCurrentPassword] = useState('');
   const [nextPassword, setNextPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPasswords, setShowPasswords] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const [otherSessionActive, setOtherSessionActive] = useState(true);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const isDemoAccount = isProtectedDemoEmail(user?.email);
 
-  const handlePasswordSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
 
-    if (nextPassword.length < 8) {
-      setError('Use at least 8 characters for the new password.');
+    if (isDemoAccount) {
+      setError('Demo account passwords are fixed so everyone can keep exploring.');
+      return;
+    }
+    const problem = newPasswordError(nextPassword);
+    if (problem) {
+      setError(problem);
       return;
     }
     if (nextPassword !== confirmPassword) {
       setError('The new passwords do not match.');
       return;
     }
+    if (nextPassword === currentPassword) {
+      setError('Choose a password different from your current one.');
+      return;
+    }
 
-    showToast('Password changes are not enabled in this prototype yet.', 'info');
+    setBusy(true);
+    try {
+      await changePassword(currentPassword, nextPassword);
+      setCurrentPassword('');
+      setNextPassword('');
+      setConfirmPassword('');
+      showToast('Password updated. Your other sessions have been signed out.');
+    } catch (changeError) {
+      setError(
+        changeError instanceof Error
+          ? changeError.message
+          : 'We could not update your password. Please try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -105,6 +131,12 @@ export function AccountSecurity() {
           </div>
 
           <form className="p-5" onSubmit={handlePasswordSubmit}>
+            {isDemoAccount ? (
+              <p className="mb-4 rounded-xl bg-surface-container px-3.5 py-2.5 text-label-md leading-relaxed text-on-surface-variant ">
+                Demo account passwords are fixed so the shared demo login keeps working. Create
+                your own account to test password changes.
+              </p>
+            ) : null}
             <div className="space-y-4">
               <div>
                 <label className={labelClass} htmlFor="current-password">
@@ -118,6 +150,7 @@ export function AccountSecurity() {
                   <input
                     autoComplete="current-password"
                     className={iconFieldClass}
+                    disabled={isDemoAccount || busy}
                     id="current-password"
                     onChange={(event) => setCurrentPassword(event.target.value)}
                     placeholder="Enter your current password"
@@ -135,10 +168,11 @@ export function AccountSecurity() {
                   <input
                     autoComplete="new-password"
                     className={fieldClass}
+                    disabled={isDemoAccount || busy}
                     id="new-password"
-                    minLength={8}
+                    minLength={PASSWORD_MIN_LENGTH}
                     onChange={(event) => setNextPassword(event.target.value)}
-                    placeholder="8+ characters"
+                    placeholder={PASSWORD_HINT}
                     required
                     type={showPasswords ? 'text' : 'password'}
                     value={nextPassword}
@@ -151,8 +185,9 @@ export function AccountSecurity() {
                   <input
                     autoComplete="new-password"
                     className={fieldClass}
+                    disabled={isDemoAccount || busy}
                     id="confirm-password"
-                    minLength={8}
+                    minLength={PASSWORD_MIN_LENGTH}
                     onChange={(event) => setConfirmPassword(event.target.value)}
                     placeholder="Repeat new password"
                     required
@@ -172,10 +207,10 @@ export function AccountSecurity() {
             <div className="mt-4 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-4  sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-center gap-1.5 text-label-sm text-on-surface-variant ">
                 <ShieldCheck className="size-3" strokeWidth={1.8} />
-                Password changes are disabled in this prototype. Your current password is never shown.
+                Changing your password signs out your other sessions.
               </p>
-              <Button size="sm" type="submit">
-                Update password
+              <Button disabled={isDemoAccount || busy} size="sm" type="submit">
+                {busy ? 'Updating…' : 'Update password'}
                 <Check className="size-3.5" strokeWidth={2.2} />
               </Button>
             </div>
@@ -303,7 +338,8 @@ export function AccountSecurity() {
           </p>
           <p className="mt-2.5 text-label-md leading-relaxed text-on-surface-variant ">
             Sign-in, profile details, saved lots, visits, and messages are stored securely through
-            Supabase Auth and Postgres. Password changes and two-factor settings are not enabled yet.
+            Supabase Auth and Postgres. Password changes require your current password. Two-factor
+            settings are not enabled yet.
           </p>
         </section>
       </aside>

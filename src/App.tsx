@@ -16,6 +16,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ViewingsProvider } from './context/ViewingsContext';
 import { AdminRouteGate } from './components/AdminRouteGate';
 import { AgentRouteGate } from './components/AgentRouteGate';
+import { AuthLandingGate } from './components/AuthLandingGate';
 import { Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Account } from './pages/Account';
@@ -29,7 +30,9 @@ import { AgentMessages } from './pages/AgentMessages';
 import { AgentVerification } from './pages/AgentVerification';
 import { AgentVisits } from './pages/AgentVisits';
 import { Compare } from './pages/Compare';
+import { ConfirmEmail } from './pages/ConfirmEmail';
 import { Favorites } from './pages/Favorites';
+import { ForgotPassword } from './pages/ForgotPassword';
 import { Guide } from './pages/Guide';
 import { Home } from './pages/Home';
 import { ListingDetail } from './pages/ListingDetail';
@@ -43,6 +46,7 @@ import { OfferDetail } from './pages/OfferDetail';
 import { Offers } from './pages/Offers';
 import { ReservationDetail } from './pages/ReservationDetail';
 import { Reservations } from './pages/Reservations';
+import { ResetPassword } from './pages/ResetPassword';
 import { Signup } from './pages/Signup';
 
 export function App() {
@@ -64,6 +68,7 @@ export function App() {
                               <AgentServicesProvider>
                               <SellerModalProvider>
                                 <ScrollToTop />
+                                <AuthLandingGate />
                                 <Routes>
                                   <Route element={<Layout />}>
                                     <Route element={<Home />} index />
@@ -105,6 +110,9 @@ export function App() {
                                       <Route element={<AgentBoosts />} path="agent/boosts" />
                                     </Route>
                                     <Route element={<Login />} path="login" />
+                                    <Route element={<ForgotPassword />} path="forgot-password" />
+                                    <Route element={<ResetPassword />} path="reset-password" />
+                                    <Route element={<ConfirmEmail />} path="confirm-email" />
                                     <Route element={<Signup />} path="signup" />
                                     <Route element={<Account />} path="account" />
                                     <Route element={<NotFound />} path="*" />

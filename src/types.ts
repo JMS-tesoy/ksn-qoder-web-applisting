@@ -86,6 +86,7 @@ export interface Viewing {
   id: string;
   reference: string;
   listingId: string;
+  agentId?: string;
   dateKey: string;
   time: string;
   status: ViewingStatus;
@@ -317,6 +318,8 @@ export interface Offer {
   id: string;
   reference: string;
   listingId: string;
+  agentId?: string;
+  buyerId?: string;
   amount: number;
   terms: OfferTerms;
   message: string;

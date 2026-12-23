@@ -4,14 +4,13 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { DEMO_BUYER_EMAIL } from '../lib/demoAccounts';
-import { useAuth } from './AuthContext';
-import { nextReservationStatus, RESERVATION_FEE } from '../lib/reservations';
+import { supabase } from '../lib/supabase';
+import { errorMessage, toReservation, type ReservationRow } from '../lib/db';
 import type { PaymentMethod, Reservation } from '../types';
+import { useAuth } from './AuthContext';
 
 interface NewReservationInput {
   listingId: string;
@@ -22,112 +21,157 @@ interface NewReservationInput {
 interface ReservationsContextValue {
   reservations: Reservation[];
   activeCount: number;
-  createReservation: (input: NewReservationInput) => Reservation;
-  cancelReservation: (reference: string) => void;
-  advanceReservation: (reference: string) => Reservation | null;
+  loading: boolean;
+  createReservation: (input: NewReservationInput) => Promise<Reservation>;
+  cancelReservation: (reference: string) => Promise<Reservation>;
+  advanceReservation: (reference: string) => Promise<Reservation>;
   reservationByReference: (reference: string) => Reservation | undefined;
 }
 
 const ReservationsContext = createContext<ReservationsContextValue | null>(null);
 
-const SEED_BUYER = {
-  name: 'Isabel Santos',
-  email: 'isabel.santos@example.com',
-  phone: '+63 917 555 0134',
-};
+export function reservationErrorMessage(error: unknown) {
+  const message = errorMessage(error, '');
+  if (/RESERVATION_ALREADY_ACTIVE/.test(message)) {
+    return 'This parcel already has an active reservation.';
+  }
+  if (/CANNOT_RESERVE_OWN_LISTING/.test(message)) {
+    return 'You cannot reserve your own listing.';
+  }
+  if (/INVALID_STATE/.test(message)) {
+    return 'This reservation can no longer be changed.';
+  }
+  if (/INVALID_METHOD/.test(message)) return 'Choose a payment method.';
+  if (/INVALID_NAME/.test(message)) return 'Enter the name for this reservation.';
+  if (/INVALID_EMAIL/.test(message)) return 'Enter a valid email address.';
+  if (/INVALID_PHONE/.test(message)) return 'Enter a valid phone number.';
+  if (/RESERVATION_NOT_FOUND/.test(message)) return 'We could not find that reservation.';
+  if (/LISTING_NOT_FOUND/.test(message)) return 'This listing is no longer available.';
+  if (/UNAUTHENTICATED/.test(message)) return 'Please sign in to manage reservations.';
+  return message || 'Something went wrong with your reservation. Please try again.';
+}
 
-function createSeedReservations(): Reservation[] {
-  const now = Date.now();
-  const daysAgo = (days: number) => new Date(now - days * 24 * 60 * 60 * 1000).toISOString();
+async function fetchReservations(): Promise<Reservation[]> {
+  const { data, error } = await supabase
+    .from('reservations')
+    .select('*')
+    .order('reserved_at', { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as ReservationRow[]).map(toReservation);
+}
 
-  return [
-    {
-      id: 'res-seed-1',
-      reference: 'KSN-R-2481',
-      listingId: 'KSNC1',
-      fee: RESERVATION_FEE,
-      method: 'bank',
-      status: 'due-diligence',
-      reservedAt: daysAgo(6),
-      buyer: SEED_BUYER,
-    },
-    {
-      id: 'res-seed-2',
-      reference: 'KSN-R-2464',
-      listingId: 'KSNA',
-      fee: RESERVATION_FEE,
-      method: 'gcash',
-      status: 'completed',
-      reservedAt: daysAgo(26),
-      buyer: SEED_BUYER,
-    },
-  ];
+function notifyNotificationsChanged() {
+  window.dispatchEvent(new Event('ksn:notifications-changed'));
 }
 
 export function ReservationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const isDemoBuyer = user?.email === DEMO_BUYER_EMAIL;
-  const [reservations, setReservations] = useState<Reservation[]>(() =>
-    isDemoBuyer ? createSeedReservations() : [],
-  );
-  const sequence = useRef(2482);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    setReservations(isDemoBuyer ? createSeedReservations() : []);
-    sequence.current = 2482;
-  }, [user?.id, isDemoBuyer]);
-
-  const createReservation = useCallback(
-    (input: NewReservationInput) => {
-      const existing = reservations.find(
-        (reservation) =>
-          reservation.listingId === input.listingId &&
-          reservation.status !== 'cancelled' &&
-          reservation.status !== 'completed',
-      );
-      if (existing) return existing;
-
-      sequence.current += 1;
-      const reference = `KSN-R-${sequence.current}`;
-      const reservation: Reservation = {
-        id: `res-${Date.now()}`,
-        reference,
-        listingId: input.listingId,
-        fee: RESERVATION_FEE,
-        method: input.method,
-        status: 'reserved',
-        reservedAt: new Date().toISOString(),
-        buyer: input.buyer,
-      };
-
-      setReservations((current) => [reservation, ...current]);
-      return reservation;
-    },
-    [reservations],
-  );
-
-  const cancelReservation = useCallback((reference: string) => {
-    setReservations((current) =>
-      current.map((reservation) =>
-        reservation.reference === reference ? { ...reservation, status: 'cancelled' } : reservation,
-      ),
-    );
+  const refresh = useCallback(async () => {
+    try {
+      setReservations(await fetchReservations());
+    } catch {
+      // Keep the last loaded reservations if a background refresh fails.
+    }
   }, []);
 
-  const advanceReservation = useCallback(
-    (reference: string) => {
-      const reservation = reservations.find((item) => item.reference === reference);
-      if (!reservation) return null;
-      const next = nextReservationStatus(reservation.status);
-      if (!next) return null;
+  useEffect(() => {
+    if (!user) {
+      setReservations([]);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    fetchReservations()
+      .then((next) => {
+        if (!cancelled) setReservations(next);
+      })
+      .catch(() => {
+        if (!cancelled) setReservations([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-      const advanced: Reservation = { ...reservation, status: next };
-      setReservations((current) =>
-        current.map((item) => (item.reference === reference ? advanced : item)),
-      );
-      return advanced;
+    const refreshOnChange = () => {
+      void refresh();
+    };
+    const channel = supabase
+      .channel(`reservations-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reservations', filter: `buyer_id=eq.${user.id}` },
+        refreshOnChange,
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reservations', filter: `agent_id=eq.${user.id}` },
+        refreshOnChange,
+      )
+      .subscribe();
+    window.addEventListener('ksn:reservations-changed', refreshOnChange);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('ksn:reservations-changed', refreshOnChange);
+      void supabase.removeChannel(channel);
+    };
+  }, [user, refresh]);
+
+  const syncReservation = useCallback((row: ReservationRow): Reservation => {
+    const reservation = toReservation(row);
+    setReservations((current) =>
+      current.some((item) => item.id === reservation.id)
+        ? current.map((item) => (item.id === reservation.id ? reservation : item))
+        : [reservation, ...current],
+    );
+    return reservation;
+  }, []);
+
+  const createReservation = useCallback(
+    async (input: NewReservationInput) => {
+      if (!user) throw new Error('Please sign in to reserve a parcel.');
+      const { data, error } = await supabase.rpc('create_reservation', {
+        p_listing_id: input.listingId,
+        p_method: input.method,
+        p_name: input.buyer.name,
+        p_email: input.buyer.email,
+        p_phone: input.buyer.phone,
+      });
+      if (error) throw new Error(reservationErrorMessage(error));
+      notifyNotificationsChanged();
+      return syncReservation(data as ReservationRow);
     },
-    [reservations],
+    [user, syncReservation],
+  );
+
+  const cancelReservation = useCallback(
+    async (reference: string) => {
+      if (!user) throw new Error('Please sign in to manage reservations.');
+      const { data, error } = await supabase.rpc('cancel_reservation', {
+        p_reference: reference,
+      });
+      if (error) throw new Error(reservationErrorMessage(error));
+      notifyNotificationsChanged();
+      return syncReservation(data as ReservationRow);
+    },
+    [user, syncReservation],
+  );
+
+  const advanceReservation = useCallback(
+    async (reference: string) => {
+      if (!user) throw new Error('Please sign in to manage reservations.');
+      const { data, error } = await supabase.rpc('advance_reservation', {
+        p_reference: reference,
+      });
+      if (error) throw new Error(reservationErrorMessage(error));
+      notifyNotificationsChanged();
+      return syncReservation(data as ReservationRow);
+    },
+    [user, syncReservation],
   );
 
   const reservationByReference = useCallback(
@@ -147,6 +191,7 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
     () => ({
       reservations,
       activeCount,
+      loading,
       createReservation,
       cancelReservation,
       advanceReservation,
@@ -155,6 +200,7 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
     [
       reservations,
       activeCount,
+      loading,
       createReservation,
       cancelReservation,
       advanceReservation,

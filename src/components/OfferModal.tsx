@@ -6,7 +6,7 @@ import { OFFER_TERMS } from '../lib/offers';
 import { normalizePhone, PHONE_HINT, phoneError } from '../lib/phone';
 import { cn, formatPeso } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
-import { useOffers } from '../context/OffersContext';
+import { offerErrorMessage, useOffers } from '../context/OffersContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from './Button';
 import { fieldClass, labelClass } from './FormStyles';
@@ -35,6 +35,7 @@ export function OfferModal({
   const [amount, setAmount] = useState(String(suggested));
   const [terms, setTerms] = useState<OfferTerms>('bank');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [contact, setContact] = useState({
     name: user?.name ?? '',
     email: user?.email ?? '',
@@ -68,28 +69,31 @@ export function OfferModal({
     setContact((current) => ({ ...current, [field]: value }));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!valid) return;
+    if (!valid || submitting) return;
 
-    const offer = createOffer({
-      listingId: listing.id,
-      amount: amountValue,
-      terms,
-      message,
-      buyer: {
-        name: contact.name.trim(),
-        email: contact.email.trim(),
-        phone: normalizePhone(contact.phone) ?? contact.phone.trim(),
-      },
-    });
-    onClose();
-    showToast(
-      `Offer ${offer.reference} sent to ${
-        listing.agent ? listing.agent.name.split(' ')[0] : 'the seller'
-      }.`,
-    );
-    navigate(`/offers/${offer.reference}`);
+    setSubmitting(true);
+    try {
+      const offer = await createOffer({
+        listingId: listing.id,
+        amount: amountValue,
+        terms,
+        message,
+        buyer: {
+          name: contact.name.trim(),
+          email: contact.email.trim(),
+          phone: normalizePhone(contact.phone) ?? contact.phone.trim(),
+        },
+      });
+      onClose();
+      showToast(`Offer ${offer.reference} submitted and saved to your account.`);
+      navigate(`/offers/${offer.reference}`);
+    } catch (error) {
+      showToast(offerErrorMessage(error), 'info');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (existing) {
@@ -277,17 +281,28 @@ export function OfferModal({
 
         <p className="mt-4 flex items-start gap-2 rounded-xl bg-surface-container px-3 py-2.5 text-label-sm leading-relaxed text-on-surface-variant ">
           <Info className="mt-0.5 size-3 shrink-0" strokeWidth={1.9} />
-          Prototype only — the offer is simulated in this browser session. Nothing is sent or
-          stored, and seller responses appear when you open the offer.
+          Offers are saved to your account. In this prototype, the seller&apos;s response is
+          simulated — no real seller is notified.
         </p>
 
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button className="w-full sm:w-auto" onClick={onClose} size="lg" variant="outline">
+          <Button
+            className="w-full sm:w-auto"
+            disabled={submitting}
+            onClick={onClose}
+            size="lg"
+            variant="outline"
+          >
             Cancel
           </Button>
-          <Button className="w-full sm:w-auto" disabled={!valid} size="lg" type="submit">
+          <Button
+            className="w-full sm:w-auto"
+            disabled={!valid || submitting}
+            size="lg"
+            type="submit"
+          >
             <ShieldCheck className="size-4" strokeWidth={1.9} />
-            Submit offer
+            {submitting ? 'Submitting...' : 'Submit offer'}
           </Button>
         </div>
       </form>

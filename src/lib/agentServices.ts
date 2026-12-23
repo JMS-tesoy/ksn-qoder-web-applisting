@@ -97,17 +97,17 @@ export const VERIFICATION_STATUS_META: Record<
 > = {
   action_required: {
     label: 'Action needed',
-    note: 'Attach the remaining demo documents to submit for review.',
+    note: 'Mark the remaining documents as attached, then submit for KSN review.',
     className: 'bg-secondary-container text-on-secondary-container',
   },
   in_review: {
     label: 'In review',
-    note: 'Your demo submission is recorded in this browser only — no KSN reviewer receives it.',
+    note: 'Your submission is saved to your account and is waiting for a KSN admin to review it.',
     className: 'bg-primary-container text-on-primary-container',
   },
   verified: {
-    label: 'Demo verified',
-    note: 'All demo requirements are complete for this session. No real credential check was performed.',
+    label: 'Verified',
+    note: 'A KSN admin reviewed and approved your documents. Your advisor profile is verified.',
     className: 'bg-primary text-on-primary',
   },
 };

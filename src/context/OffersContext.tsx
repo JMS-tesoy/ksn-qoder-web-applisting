@@ -4,14 +4,13 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { DEMO_BUYER_EMAIL } from '../lib/demoAccounts';
-import { useAuth } from './AuthContext';
-import { useListings } from './ListingsContext';
+import { supabase } from '../lib/supabase';
+import { errorMessage, toOffer, type OfferEventRow, type OfferRow } from '../lib/db';
 import type { Offer, OfferTerms } from '../types';
+import { useAuth } from './AuthContext';
 
 interface NewOfferInput {
   listingId: string;
@@ -24,184 +23,201 @@ interface NewOfferInput {
 interface OffersContextValue {
   offers: Offer[];
   activeCount: number;
-  createOffer: (input: NewOfferInput) => Offer;
-  withdrawOffer: (reference: string) => void;
-  simulateAdvisorReview: (reference: string) => Offer | null;
-  respondToCounter: (reference: string, accept: boolean) => Offer | null;
+  loading: boolean;
+  createOffer: (input: NewOfferInput) => Promise<Offer>;
+  withdrawOffer: (reference: string) => Promise<Offer>;
+  simulateAdvisorReview: (reference: string) => Promise<Offer>;
+  respondToCounter: (reference: string, accept: boolean) => Promise<Offer>;
   offerByReference: (reference: string) => Offer | undefined;
   activeOfferForListing: (listingId: string) => Offer | undefined;
 }
 
 const OffersContext = createContext<OffersContextValue | null>(null);
 
-const SEED_BUYER = {
-  name: 'Isabel Santos',
-  email: 'isabel.santos@example.com',
-  phone: '+63 917 555 0134',
-};
-
-function roundToTenThousand(value: number) {
-  return Math.round(value / 10000) * 10000;
+export function offerErrorMessage(error: unknown) {
+  const message = errorMessage(error, '');
+  if (/OFFER_ALREADY_ACTIVE/.test(message)) {
+    return 'This parcel already has an active offer from another buyer.';
+  }
+  if (/OFFER_TOO_HIGH/.test(message)) return 'Your offer cannot exceed 120% of the asking price.';
+  if (/CANNOT_OFFER_OWN_LISTING/.test(message)) return 'You cannot make an offer on your own listing.';
+  if (/INVALID_AMOUNT/.test(message)) return 'Enter an offer of at least ₱100,000.';
+  if (/INVALID_TERMS/.test(message)) return 'Choose how you plan to pay.';
+  if (/INVALID_MESSAGE/.test(message)) return 'Keep your note to the seller under 400 characters.';
+  if (/INVALID_NAME/.test(message)) return 'Enter the name for this offer.';
+  if (/INVALID_EMAIL/.test(message)) return 'Enter a valid email address.';
+  if (/INVALID_PHONE/.test(message)) return 'Enter a valid phone number.';
+  if (/OFFER_NOT_FOUND/.test(message)) return 'We could not find that offer.';
+  if (/OFFER_NOT_SUBMITTED/.test(message)) return 'This offer has already been reviewed.';
+  if (/OFFER_NOT_COUNTERED/.test(message)) return 'This offer is not awaiting a response.';
+  if (/OFFER_ALREADY_ACCEPTED/.test(message)) {
+    return 'This offer was already accepted and cannot be withdrawn.';
+  }
+  if (/INVALID_RESPONSE/.test(message)) return 'Choose whether to accept or decline the counteroffer.';
+  if (/LISTING_NOT_FOUND/.test(message)) return 'This listing is no longer available.';
+  if (/UNAUTHENTICATED/.test(message)) return 'Please sign in to manage offers.';
+  return message || 'Something went wrong with your offer. Please try again.';
 }
 
-function createSeedOffers(): Offer[] {
-  const now = Date.now();
-  const daysAgo = (days: number) => new Date(now - days * 24 * 60 * 60 * 1000).toISOString();
+type OfferWithEventsRow = OfferRow & { offer_events: OfferEventRow[] };
 
-  return [
-    {
-      id: 'offer-seed-1',
-      reference: 'KSN-O-1039',
-      listingId: 'KSNOAC',
-      amount: 8_900_000,
-      terms: 'bank',
-      message: 'We like the ocean outlook. Happy to move quickly with a bank loan pre-approved.',
-      status: 'countered',
-      createdAt: daysAgo(2),
-      counterAmount: 9_100_000,
-      history: [
-        { at: daysAgo(2), label: 'Offer submitted' },
-        {
-          at: daysAgo(1),
-          label: 'Advisor countered at ₱9,100,000',
-          note: 'Seller can settle at this figure with the standard 90-day closing.',
-        },
-      ],
-      buyer: SEED_BUYER,
-    },
-    {
-      id: 'offer-seed-2',
-      reference: 'KSN-O-1021',
-      listingId: 'KSN02',
-      amount: 6_780_000,
-      terms: 'cash',
-      message: 'Cash purchase for the titled farmland, flexible on the turnover date.',
-      status: 'accepted',
-      createdAt: daysAgo(21),
-      respondedAt: daysAgo(19),
-      history: [
-        { at: daysAgo(21), label: 'Offer submitted' },
-        { at: daysAgo(20), label: 'Advisor countered at ₱6,900,000' },
-        { at: daysAgo(19), label: 'Counteroffer accepted' },
-      ],
-      buyer: SEED_BUYER,
-    },
-  ];
+async function fetchOffers(): Promise<Offer[]> {
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*, offer_events(*)')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return ((data ?? []) as OfferWithEventsRow[]).map((row) =>
+    toOffer(row, row.offer_events ?? []),
+  );
+}
+
+async function fetchOffer(reference: string): Promise<Offer | null> {
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*, offer_events(*)')
+    .eq('reference', reference)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const row = data as OfferWithEventsRow;
+  return toOffer(row, row.offer_events ?? []);
+}
+
+function notifyNotificationsChanged() {
+  window.dispatchEvent(new Event('ksn:notifications-changed'));
 }
 
 export function OffersProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const { listings } = useListings();
-  const isDemoBuyer = user?.email === DEMO_BUYER_EMAIL;
-  const [offers, setOffers] = useState<Offer[]>(() =>
-    isDemoBuyer ? createSeedOffers() : [],
-  );
-  const sequence = useRef(1040);
+  const [offers, setOffers] = useState<Offer[]>([]);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    setOffers(isDemoBuyer ? createSeedOffers() : []);
-    sequence.current = 1040;
-  }, [user?.id, isDemoBuyer]);
-
-  const createOffer = useCallback(
-    (input: NewOfferInput) => {
-      const existing = offers.find(
-        (offer) =>
-          offer.listingId === input.listingId &&
-          (offer.status === 'submitted' || offer.status === 'countered'),
-      );
-      if (existing) return existing;
-
-      sequence.current += 1;
-      const offer: Offer = {
-        id: `offer-${Date.now()}`,
-        reference: `KSN-O-${sequence.current}`,
-        listingId: input.listingId,
-        amount: input.amount,
-        terms: input.terms,
-        message: input.message.trim(),
-        status: 'submitted',
-        createdAt: new Date().toISOString(),
-        history: [{ at: new Date().toISOString(), label: 'Offer submitted' }],
-        buyer: input.buyer,
-      };
-
-      setOffers((current) => [offer, ...current]);
-      return offer;
-    },
-    [offers],
-  );
-
-  const withdrawOffer = useCallback((reference: string) => {
-    const now = new Date().toISOString();
-    setOffers((current) =>
-      current.map((offer) =>
-        offer.reference === reference && offer.status !== 'accepted'
-          ? {
-              ...offer,
-              status: 'withdrawn',
-              respondedAt: now,
-              history: [...offer.history, { at: now, label: 'Offer withdrawn' }],
-            }
-          : offer,
-      ),
-    );
+  const refresh = useCallback(async () => {
+    try {
+      const next = await fetchOffers();
+      setOffers(next);
+    } catch {
+      // Keep the last loaded offers if a background refresh fails.
+    }
   }, []);
 
-  const simulateAdvisorReview = useCallback(
-    (reference: string) => {
-      const offer = offers.find((item) => item.reference === reference);
-      if (!offer || offer.status !== 'submitted') return null;
+  useEffect(() => {
+    if (!user) {
+      setOffers([]);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    fetchOffers()
+      .then((next) => {
+        if (!cancelled) setOffers(next);
+      })
+      .catch(() => {
+        if (!cancelled) setOffers([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
 
-      const listing = listings.find((item) => item.id === offer.listingId);
-      const asking = listing?.price ?? offer.amount * 1.05;
-      const counter = roundToTenThousand((offer.amount + asking) / 2);
-      const now = new Date().toISOString();
-      const countered: Offer = {
-        ...offer,
-        status: 'countered',
-        counterAmount: counter,
-        history: [
-          ...offer.history,
-          {
-            at: now,
-            label: `Advisor countered at ₱${counter.toLocaleString('en-PH')}`,
-            note: 'Seller is open to this figure. Accept to lock the price.',
-          },
-        ],
-      };
+    const refreshOnChange = () => {
+      void refresh();
+    };
+    const channel = supabase
+      .channel(`offers-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'offers', filter: `buyer_id=eq.${user.id}` },
+        refreshOnChange,
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'offers', filter: `agent_id=eq.${user.id}` },
+        refreshOnChange,
+      )
+      .subscribe();
+    window.addEventListener('ksn:offers-changed', refreshOnChange);
 
-      setOffers((current) =>
-        current.map((item) => (item.reference === reference ? countered : item)),
-      );
-      return countered;
+    return () => {
+      cancelled = true;
+      window.removeEventListener('ksn:offers-changed', refreshOnChange);
+      void supabase.removeChannel(channel);
+    };
+  }, [user, refresh]);
+
+  const syncOffer = useCallback(async (row: OfferRow): Promise<Offer> => {
+    let offer: Offer | null = null;
+    try {
+      offer = await fetchOffer(row.reference);
+    } catch {
+      offer = null;
+    }
+    const fallback = toOffer(row);
+    setOffers((current) => {
+      const previous = current.find((item) => item.id === row.id);
+      const next = offer ?? { ...fallback, history: previous?.history ?? [] };
+      return current.some((item) => item.id === next.id)
+        ? current.map((item) => (item.id === next.id ? next : item))
+        : [next, ...current];
+    });
+    return offer ?? fallback;
+  }, []);
+
+  const createOffer = useCallback(
+    async (input: NewOfferInput) => {
+      if (!user) throw new Error('Please sign in to make an offer.');
+      const { data, error } = await supabase.rpc('submit_offer', {
+        p_listing_id: input.listingId,
+        p_amount: input.amount,
+        p_terms: input.terms,
+        p_message: input.message.trim(),
+        p_name: input.buyer.name,
+        p_email: input.buyer.email,
+        p_phone: input.buyer.phone,
+      });
+      if (error) throw new Error(offerErrorMessage(error));
+      notifyNotificationsChanged();
+      return syncOffer(data as OfferRow);
     },
-    [offers, listings],
+    [user, syncOffer],
+  );
+
+  const withdrawOffer = useCallback(
+    async (reference: string) => {
+      if (!user) throw new Error('Please sign in to manage offers.');
+      const { data, error } = await supabase.rpc('withdraw_offer', { p_reference: reference });
+      if (error) throw new Error(offerErrorMessage(error));
+      notifyNotificationsChanged();
+      return syncOffer(data as OfferRow);
+    },
+    [user, syncOffer],
+  );
+
+  const simulateAdvisorReview = useCallback(
+    async (reference: string) => {
+      if (!user) throw new Error('Please sign in to manage offers.');
+      const { data, error } = await supabase.rpc('simulate_offer_review', {
+        p_reference: reference,
+      });
+      if (error) throw new Error(offerErrorMessage(error));
+      return syncOffer(data as OfferRow);
+    },
+    [user, syncOffer],
   );
 
   const respondToCounter = useCallback(
-    (reference: string, accept: boolean) => {
-      const offer = offers.find((item) => item.reference === reference);
-      if (!offer || offer.status !== 'countered') return null;
-
-      const now = new Date().toISOString();
-      const responded: Offer = {
-        ...offer,
-        status: accept ? 'accepted' : 'declined',
-        respondedAt: now,
-        amount: accept && offer.counterAmount ? offer.counterAmount : offer.amount,
-        history: [
-          ...offer.history,
-          { at: now, label: accept ? 'Counteroffer accepted' : 'Counteroffer declined' },
-        ],
-      };
-
-      setOffers((current) =>
-        current.map((item) => (item.reference === reference ? responded : item)),
-      );
-      return responded;
+    async (reference: string, accept: boolean) => {
+      if (!user) throw new Error('Please sign in to manage offers.');
+      const { data, error } = await supabase.rpc('respond_to_offer', {
+        p_reference: reference,
+        p_accept: accept,
+      });
+      if (error) throw new Error(offerErrorMessage(error));
+      notifyNotificationsChanged();
+      return syncOffer(data as OfferRow);
     },
-    [offers],
+    [user, syncOffer],
   );
 
   const offerByReference = useCallback(
@@ -230,6 +246,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     () => ({
       offers,
       activeCount,
+      loading,
       createOffer,
       withdrawOffer,
       simulateAdvisorReview,
@@ -240,6 +257,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     [
       offers,
       activeCount,
+      loading,
       createOffer,
       withdrawOffer,
       simulateAdvisorReview,

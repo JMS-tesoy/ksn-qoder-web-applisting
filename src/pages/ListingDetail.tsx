@@ -72,7 +72,7 @@ export function ListingDetail() {
   const listing = slug ? listingBySlug(slug) : undefined;
   const { isFavorite, toggleFavorite } = useFavorites();
   const { compareIds, maxCompare, isComparing, toggleCompare } = useCompare();
-  const { reservations } = useReservations();
+  const { reservations, loading: reservationsLoading } = useReservations();
   const { showToast } = useToast();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -85,6 +85,7 @@ export function ListingDetail() {
 
   useEffect(() => {
     if (!listing || !user || searchParams.get('reserve') !== '1') return;
+    if (reservationsLoading) return;
     const held = reservations.some(
       (reservation) =>
         reservation.listingId === listing.id &&
@@ -96,7 +97,7 @@ export function ListingDetail() {
     const next = new URLSearchParams(searchParams);
     next.delete('reserve');
     setSearchParams(next, { replace: true });
-  }, [listing, reservations, searchParams, setSearchParams, user]);
+  }, [listing, reservations, reservationsLoading, searchParams, setSearchParams, user]);
 
   const related = useMemo(
     () => (listing ? relatedToListing(listing, listings) : []),
@@ -457,7 +458,7 @@ export function ListingDetail() {
                   <p className="mt-2.5 hidden text-center text-label-sm font-medium leading-relaxed text-on-surface-variant  lg:block">
                     {activeReservation
                       ? `On hold under ${activeReservation.reference}`
-                      : 'Illustrative terms: 30-day hold · ₱50,000 refundable fee (demo)'}
+                      : 'Reservation terms: 30-day hold · ₱50,000 fee · no payment processed'}
                   </p>
 
                   <Button

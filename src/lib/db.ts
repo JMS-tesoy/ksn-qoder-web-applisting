@@ -1,3 +1,4 @@
+import { paymentMethodLabel } from './agentServices';
 import type {
   AccountIntent,
   AgentApplication,
@@ -5,14 +6,25 @@ import type {
   AgentApplicationEventAction,
   AgentApplicationStatus,
   AgentStatus,
+  AgentVerification,
+  AgentVerificationDocId,
   AppNotification,
   AvatarTone,
+  BillingInvoice,
   ContactPreference,
   InquiryMessage,
   InquiryThread,
+  Lead,
+  LeadSource,
   Listing,
+  ListingBoost,
   NotificationType,
+  Offer,
+  OfferEvent,
+  PaymentMethodKind,
   PropertyType,
+  Reservation,
+  SavedPaymentMethod,
   UserPreferences,
   UserProfile,
   Viewing,
@@ -54,6 +66,7 @@ export type ListingRow = {
   verification_status: Listing['verificationStatus'];
   latitude: number | null;
   longitude: number | null;
+  updated_at?: string;
 };
 
 export type ProfileRow = {
@@ -268,6 +281,7 @@ export function toViewing(row: ViewingRow): Viewing {
     id: row.id,
     reference: row.reference,
     listingId: row.listing_id,
+    agentId: row.agent_id,
     dateKey: row.date_key,
     time: row.time_slot,
     status: row.status,
@@ -322,6 +336,231 @@ export function toNotification(row: NotificationRow): AppNotification {
     createdAt: row.created_at,
     read: Boolean(row.read_at),
     href: row.href ?? undefined,
+  };
+}
+
+export type OfferRow = {
+  id: string;
+  reference: string;
+  listing_id: string;
+  buyer_id: string;
+  agent_id: string;
+  amount: number;
+  terms: Offer['terms'];
+  message: string;
+  status: Offer['status'];
+  counter_amount: number | null;
+  buyer_name: string;
+  buyer_email: string;
+  buyer_phone: string;
+  created_at: string;
+  responded_at: string | null;
+  updated_at: string;
+};
+
+export type OfferEventRow = {
+  id: number | string;
+  offer_id: string;
+  at: string;
+  label: string;
+  note: string | null;
+};
+
+export type ReservationRow = {
+  id: string;
+  reference: string;
+  listing_id: string;
+  buyer_id: string;
+  agent_id: string;
+  fee: number;
+  method: Reservation['method'];
+  status: Reservation['status'];
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string;
+  reserved_at: string;
+  hold_expires_at: string;
+  updated_at: string;
+};
+
+export type AgentLeadRow = {
+  id: string;
+  reference: string;
+  agent_id: string;
+  listing_id: string | null;
+  name: string;
+  email: string;
+  phone: string;
+  source: LeadSource;
+  status: Lead['status'];
+  note: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AgentLeadOverrideRow = {
+  agent_id: string;
+  lead_key: string;
+  status: Lead['status'];
+  last_touch_at: string;
+  updated_at: string;
+};
+
+export type AgentVerificationRow = {
+  agent_id: string;
+  status: AgentVerification['status'];
+  doc_identity: boolean;
+  doc_license: boolean;
+  doc_authority: boolean;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+  updated_at: string;
+};
+
+export type AgentBillingRow = {
+  agent_id: string;
+  plan_id: 'starter' | 'pro' | 'brokerage';
+  billing_cycle: 'monthly' | 'annual';
+  payment_kind: PaymentMethodKind;
+  payment_detail: string;
+  renewal_on: string;
+  updated_at: string;
+};
+
+export type AgentBillingInvoiceRow = {
+  agent_id: string;
+  id: string;
+  issued_at: string;
+  description: string;
+  amount: number;
+  status: BillingInvoice['status'];
+  paid_at: string | null;
+  created_at: string;
+};
+
+export type AgentBoostRow = {
+  agent_id: string;
+  id: string;
+  listing_id: string;
+  package_id: ListingBoost['packageId'];
+  started_at: string;
+  expires_at: string;
+  status: ListingBoost['status'];
+  impressions: number;
+  clicks: number;
+  created_at: string;
+};
+
+export function toOffer(row: OfferRow, eventRows: OfferEventRow[] = []): Offer {
+  const history: OfferEvent[] = [...eventRows]
+    .sort((first, second) =>
+      first.at === second.at ? Number(first.id) - Number(second.id) : first.at.localeCompare(second.at),
+    )
+    .map((event) => ({
+      at: event.at,
+      label: event.label,
+      ...(event.note ? { note: event.note } : {}),
+    }));
+
+  return {
+    id: row.id,
+    reference: row.reference,
+    listingId: row.listing_id,
+    agentId: row.agent_id,
+    buyerId: row.buyer_id,
+    amount: Number(row.amount),
+    terms: row.terms,
+    message: row.message ?? '',
+    status: row.status,
+    createdAt: row.created_at,
+    respondedAt: row.responded_at ?? undefined,
+    counterAmount: row.counter_amount === null ? undefined : Number(row.counter_amount),
+    history,
+    buyer: {
+      name: row.buyer_name,
+      email: row.buyer_email,
+      phone: row.buyer_phone,
+    },
+  };
+}
+
+export function toReservation(row: ReservationRow): Reservation {
+  return {
+    id: row.id,
+    reference: row.reference,
+    listingId: row.listing_id,
+    fee: Number(row.fee),
+    method: row.method,
+    status: row.status,
+    reservedAt: row.reserved_at,
+    buyer: {
+      name: row.contact_name,
+      email: row.contact_email,
+      phone: row.contact_phone,
+    },
+  };
+}
+
+export function toAgentLead(row: AgentLeadRow): Lead {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    phone: row.phone,
+    listingId: row.listing_id ?? '',
+    source: row.source,
+    status: row.status,
+    note: row.note,
+    createdAt: row.created_at,
+    lastTouchAt: row.updated_at !== row.created_at ? row.updated_at : undefined,
+    reference: row.reference,
+  };
+}
+
+export function toAgentVerification(row: AgentVerificationRow): AgentVerification {
+  const documents: Record<AgentVerificationDocId, boolean> = {
+    identity: row.doc_identity,
+    license: row.doc_license,
+    authority: row.doc_authority,
+  };
+  return {
+    status: row.status,
+    documents,
+    submittedAt: row.submitted_at ?? undefined,
+    reviewedAt: row.reviewed_at ?? undefined,
+  };
+}
+
+export function toBillingInvoice(row: AgentBillingInvoiceRow): BillingInvoice {
+  return {
+    id: row.id,
+    issuedAt: row.issued_at,
+    description: row.description,
+    amount: Number(row.amount),
+    status: row.status,
+  };
+}
+
+export function toPaymentMethod(row: AgentBillingRow): SavedPaymentMethod {
+  const lastFour = row.payment_detail.replace(/[^0-9A-Za-z]/g, '').slice(-4) || '0000';
+  return {
+    id: `pm-${row.payment_kind}-${lastFour}`,
+    kind: row.payment_kind,
+    label: paymentMethodLabel(row.payment_kind),
+    detail: row.payment_detail,
+  };
+}
+
+export function toListingBoost(row: AgentBoostRow): ListingBoost {
+  return {
+    id: row.id,
+    listingId: row.listing_id,
+    packageId: row.package_id,
+    startedAt: row.started_at,
+    expiresAt: row.expires_at,
+    status: row.status,
+    impressions: Number(row.impressions),
+    clicks: Number(row.clicks),
   };
 }
 

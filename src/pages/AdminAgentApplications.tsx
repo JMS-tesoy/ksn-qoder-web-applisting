@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  Activity,
   BadgeCheck,
   Ban,
   BriefcaseBusiness,
@@ -14,12 +15,19 @@ import {
   Phone,
   RefreshCw,
   RotateCcw,
+  Search,
   ShieldAlert,
   ShieldCheck,
   UserRound,
+  X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { AgentApplication, AgentApplicationStatus } from '../types';
+import type {
+  AgentApplication,
+  AgentApplicationEvent,
+  AgentApplicationEventAction,
+  AgentApplicationStatus,
+} from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePageTitle } from '../lib/usePageTitle';
@@ -27,9 +35,11 @@ import {
   AGENT_APPLICATION_EVENT_LABELS,
   AGENT_APPLICATION_STATUS_META,
   agentApplicationErrorMessage,
+  fetchAdminProfileDirectory,
   fetchAllAgentApplications,
   formatApplicationTimestamp,
   reviewAgentApplication,
+  type AdminProfileSummary,
   type AgentReviewAction,
 } from '../lib/agentApplications';
 import { cn } from '../lib/utils';
@@ -39,7 +49,15 @@ import { textareaClass } from '../components/FormStyles';
 import { TopographicLines } from '../components/TopographicLines';
 import { UserAvatar } from '../components/UserAvatar';
 
-type FilterValue = 'all' | AgentApplicationStatus;
+type FilterValue = 'all' | 'attention' | AgentApplicationStatus;
+type SortValue = 'newest' | 'oldest' | 'reviewed';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const WAITING_URGENT_MS = 48 * 60 * 60 * 1000;
+const CHART_HEIGHT = 64;
+const ACTIVITY_LIMIT = 12;
+
+const ATTENTION_STATUSES: AgentApplicationStatus[] = ['rejected', 'suspended', 'revoked'];
 
 const FILTERS: Array<{ value: FilterValue; label: string }> = [
   { value: 'all', label: 'All' },
@@ -48,6 +66,13 @@ const FILTERS: Array<{ value: FilterValue; label: string }> = [
   { value: 'rejected', label: 'Changes requested' },
   { value: 'suspended', label: 'Suspended' },
   { value: 'revoked', label: 'Revoked' },
+  { value: 'attention', label: 'Needs follow-up' },
+];
+
+const SORT_OPTIONS: Array<{ value: SortValue; label: string }> = [
+  { value: 'newest', label: 'Newest submitted' },
+  { value: 'oldest', label: 'Oldest waiting' },
+  { value: 'reviewed', label: 'Recently reviewed' },
 ];
 
 const STATUS_ICONS: Record<AgentApplicationStatus, LucideIcon> = {
@@ -56,6 +81,26 @@ const STATUS_ICONS: Record<AgentApplicationStatus, LucideIcon> = {
   rejected: ShieldAlert,
   suspended: ShieldAlert,
   revoked: ShieldAlert,
+};
+
+const EVENT_ACTION_ICONS: Record<AgentApplicationEventAction, LucideIcon> = {
+  submitted: FileText,
+  resubmitted: RotateCcw,
+  approved: CheckCircle2,
+  rejected: RotateCcw,
+  suspended: ShieldAlert,
+  reinstated: RotateCcw,
+  revoked: Ban,
+};
+
+const EVENT_ACTION_TONES: Record<AgentApplicationEventAction, string> = {
+  submitted: 'bg-primary-container/70 text-primary',
+  resubmitted: 'bg-primary-container/70 text-primary',
+  approved: 'bg-primary text-on-primary',
+  rejected: 'bg-error-container text-on-error-container',
+  suspended: 'bg-secondary-container text-on-secondary-container',
+  reinstated: 'bg-primary-container text-primary',
+  revoked: 'bg-error-container text-on-error-container',
 };
 
 const ACTION_CONFIG: Record<
@@ -127,6 +172,29 @@ const ACTION_CONFIG: Record<
   },
 };
 
+interface ActivityDay {
+  key: string;
+  date: Date;
+  label: string;
+  intake: number;
+  decisions: number;
+  showLabel: boolean;
+}
+
+interface ActivityEntry {
+  id: string;
+  applicationId: string;
+  applicationName: string;
+  action: AgentApplicationEventAction;
+  note: string;
+  createdAt: string;
+  actorName: string;
+}
+
+function isApplicantAction(action: AgentApplicationEventAction) {
+  return action === 'submitted' || action === 'resubmitted';
+}
+
 function actionsForStatus(status: AgentApplicationStatus): AgentReviewAction[] {
   switch (status) {
     case 'pending':
@@ -140,15 +208,88 @@ function actionsForStatus(status: AgentApplicationStatus): AgentReviewAction[] {
   }
 }
 
-function initials(name: string) {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase();
-  return letters || '?';
+function matchesFilter(application: AgentApplication, filter: FilterValue) {
+  if (filter === 'all') return true;
+  if (filter === 'attention') return ATTENTION_STATUSES.includes(application.status);
+  return application.status === filter;
+}
+
+function matchesSearch(application: AgentApplication, query: string) {
+  if (!query) return true;
+  const haystack = [
+    application.fullName,
+    application.email,
+    application.serviceArea,
+    application.agencyName,
+    application.licenseNumber,
+    ...application.specialties,
+  ]
+    .join(' ')
+    .toLowerCase();
+  return haystack.includes(query);
+}
+
+function compareApplications(first: AgentApplication, second: AgentApplication, sort: SortValue) {
+  if (sort === 'oldest') return first.submittedAt.localeCompare(second.submittedAt);
+  if (sort === 'reviewed') {
+    const firstReviewed = first.reviewedAt ?? '';
+    const secondReviewed = second.reviewedAt ?? '';
+    if (firstReviewed !== secondReviewed) return secondReviewed.localeCompare(firstReviewed);
+    return second.submittedAt.localeCompare(first.submittedAt);
+  }
+  return second.submittedAt.localeCompare(first.submittedAt);
+}
+
+function localDateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')}`;
+}
+
+function waitingSince(value: string) {
+  const elapsed = Math.max(0, Date.now() - new Date(value).getTime());
+  const minutes = Math.floor(elapsed / 60000);
+  if (minutes < 1) return { label: 'just now', urgent: false };
+  if (minutes < 60) return { label: `${minutes}m`, urgent: false };
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return { label: `${hours}h`, urgent: elapsed >= WAITING_URGENT_MS };
+  const days = Math.floor(hours / 24);
+  return { label: `${days}d`, urgent: elapsed >= WAITING_URGENT_MS };
+}
+
+function relativeTime(value: string) {
+  const elapsed = Math.max(0, Date.now() - new Date(value).getTime());
+  const minutes = Math.floor(elapsed / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Intl.DateTimeFormat('en-PH', { month: 'short', day: 'numeric' }).format(
+    new Date(value),
+  );
+}
+
+function eventActorName(
+  application: AgentApplication,
+  event: AgentApplicationEvent,
+  profileDirectory: Record<string, AdminProfileSummary>,
+) {
+  const directoryName = event.actorId ? profileDirectory[event.actorId]?.name : undefined;
+  if (directoryName) return directoryName;
+  return isApplicantAction(event.action) ? application.fullName : 'Administrator';
+}
+
+function eventActorPrefix(action: AgentApplicationEventAction) {
+  if (action === 'submitted') return 'Submitted by';
+  if (action === 'resubmitted') return 'Resubmitted by';
+  return 'Handled by';
+}
+
+function barHeight(value: number, max: number) {
+  if (value === 0) return 3;
+  return Math.max(8, Math.round((value / max) * CHART_HEIGHT));
 }
 
 function StatusBadge({ status }: { status: AgentApplicationStatus }) {
@@ -191,15 +332,245 @@ function DetailItem({
   );
 }
 
+function KpiCard({
+  active,
+  hint,
+  icon: Icon,
+  label,
+  onClick,
+  value,
+}: {
+  active: boolean;
+  hint: string;
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+  value: number;
+}) {
+  return (
+    <button
+      aria-pressed={active}
+      className={cn(
+        'rounded-2xl border px-4 py-3.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container',
+        active
+          ? 'border-primary/40 bg-primary-container/25 shadow-sm'
+          : 'border-outline-variant bg-surface hover:border-primary/30 hover:bg-surface-low',
+      )}
+      onClick={onClick}
+      type="button"
+    >
+      <span className="flex items-start justify-between gap-2">
+        <span
+          className={cn(
+            'grid size-8 shrink-0 place-items-center rounded-full transition-colors',
+            active ? 'bg-primary text-on-primary' : 'bg-primary-container/70 text-primary',
+          )}
+        >
+          <Icon className="size-4" strokeWidth={1.9} />
+        </span>
+        {active && label !== 'Total applications' ? (
+          <span className="text-label-sm font-bold uppercase text-primary">Filtered</span>
+        ) : null}
+      </span>
+      <span className="mt-3 block font-display text-headline-md leading-none text-on-surface">
+        {value}
+      </span>
+      <span className="mt-1.5 block text-label-sm font-bold uppercase leading-tight text-on-surface">
+        {label}
+      </span>
+      <span className="mt-1 block text-label-sm leading-snug text-on-surface-variant">{hint}</span>
+    </button>
+  );
+}
+
+function ActivityChart({
+  days,
+  max,
+  intakeTotal,
+  decisionTotal,
+}: {
+  days: ActivityDay[];
+  max: number;
+  intakeTotal: number;
+  decisionTotal: number;
+}) {
+  return (
+    <section
+      aria-label="14-day application activity"
+      className="rounded-2xl border border-outline-variant bg-surface px-4 py-3.5"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="eyebrow text-on-surface-variant">14-day activity</p>
+          <h2 className="mt-1 font-display text-headline-sm leading-tight text-on-surface">
+            Review pulse
+          </h2>
+        </div>
+        <div className="flex shrink-0 flex-col gap-1 text-label-sm text-on-surface-variant">
+          <span className="flex items-center justify-end gap-1.5">
+            <span className="size-2 rounded-full bg-primary" />
+            Intake {intakeTotal}
+          </span>
+          <span className="flex items-center justify-end gap-1.5">
+            <span className="size-2 rounded-full bg-secondary" />
+            Decisions {decisionTotal}
+          </span>
+        </div>
+      </div>
+      <p className="mt-1 text-label-sm leading-snug text-on-surface-variant">
+        Submissions and review actions recorded across all applications.
+      </p>
+      <div
+        aria-label={`Last 14 days: ${intakeTotal} applications submitted or resubmitted, ${decisionTotal} review decisions recorded.`}
+        className="mt-3 flex items-end gap-1 sm:gap-1.5"
+        role="img"
+      >
+        {days.map((day) => (
+          <div
+            className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5"
+            key={day.key}
+            title={`${day.label}: ${day.intake} intake, ${day.decisions} ${
+              day.decisions === 1 ? 'decision' : 'decisions'
+            }`}
+          >
+            <div className="flex h-16 w-full items-end justify-center gap-[3px]">
+              <span
+                className={cn(
+                  'w-[5px] rounded-t-sm',
+                  day.intake > 0 ? 'bg-primary' : 'bg-outline-variant/35',
+                )}
+                style={{ height: `${barHeight(day.intake, max)}px` }}
+              />
+              <span
+                className={cn(
+                  'w-[5px] rounded-t-sm',
+                  day.decisions > 0 ? 'bg-secondary' : 'bg-outline-variant/35',
+                )}
+                style={{ height: `${barHeight(day.decisions, max)}px` }}
+              />
+            </div>
+            <span className="text-[10px] font-semibold leading-none text-on-surface-variant">
+              {day.showLabel ? day.date.getDate() : '\u00A0'}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ActivityRail({
+  entries,
+  selectedId,
+  totalEvents,
+  onSelect,
+}: {
+  entries: ActivityEntry[];
+  selectedId: string | null;
+  totalEvents: number;
+  onSelect: (entry: ActivityEntry) => void;
+}) {
+  return (
+    <aside
+      aria-labelledby="admin-activity-heading"
+      className="surface overflow-hidden rounded-2xl lg:col-span-2 xl:col-span-1"
+    >
+      <div className="flex items-start justify-between gap-3 border-b border-outline-variant px-4 py-4">
+        <div>
+          <p className="eyebrow text-on-surface-variant">Audit trail</p>
+          <h2
+            className="mt-1 font-display text-headline-sm leading-tight text-on-surface"
+            id="admin-activity-heading"
+          >
+            Recent activity
+          </h2>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-outline-variant bg-surface px-2.5 py-1 text-label-sm font-semibold text-on-surface-variant">
+          <Activity className="size-3.5" strokeWidth={1.9} />
+          {totalEvents}
+        </span>
+      </div>
+
+      {entries.length === 0 ? (
+        <div className="p-5">
+          <p className="font-display text-headline-sm text-on-surface">No activity recorded yet.</p>
+          <p className="mt-1.5 text-label-md leading-relaxed text-on-surface-variant">
+            Submissions, resubmissions, and review decisions will appear here as they happen.
+          </p>
+        </div>
+      ) : (
+        <div className="divide-y divide-outline-variant">
+          {entries.map((entry) => {
+            const Icon = EVENT_ACTION_ICONS[entry.action];
+            const selected = entry.applicationId === selectedId;
+            return (
+              <button
+                aria-pressed={selected}
+                className={cn(
+                  'flex w-full items-start gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
+                  selected ? 'bg-primary-container/35' : 'hover:bg-surface-container/60',
+                )}
+                key={entry.id}
+                onClick={() => onSelect(entry)}
+                type="button"
+              >
+                <span
+                  className={cn(
+                    'mt-0.5 grid size-7 shrink-0 place-items-center rounded-full',
+                    EVENT_ACTION_TONES[entry.action],
+                  )}
+                >
+                  <Icon className="size-3.5" strokeWidth={2} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-label-md font-bold text-on-surface">
+                      {AGENT_APPLICATION_EVENT_LABELS[entry.action]}
+                    </span>
+                    <span className="shrink-0 text-label-sm text-on-surface-variant">
+                      {relativeTime(entry.createdAt)}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-label-md font-semibold text-on-surface">
+                    {entry.applicationName}
+                  </span>
+                  {entry.note ? (
+                    <span className="mt-1 line-clamp-2 block text-label-sm leading-relaxed text-on-surface-variant">
+                      “{entry.note}”
+                    </span>
+                  ) : null}
+                  <span className="mt-1 block text-label-sm text-on-surface-variant">
+                    {eventActorPrefix(entry.action)} {entry.actorName}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <p className="border-t border-outline-variant px-4 py-3 text-label-sm leading-relaxed text-on-surface-variant">
+        {totalEvents > entries.length
+          ? `Showing the latest ${entries.length} of ${totalEvents} events. `
+          : 'Newest events across all applications. '}
+        Select an event to open its application.
+      </p>
+    </aside>
+  );
+}
+
 export function AdminAgentApplications() {
   usePageTitle('Agent applications');
   const { user } = useAuth();
   const { showToast } = useToast();
   const [applications, setApplications] = useState<AgentApplication[]>([]);
+  const [profileDirectory, setProfileDirectory] = useState<Record<string, AdminProfileSummary>>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [filter, setFilter] = useState<FilterValue>('all');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<SortValue>('newest');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedAction, setSelectedAction] = useState<AgentReviewAction | null>(null);
   const [note, setNote] = useState('');
@@ -210,10 +581,14 @@ export function AdminAgentApplications() {
     let cancelled = false;
     setLoading(true);
     setLoadError('');
-    fetchAllAgentApplications()
-      .then((list) => {
+    Promise.all([
+      fetchAllAgentApplications(),
+      fetchAdminProfileDirectory().catch(() => ({})),
+    ])
+      .then(([list, directory]) => {
         if (cancelled) return;
         setApplications(list);
+        setProfileDirectory(directory);
         setSelectedId((current) => {
           if (current && list.some((application) => application.id === current)) return current;
           return (
@@ -238,38 +613,182 @@ export function AdminAgentApplications() {
     setActionError('');
   }, [selectedId]);
 
-  const counts = useMemo(
-    () => ({
-      total: applications.length,
-      pending: applications.filter((application) => application.status === 'pending').length,
-      active: applications.filter((application) => application.status === 'active').length,
-      attention: applications.filter((application) =>
-        ['rejected', 'suspended', 'revoked'].includes(application.status),
-      ).length,
-    }),
-    [applications],
-  );
+  const counts = useMemo(() => {
+    const countStatus = (status: AgentApplicationStatus) =>
+      applications.filter((application) => application.status === status).length;
+    const pendingApplications = applications.filter(
+      (application) => application.status === 'pending',
+    );
+    const oldestPendingAt = pendingApplications.reduce<string | null>((oldest, application) => {
+      if (!oldest || application.submittedAt < oldest) return application.submittedAt;
+      return oldest;
+    }, null);
+    const recentCutoff = Date.now() - 14 * DAY_MS;
+    const recentApprovals = applications.reduce(
+      (total, application) =>
+        total +
+        application.events.filter(
+          (event) =>
+            event.action === 'approved' && new Date(event.createdAt).getTime() >= recentCutoff,
+        ).length,
+      0,
+    );
+    const active = countStatus('active');
+    const rejected = countStatus('rejected');
+    const suspended = countStatus('suspended');
+    const revoked = countStatus('revoked');
+    return {
+      all: applications.length,
+      pending: pendingApplications.length,
+      active,
+      rejected,
+      suspended,
+      revoked,
+      attention: rejected + suspended + revoked,
+      oldestPendingAt,
+      recentApprovals,
+    };
+  }, [applications]);
 
-  const visibleApplications = useMemo(
+  const visibleApplications = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return applications
+      .filter(
+        (application) =>
+          matchesFilter(application, filter) && matchesSearch(application, query),
+      )
+      .sort((first, second) => compareApplications(first, second, sort));
+  }, [applications, filter, search, sort]);
+
+  useEffect(() => {
+    if (loading) return;
+    setSelectedId((current) => {
+      if (current && visibleApplications.some((application) => application.id === current)) {
+        return current;
+      }
+      return visibleApplications[0]?.id ?? null;
+    });
+  }, [loading, visibleApplications]);
+
+  const activityFeed = useMemo<ActivityEntry[]>(
     () =>
-      filter === 'all'
-        ? applications
-        : applications.filter((application) => application.status === filter),
-    [applications, filter],
+      applications
+        .flatMap((application) =>
+          application.events.map((event) => ({
+            id: event.id,
+            applicationId: application.id,
+            applicationName: application.fullName,
+            action: event.action,
+            note: event.note,
+            createdAt: event.createdAt,
+            actorName: eventActorName(application, event, profileDirectory),
+          })),
+        )
+        .sort((first, second) => second.createdAt.localeCompare(first.createdAt)),
+    [applications, profileDirectory],
   );
 
-  const selectedApplication = applications.find((application) => application.id === selectedId) ?? null;
+  const activitySeries = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const start = new Date(today);
+    start.setDate(start.getDate() - 13);
+    const days: ActivityDay[] = Array.from({ length: 14 }, (_, index) => {
+      const date = new Date(start);
+      date.setDate(start.getDate() + index);
+      return {
+        key: localDateKey(date),
+        date,
+        label: new Intl.DateTimeFormat('en-PH', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+        }).format(date),
+        intake: 0,
+        decisions: 0,
+        showLabel: index === 0 || index === 4 || index === 8 || index === 13,
+      };
+    });
+    const buckets = new Map(days.map((day) => [day.key, day]));
+    for (const application of applications) {
+      for (const event of application.events) {
+        const bucket = buckets.get(localDateKey(new Date(event.createdAt)));
+        if (!bucket) continue;
+        if (isApplicantAction(event.action)) bucket.intake += 1;
+        else bucket.decisions += 1;
+      }
+    }
+    return {
+      days,
+      max: Math.max(1, ...days.flatMap((day) => [day.intake, day.decisions])),
+      intakeTotal: days.reduce((total, day) => total + day.intake, 0),
+      decisionTotal: days.reduce((total, day) => total + day.decisions, 0),
+    };
+  }, [applications]);
+
+  const selectedApplication =
+    applications.find((application) => application.id === selectedId) ?? null;
+  const selectedApplicant = selectedApplication
+    ? profileDirectory[selectedApplication.userId]
+    : undefined;
   const allowedActions = selectedApplication ? actionsForStatus(selectedApplication.status) : [];
   const isOwnApplication = Boolean(selectedApplication && selectedApplication.userId === user?.id);
   const config = selectedAction ? ACTION_CONFIG[selectedAction] : null;
+  const selectedReviewerName = selectedApplication?.reviewedBy
+    ? profileDirectory[selectedApplication.reviewedBy]?.name
+    : undefined;
+  const attentionParts = [
+    counts.rejected ? `${counts.rejected} changes` : '',
+    counts.suspended ? `${counts.suspended} suspended` : '',
+    counts.revoked ? `${counts.revoked} revoked` : '',
+  ].filter(Boolean);
+  const kpis: Array<{
+    label: string;
+    value: number;
+    hint: string;
+    icon: LucideIcon;
+    filter: FilterValue;
+  }> = [
+    {
+      label: 'Total applications',
+      value: counts.all,
+      hint: 'All advisor applications',
+      icon: FileText,
+      filter: 'all',
+    },
+    {
+      label: 'Under review',
+      value: counts.pending,
+      hint: counts.oldestPendingAt
+        ? `Oldest waiting ${waitingSince(counts.oldestPendingAt).label}`
+        : 'Queue is clear',
+      icon: Clock3,
+      filter: 'pending',
+    },
+    {
+      label: 'Active advisors',
+      value: counts.active,
+      hint: `${counts.recentApprovals} approved in last 14d`,
+      icon: BadgeCheck,
+      filter: 'active',
+    },
+    {
+      label: 'Needs follow-up',
+      value: counts.attention,
+      hint: attentionParts.length > 0 ? attentionParts.join(' · ') : 'Nothing flagged',
+      icon: ShieldAlert,
+      filter: 'attention',
+    },
+  ];
 
   const handleFilter = (value: FilterValue) => {
     setFilter(value);
-    const next =
-      value === 'all'
-        ? applications
-        : applications.filter((application) => application.status === value);
-    setSelectedId(next[0]?.id ?? null);
+  };
+
+  const handleActivitySelect = (entry: ActivityEntry) => {
+    setFilter('all');
+    setSearch('');
+    setSelectedId(entry.applicationId);
   };
 
   const handleConfirm = async () => {
@@ -304,7 +823,8 @@ export function AdminAgentApplications() {
     }
   };
 
-  const dangerAction = selectedAction === 'reject' || selectedAction === 'suspend' || selectedAction === 'revoke';
+  const dangerAction =
+    selectedAction === 'reject' || selectedAction === 'suspend' || selectedAction === 'revoke';
 
   return (
     <>
@@ -367,25 +887,26 @@ export function AdminAgentApplications() {
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              { label: 'Total applications', value: counts.total },
-              { label: 'Under review', value: counts.pending },
-              { label: 'Active advisors', value: counts.active },
-              { label: 'Needs follow-up', value: counts.attention },
-            ].map((stat) => (
-              <div
-                className="rounded-2xl border border-outline-variant bg-surface px-4 py-3"
-                key={stat.label}
-              >
-                <p className="font-display text-headline-md leading-none text-on-surface">
-                  {stat.value}
-                </p>
-                <p className="mt-1.5 text-label-sm font-bold uppercase text-on-surface-variant">
-                  {stat.label}
-                </p>
-              </div>
-            ))}
+          <div className="mt-6 grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {kpis.map((kpi) => (
+                <KpiCard
+                  active={filter === kpi.filter}
+                  hint={kpi.hint}
+                  icon={kpi.icon}
+                  key={kpi.label}
+                  label={kpi.label}
+                  onClick={() => handleFilter(kpi.filter)}
+                  value={kpi.value}
+                />
+              ))}
+            </div>
+            <ActivityChart
+              days={activitySeries.days}
+              decisionTotal={activitySeries.decisionTotal}
+              intakeTotal={activitySeries.intakeTotal}
+              max={activitySeries.max}
+            />
           </div>
         </div>
       </section>
@@ -416,50 +937,97 @@ export function AdminAgentApplications() {
             </Button>
           </section>
         ) : (
-          <div className="grid items-start gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
+          <div className="grid items-start gap-5 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[340px_minmax(0,1fr)_300px]">
             <section className="surface overflow-hidden rounded-2xl">
-              <div className="flex flex-wrap gap-1.5 border-b border-outline-variant px-3 py-2.5">
-                {FILTERS.map((item) => {
-                  const active = filter === item.value;
-                  const count =
-                    item.value === 'all'
-                      ? applications.length
-                      : applications.filter((application) => application.status === item.value)
-                          .length;
-                  return (
+              <div className="space-y-2.5 border-b border-outline-variant p-3">
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant"
+                    strokeWidth={1.8}
+                  />
+                  <input
+                    aria-label="Search applications"
+                    className="h-10 w-full rounded-xl border border-outline-variant bg-surface pl-9 pr-9 text-label-md text-on-surface placeholder:text-on-surface-variant/70 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-search-cancel-button]:hidden"
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search name, email, area, licence…"
+                    type="search"
+                    value={search}
+                  />
+                  {search ? (
                     <button
-                      aria-pressed={active}
-                      className={cn(
-                        'shrink-0 rounded-full px-3 py-1.5 text-label-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
-                        active
-                          ? 'bg-primary text-on-primary'
-                          : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
-                      )}
-                      key={item.value}
-                      onClick={() => handleFilter(item.value)}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      onClick={() => setSearch('')}
                       type="button"
                     >
-                      {item.label} ({count})
+                      <X className="size-3.5" strokeWidth={2} />
                     </button>
-                  );
-                })}
+                  ) : null}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {FILTERS.map((item) => {
+                    const active = filter === item.value;
+                    return (
+                      <button
+                        aria-pressed={active}
+                        className={cn(
+                          'shrink-0 rounded-full px-3 py-1.5 text-label-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                          active
+                            ? 'bg-primary text-on-primary'
+                            : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
+                        )}
+                        key={item.value}
+                        onClick={() => handleFilter(item.value)}
+                        type="button"
+                      >
+                        {item.label} ({counts[item.value]})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-label-sm text-on-surface-variant">
+                  <span aria-live="polite">
+                    {visibleApplications.length} of {applications.length} shown
+                  </span>
+                  <label className="flex items-center gap-1.5">
+                    <span className="font-bold uppercase">Sort</span>
+                    <select
+                      aria-label="Sort applications"
+                      className="h-8 rounded-lg border border-outline-variant bg-surface px-2 text-label-sm font-semibold text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      onChange={(event) => setSort(event.target.value as SortValue)}
+                      value={sort}
+                    >
+                      {SORT_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
               </div>
 
               {visibleApplications.length === 0 ? (
                 <div className="p-5">
                   <p className="font-display text-headline-sm text-on-surface">
-                    No applications here yet.
+                    {search.trim() ? 'No matching applications.' : 'No applications here yet.'}
                   </p>
                   <p className="mt-1.5 text-body-md leading-relaxed text-on-surface-variant">
-                    {applications.length === 0
-                      ? 'When a buyer submits an advisor application, it will appear in this queue.'
-                      : 'No applications match this filter. Try another status or refresh the list.'}
+                    {search.trim()
+                      ? `No applications match “${search.trim()}”. Try another search or clear it.`
+                      : applications.length === 0
+                        ? 'When a buyer submits an advisor application, it will appear in this queue.'
+                        : 'No applications match this filter. Try another status or refresh the list.'}
                   </p>
                 </div>
               ) : (
                 <div className="divide-y divide-outline-variant">
                   {visibleApplications.map((application) => {
                     const selected = application.id === selectedId;
+                    const waiting = waitingSince(application.submittedAt);
+                    const applicant = profileDirectory[application.userId];
                     return (
                       <button
                         aria-pressed={selected}
@@ -471,9 +1039,13 @@ export function AdminAgentApplications() {
                         onClick={() => setSelectedId(application.id)}
                         type="button"
                       >
-                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-container text-label-md font-bold text-primary">
-                          {initials(application.fullName)}
-                        </span>
+                        <UserAvatar
+                          loading="lazy"
+                          name={application.fullName}
+                          size="xs"
+                          src={avatarPublicUrl(applicant?.avatarPath)}
+                          tone={applicant?.avatarTone ?? 'forest'}
+                        />
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-start justify-between gap-1.5">
                             <span className="min-w-0 flex-1 truncate text-label-lg font-semibold text-on-surface">
@@ -488,8 +1060,38 @@ export function AdminAgentApplications() {
                             {application.serviceArea} · {application.experienceYears}{' '}
                             {application.experienceYears === 1 ? 'year' : 'years'}
                           </span>
-                          <span className="mt-0.5 block text-label-sm text-on-surface-variant">
-                            Submitted {formatApplicationTimestamp(application.submittedAt)}
+                          <span className="mt-1.5 flex flex-wrap gap-1">
+                            {application.specialties.slice(0, 2).map((specialty) => (
+                              <span
+                                className="rounded-full bg-surface-container px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant"
+                                key={specialty}
+                              >
+                                {specialty}
+                              </span>
+                            ))}
+                            {application.specialties.length > 2 ? (
+                              <span className="rounded-full bg-surface-container px-2 py-0.5 text-[10px] font-semibold text-on-surface-variant">
+                                +{application.specialties.length - 2}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                            {application.status === 'pending' ? (
+                              <span
+                                className={cn(
+                                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-label-sm font-semibold',
+                                  waiting.urgent
+                                    ? 'border-error/25 bg-error-container text-on-error-container'
+                                    : 'border-outline-variant bg-surface text-on-surface-variant',
+                                )}
+                              >
+                                <Clock3 className="size-3" strokeWidth={1.9} />
+                                Waiting {waiting.label}
+                              </span>
+                            ) : null}
+                            <span className="text-label-sm text-on-surface-variant">
+                              Submitted {formatApplicationTimestamp(application.submittedAt)}
+                            </span>
                           </span>
                         </span>
                       </button>
@@ -504,9 +1106,12 @@ export function AdminAgentApplications() {
                 <section className="surface overflow-hidden rounded-2xl">
                   <div className="flex flex-col gap-3 border-b border-outline-variant p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
                     <div className="flex min-w-0 items-start gap-3.5">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary-container text-label-lg font-bold text-primary">
-                        {initials(selectedApplication.fullName)}
-                      </span>
+                      <UserAvatar
+                        name={selectedApplication.fullName}
+                        size="sm"
+                        src={avatarPublicUrl(selectedApplicant?.avatarPath)}
+                        tone={selectedApplicant?.avatarTone ?? 'forest'}
+                      />
                       <div className="min-w-0">
                         <p className="eyebrow text-on-surface-variant">Applicant</p>
                         <h2 className="mt-1 font-display text-headline-md leading-tight text-on-surface">
@@ -525,6 +1130,7 @@ export function AdminAgentApplications() {
                       {selectedApplication.reviewedAt ? (
                         <p className="text-label-sm text-on-surface-variant">
                           Last reviewed {formatApplicationTimestamp(selectedApplication.reviewedAt)}
+                          {selectedReviewerName ? ` by ${selectedReviewerName}` : ''}
                         </p>
                       ) : null}
                     </div>
@@ -564,7 +1170,8 @@ export function AdminAgentApplications() {
                           {allowedActions.map((action) => {
                             const actionConfig = ACTION_CONFIG[action];
                             const Icon = actionConfig.icon;
-                            const danger = action === 'reject' || action === 'suspend' || action === 'revoke';
+                            const danger =
+                              action === 'reject' || action === 'suspend' || action === 'revoke';
                             const active = selectedAction === action;
                             return (
                               <button
@@ -716,29 +1323,47 @@ export function AdminAgentApplications() {
                       <div className="border-t border-outline-variant pt-5">
                         <p className="eyebrow text-on-surface-variant">Application history</p>
                         <ol className="mt-3 space-y-3">
-                          {selectedApplication.events.map((event) => (
-                            <li className="flex items-start gap-3" key={event.id}>
-                              <span className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                                  <p className="text-label-md font-bold text-on-surface">
-                                    {AGENT_APPLICATION_EVENT_LABELS[event.action]}
+                          {selectedApplication.events.map((event) => {
+                            const EventIcon = EVENT_ACTION_ICONS[event.action];
+                            const actorName = eventActorName(
+                              selectedApplication,
+                              event,
+                              profileDirectory,
+                            );
+                            return (
+                              <li className="flex items-start gap-3" key={event.id}>
+                                <span
+                                  className={cn(
+                                    'mt-0.5 grid size-7 shrink-0 place-items-center rounded-full',
+                                    EVENT_ACTION_TONES[event.action],
+                                  )}
+                                >
+                                  <EventIcon className="size-3.5" strokeWidth={2} />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                                    <p className="text-label-md font-bold text-on-surface">
+                                      {AGENT_APPLICATION_EVENT_LABELS[event.action]}
+                                    </p>
+                                    <time
+                                      className="text-label-sm text-on-surface-variant"
+                                      dateTime={event.createdAt}
+                                    >
+                                      {formatApplicationTimestamp(event.createdAt)}
+                                    </time>
+                                  </div>
+                                  <p className="mt-0.5 text-label-sm text-on-surface-variant">
+                                    {eventActorPrefix(event.action)} {actorName}
                                   </p>
-                                  <time
-                                    className="text-label-sm text-on-surface-variant"
-                                    dateTime={event.createdAt}
-                                  >
-                                    {formatApplicationTimestamp(event.createdAt)}
-                                  </time>
+                                  {event.note ? (
+                                    <p className="mt-1 text-label-md leading-relaxed text-on-surface-variant">
+                                      {event.note}
+                                    </p>
+                                  ) : null}
                                 </div>
-                                {event.note ? (
-                                  <p className="mt-1 text-label-md leading-relaxed text-on-surface-variant">
-                                    {event.note}
-                                  </p>
-                                ) : null}
-                              </div>
-                            </li>
-                          ))}
+                              </li>
+                            );
+                          })}
                         </ol>
                       </div>
                     ) : null}
@@ -759,6 +1384,13 @@ export function AdminAgentApplications() {
                 </section>
               )}
             </div>
+
+            <ActivityRail
+              entries={activityFeed.slice(0, ACTIVITY_LIMIT)}
+              onSelect={handleActivitySelect}
+              selectedId={selectedId}
+              totalEvents={activityFeed.length}
+            />
           </div>
         )}
       </div>

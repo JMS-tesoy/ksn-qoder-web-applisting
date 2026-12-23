@@ -27,6 +27,12 @@ const FALLBACKS: Record<AuthErrorContext, string> = {
 const STRONG_PASSWORD_MESSAGE =
   'Choose a stronger password with at least 10 characters, including upper- and lowercase letters, a number, and a symbol.';
 
+export function accountSwitchMessage(signedInEmail: string | null) {
+  return signedInEmail
+    ? `You're already signed in as ${signedInEmail} in this browser. Sign out first to switch accounts.`
+    : "You're already signed in to another account in this browser. Sign out first to switch accounts.";
+}
+
 export function authErrorMessage(error: unknown, context: AuthErrorContext = 'signin') {
   const message = errorMessage(error, '').trim();
   const fallback = FALLBACKS[context];

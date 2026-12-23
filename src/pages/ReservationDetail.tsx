@@ -24,7 +24,7 @@ import {
 } from '../lib/reservations';
 import { cn, formatArea, formatDate, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
-import { useReservations } from '../context/ReservationsContext';
+import { reservationErrorMessage, useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
@@ -50,9 +50,11 @@ const DOCUMENTS = [
 export function ReservationDetail() {
   const { listings } = useListings();
   const { reference } = useParams();
-  const { reservationByReference, advanceReservation, cancelReservation } = useReservations();
+  const { reservationByReference, advanceReservation, cancelReservation, loading } =
+    useReservations();
   const { showToast } = useToast();
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [busy, setBusy] = useState<'advance' | 'cancel' | null>(null);
 
   const reservation = reference ? reservationByReference(reference) : undefined;
   const listing = reservation
@@ -62,6 +64,13 @@ export function ReservationDetail() {
   usePageTitle(reservation ? `Reservation ${reservation.reference}` : 'Reservation not found');
 
   if (!reservation || !listing) {
+    if (loading) {
+      return (
+        <div className="container-wide py-16 sm:py-24">
+          <p className="text-body-md text-on-surface-variant ">Loading your reservation...</p>
+        </div>
+      );
+    }
     return (
       <div className="container-wide py-16 sm:py-24">
         <EmptyState
@@ -71,7 +80,7 @@ export function ReservationDetail() {
               <ArrowUpRight className="size-4" strokeWidth={1.8} />
             </Link>
           }
-          description="This reservation may no longer exist in this browsing session. Reservations reset when the tab is refreshed."
+          description="This reservation may not belong to your account, or it may have been removed."
           eyebrow="Tracker unavailable"
           title="We could not find that reservation."
         />
@@ -99,18 +108,33 @@ export function ReservationDetail() {
 
   const documentDone = (from: number) => !cancelled && currentIndex >= from;
 
-  const handleAdvance = () => {
-    const advanced = advanceReservation(reservation.reference);
-    if (!advanced) return;
-    const label =
-      RESERVATION_STAGES.find((stage) => stage.value === advanced.status)?.label ?? 'next stage';
-    showToast(`Tracker updated — now at ${label}.`);
+  const handleAdvance = async () => {
+    if (busy) return;
+    setBusy('advance');
+    try {
+      const advanced = await advanceReservation(reservation.reference);
+      const label =
+        RESERVATION_STAGES.find((stage) => stage.value === advanced.status)?.label ?? 'next stage';
+      showToast(`Tracker updated — now at ${label}.`);
+    } catch (error) {
+      showToast(reservationErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const handleCancel = () => {
-    cancelReservation(reservation.reference);
-    setCancelOpen(false);
-    showToast('Demo reservation released for this session. No real refund is processed.', 'info');
+  const handleCancel = async () => {
+    if (busy) return;
+    setBusy('cancel');
+    try {
+      await cancelReservation(reservation.reference);
+      setCancelOpen(false);
+      showToast('Reservation released. No real refund is processed.', 'info');
+    } catch (error) {
+      showToast(reservationErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -154,8 +178,8 @@ export function ReservationDetail() {
                   This reservation was released.
                 </p>
                 <p className="mt-0.5 text-label-md leading-relaxed text-on-surface-variant ">
-                  The {formatPeso(reservation.fee)} fee is refunded to your original payment
-                  method within 7 business days. The parcel is back on the market.
+                  The parcel is back on the market. No real payment was processed, so no refund is
+                  needed in this prototype.
                 </p>
               </div>
             </div>
@@ -422,7 +446,7 @@ export function ReservationDetail() {
                       <div className="min-w-0 flex-1">
                         <p className="text-body-md font-bold text-on-surface ">KSN advisory desk</p>
                         <p className="mt-0.5 truncate text-label-sm text-on-surface-variant ">
-                          Demo desk — no advisor assigned
+                          No advisor assigned
                         </p>
                       </div>
                     </>
@@ -439,12 +463,18 @@ export function ReservationDetail() {
                   </Link>
                   {!closed && (
                     <>
-                      <Button className="w-full" onClick={handleAdvance} variant="ghost">
+                      <Button
+                        className="w-full"
+                        disabled={busy !== null}
+                        onClick={() => void handleAdvance()}
+                        variant="ghost"
+                      >
                         <Sparkles className="size-3.5" strokeWidth={1.9} />
-                        Simulate advisor update
+                        {busy === 'advance' ? 'Updating...' : 'Simulate advisor update'}
                       </Button>
                       <Button
                         className="w-full border-secondary/40 text-tertiary hover:bg-tertiary hover:text-on-tertiary "
+                        disabled={busy !== null}
                         onClick={() => setCancelOpen(true)}
                         variant="outline"
                       >
@@ -475,15 +505,15 @@ export function ReservationDetail() {
             Cancel reservation?
           </h2>
           <p className="mt-2.5 text-body-md leading-relaxed text-on-surface-variant ">
-            {listing.title} will return to the public listings. The {formatPeso(reservation.fee)}{' '}
-            fee is refunded to your original payment method within 7 business days.
+            {listing.title} will return to the public listings. No real payment was processed,
+            so no refund is needed in this prototype.
           </p>
           <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
             <Button onClick={() => setCancelOpen(false)} type="button" variant="outline">
               Keep reservation
             </Button>
-            <Button onClick={handleCancel} type="button" variant="clay">
-              Yes, cancel
+            <Button disabled={busy !== null} onClick={() => void handleCancel()} type="button" variant="clay">
+              {busy === 'cancel' ? 'Cancelling...' : 'Yes, cancel'}
             </Button>
           </div>
         </div>

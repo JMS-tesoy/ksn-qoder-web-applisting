@@ -4,7 +4,11 @@ import type { AgentListing, PropertyType } from '../types';
 import { CITY_LIST, PROPERTY_TYPES } from '../lib/filters';
 import { cn } from '../lib/utils';
 import { imageSrcSet } from '../lib/images';
-import { useAgentListings, type AgentListingInput } from '../context/AgentListingsContext';
+import {
+  agentListingErrorMessage,
+  useAgentListings,
+  type AgentListingInput,
+} from '../context/AgentListingsContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from './Button';
 import { fieldClass, labelClass, textareaClass } from './FormStyles';
@@ -62,6 +66,7 @@ export function ListingEditor({
   const { createListing, updateListing } = useAgentListings();
   const { showToast } = useToast();
   const [form, setForm] = useState<EditorForm>(EMPTY_FORM);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -111,25 +116,32 @@ export function ListingEditor({
     image: form.image,
   });
 
-  const save = (status: 'active' | 'draft' | 'edit') => {
-    if (!valid) return;
-    if (listing) {
-      updateListing(listing.id, toInput());
-      showToast(`${form.title.trim()} updated.`);
-    } else {
-      const created = createListing(toInput(), status === 'draft' ? 'draft' : 'active');
-      showToast(
-        status === 'draft'
-          ? `Draft saved as ${created.id}.`
-          : `${created.title} is now live in your workspace.`,
-      );
+  const save = async (status: 'active' | 'draft' | 'edit') => {
+    if (!valid || saving) return;
+    setSaving(true);
+    try {
+      if (listing) {
+        await updateListing(listing.id, toInput());
+        showToast(`${form.title.trim()} updated.`);
+      } else {
+        const created = await createListing(toInput(), status === 'draft' ? 'draft' : 'active');
+        showToast(
+          status === 'draft'
+            ? `Draft saved as ${created.id}.`
+            : `${created.title} is now live in your workspace.`,
+        );
+      }
+      onClose();
+    } catch (error) {
+      showToast(agentListingErrorMessage(error), 'info');
+    } finally {
+      setSaving(false);
     }
-    onClose();
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (listing) save('edit');
+    if (listing) void save('edit');
   };
 
   const imageChoices =
@@ -354,34 +366,34 @@ export function ListingEditor({
         )}
 
         <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-5  sm:flex-row sm:justify-between">
-          <Button onClick={onClose} type="button" variant="ghost">
+          <Button disabled={saving} onClick={onClose} type="button" variant="ghost">
             Cancel
           </Button>
           <div className="flex flex-col-reverse gap-2.5 sm:flex-row">
             {!listing && (
               <Button
-                disabled={!valid}
-                onClick={() => save('draft')}
+                disabled={!valid || saving}
+                onClick={() => void save('draft')}
                 type="button"
                 variant="outline"
               >
-                Save as draft
+                {saving ? 'Saving...' : 'Save as draft'}
               </Button>
             )}
             {listing ? (
-              <Button disabled={!valid} type="submit">
-                Save changes
+              <Button disabled={!valid || saving} type="submit">
+                {saving ? 'Saving...' : 'Save changes'}
               </Button>
             ) : (
-              <Button disabled={!valid} onClick={() => save('active')} type="button">
-                Publish listing
+              <Button disabled={!valid || saving} onClick={() => void save('active')} type="button">
+                {saving ? 'Publishing...' : 'Publish listing'}
               </Button>
             )}
           </div>
         </div>
 
         <p className="mt-3 text-center text-label-sm leading-relaxed text-on-surface-variant ">
-          Prototype workspace — saves live in this browser session and do not alter the public catalog.
+          Listings are saved to your account — published parcels appear in the public catalog.
         </p>
       </form>
     </Modal>

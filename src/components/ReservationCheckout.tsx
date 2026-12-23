@@ -17,7 +17,7 @@ import { PAYMENT_METHODS, RESERVATION_FEE } from '../lib/reservations';
 import { normalizePhone, PHONE_HINT, phoneError } from '../lib/phone';
 import { cn, formatPeso, listingLocation } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
-import { useReservations } from '../context/ReservationsContext';
+import { reservationErrorMessage, useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from './Button';
 import { fieldClass, labelClass } from './FormStyles';
@@ -46,6 +46,7 @@ export function ReservationCheckout({
   const { createReservation } = useReservations();
   const { showToast } = useToast();
   const [step, setStep] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>('bank');
   const [agreed, setAgreed] = useState(false);
   const [contact, setContact] = useState({
@@ -69,20 +70,27 @@ export function ReservationCheckout({
     setContact((current) => ({ ...current, [field]: value }));
   };
 
-  const confirm = () => {
-    if (!user) return;
-    const reservation = createReservation({
-      listingId: listing.id,
-      method,
-      buyer: {
-        name: contact.name.trim(),
-        email: contact.email.trim(),
-        phone: normalizePhone(contact.phone) ?? contact.phone.trim(),
-      },
-    });
-    onClose();
-    showToast(`Reservation ${reservation.reference} confirmed.`);
-    navigate(`/reservations/${reservation.reference}`);
+  const confirm = async () => {
+    if (!user || submitting) return;
+    setSubmitting(true);
+    try {
+      const reservation = await createReservation({
+        listingId: listing.id,
+        method,
+        buyer: {
+          name: contact.name.trim(),
+          email: contact.email.trim(),
+          phone: normalizePhone(contact.phone) ?? contact.phone.trim(),
+        },
+      });
+      onClose();
+      showToast(`Reservation ${reservation.reference} saved to your account.`);
+      navigate(`/reservations/${reservation.reference}`);
+    } catch (error) {
+      showToast(reservationErrorMessage(error), 'info');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -95,7 +103,7 @@ export function ReservationCheckout({
       setStep(3);
       return;
     }
-    if (agreed) confirm();
+    if (agreed) void confirm();
   };
 
   const methodLabel = PAYMENT_METHODS.find((option) => option.value === method)?.label ?? method;
@@ -156,7 +164,7 @@ export function ReservationCheckout({
           </div>
 
           <p className="mt-4 text-center text-label-sm leading-relaxed text-on-surface-variant ">
-            Prototype sign-in — nothing is stored, sent, or verified.
+            Secure sign-in — your account is protected by KSN.
           </p>
         </div>
       </Modal>
@@ -382,7 +390,7 @@ export function ReservationCheckout({
 
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container/60 px-3.5 py-2.5 text-label-sm text-on-surface-variant ">
               <CalendarClock className="size-3.5 shrink-0 text-primary " strokeWidth={1.9} />
-              In a real reservation, the parcel would be held for 30 days while documents are checked.
+              The parcel is held for 30 days while documents are checked.
             </div>
 
             <label className="mt-4 flex items-start gap-2.5 text-label-md leading-relaxed text-on-surface-variant ">
@@ -393,8 +401,7 @@ export function ReservationCheckout({
                 type="checkbox"
               />
               <span>
-                I understand this is a prototype — no payment is processed and no real reservation
-                is created.
+                I understand this is a prototype — no payment is processed.
               </span>
             </label>
           </div>
@@ -402,12 +409,17 @@ export function ReservationCheckout({
 
         <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-outline-variant pt-5  sm:flex-row sm:justify-between">
           {step > 1 ? (
-            <Button onClick={() => setStep((current) => current - 1)} type="button" variant="ghost">
+            <Button
+              disabled={submitting}
+              onClick={() => setStep((current) => current - 1)}
+              type="button"
+              variant="ghost"
+            >
               <ArrowLeft className="size-3.5" strokeWidth={2} />
               Back
             </Button>
           ) : (
-            <Button onClick={onClose} type="button" variant="ghost">
+            <Button disabled={submitting} onClick={onClose} type="button" variant="ghost">
               Cancel
             </Button>
           )}
@@ -417,15 +429,17 @@ export function ReservationCheckout({
               <ArrowRight className="size-3.5" strokeWidth={2} />
             </Button>
           ) : (
-            <Button disabled={!agreed} type="submit">
+            <Button disabled={!agreed || submitting} type="submit">
               <ShieldCheck className="size-3.5" strokeWidth={2} />
-              Confirm reservation · {formatPeso(RESERVATION_FEE)}
+              {submitting
+                ? 'Creating reservation...'
+                : `Confirm reservation · ${formatPeso(RESERVATION_FEE)}`}
             </Button>
           )}
         </div>
 
         <p className="mt-3 text-center text-label-sm leading-relaxed text-on-surface-variant ">
-          Prototype only — no payment is processed and reservations reset when you refresh.
+          Prototype only — your reservation is saved to your account and no payment is processed.
         </p>
       </form>
     </Modal>

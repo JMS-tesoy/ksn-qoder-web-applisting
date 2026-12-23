@@ -17,7 +17,7 @@ import { offerTermsLabel } from '../lib/offers';
 import { usePageTitle } from '../lib/usePageTitle';
 import { formatDate, formatPeso, cn, listingLocation } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
-import { useOffers } from '../context/OffersContext';
+import { offerErrorMessage, useOffers } from '../context/OffersContext';
 import { useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
@@ -31,14 +31,21 @@ import { ReservationCheckout } from '../components/ReservationCheckout';
 export function OfferDetail() {
   const { listings } = useListings();
   const { reference } = useParams();
-  const { offerByReference, withdrawOffer, simulateAdvisorReview, respondToCounter } = useOffers();
-  const { reservations } = useReservations();
+  const {
+    offerByReference,
+    withdrawOffer,
+    simulateAdvisorReview,
+    respondToCounter,
+    loading,
+  } = useOffers();
+  const { reservations, loading: reservationsLoading } = useReservations();
   const { showToast } = useToast();
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [busy, setBusy] = useState<'simulate' | 'respond' | 'withdraw' | null>(null);
 
   const offer = reference ? offerByReference(reference) : undefined;
   const listing = offer ? listings.find((item) => item.id === offer.listingId) : undefined;
@@ -55,13 +62,21 @@ export function OfferDetail() {
 
   useEffect(() => {
     if (!offer || !listing || !user || searchParams.get('reserve') !== '1') return;
+    if (reservationsLoading) return;
     if (!reservation) setCheckoutOpen(true);
     const next = new URLSearchParams(searchParams);
     next.delete('reserve');
     setSearchParams(next, { replace: true });
-  }, [listing, offer, reservation, searchParams, setSearchParams, user]);
+  }, [listing, offer, reservation, reservationsLoading, searchParams, setSearchParams, user]);
 
   if (!offer || !listing) {
+    if (loading) {
+      return (
+        <div className="container-wide py-16 sm:py-24">
+          <p className="text-body-md text-on-surface-variant ">Loading your offer...</p>
+        </div>
+      );
+    }
     return (
       <div className="container-wide py-16 sm:py-24">
         <EmptyState
@@ -71,7 +86,7 @@ export function OfferDetail() {
               <ArrowUpRight className="size-4" strokeWidth={1.8} />
             </Link>
           }
-          description="This offer may no longer exist in this browsing session. Offers reset when the tab is refreshed."
+          description="This offer may not belong to your account, or it may have been removed."
           eyebrow="Offer unavailable"
           title="We could not find that offer."
         />
@@ -83,28 +98,50 @@ export function OfferDetail() {
   const askingPercent = listing.price ? Math.round((offer.amount / listing.price) * 100) : 0;
   const counter = offer.status === 'countered' ? (offer.counterAmount ?? 0) : null;
 
-  const handleSimulate = () => {
-    const countered = simulateAdvisorReview(offer.reference);
-    if (countered?.counterAmount) {
-      showToast(`Demo seller counter at ${formatPeso(countered.counterAmount)}.`);
+  const handleSimulate = async () => {
+    if (busy) return;
+    setBusy('simulate');
+    try {
+      const countered = await simulateAdvisorReview(offer.reference);
+      if (countered.counterAmount) {
+        showToast(`Simulated seller counter at ${formatPeso(countered.counterAmount)}.`);
+      }
+    } catch (error) {
+      showToast(offerErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
     }
   };
 
-  const handleRespond = (accept: boolean) => {
-    const responded = respondToCounter(offer.reference, accept);
-    if (responded) {
+  const handleRespond = async (accept: boolean) => {
+    if (busy) return;
+    setBusy('respond');
+    try {
+      await respondToCounter(offer.reference, accept);
       showToast(
         accept
-          ? 'Demo — counteroffer accepted for this session. No real seller or advisor is notified.'
-          : 'Demo — counteroffer declined for this session. No real seller is notified.',
+          ? 'Counteroffer accepted. Your offer is now accepted.'
+          : 'Counteroffer declined. The offer is closed.',
       );
+    } catch (error) {
+      showToast(offerErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
     }
   };
 
-  const handleWithdraw = () => {
-    withdrawOffer(offer.reference);
-    setWithdrawOpen(false);
-    showToast('Demo offer withdrawn. The parcel is open to other buyers in this prototype.', 'info');
+  const handleWithdraw = async () => {
+    if (busy) return;
+    setBusy('withdraw');
+    try {
+      await withdrawOffer(offer.reference);
+      setWithdrawOpen(false);
+      showToast('Offer withdrawn. The parcel is open to other buyers.', 'info');
+    } catch (error) {
+      showToast(offerErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -145,11 +182,11 @@ export function OfferDetail() {
               <Sparkles className="mt-0.5 size-4 shrink-0 text-primary " strokeWidth={2} />
               <div>
                 <p className="text-body-md font-bold text-primary ">
-                  Demo outcome — offer accepted for this session.
+                  Offer accepted.
                 </p>
                 <p className="mt-1 text-label-md leading-relaxed text-on-surface-variant ">
-                  No real seller or advisor was involved. You can preview the reservation flow, or
-                  message the demo desk to see a simulated reply.
+                  The negotiation is saved to your account. You can reserve the lot next, or
+                  message your advisor to arrange next steps.
                 </p>
               </div>
             </div>
@@ -202,10 +239,15 @@ export function OfferDetail() {
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    <Button onClick={() => handleRespond(true)} size="md">
+                    <Button disabled={busy !== null} onClick={() => void handleRespond(true)} size="md">
                       Accept counter
                     </Button>
-                    <Button onClick={() => handleRespond(false)} size="md" variant="outline">
+                    <Button
+                      disabled={busy !== null}
+                      onClick={() => void handleRespond(false)}
+                      size="md"
+                      variant="outline"
+                    >
                       Decline
                     </Button>
                   </div>
@@ -264,10 +306,15 @@ export function OfferDetail() {
             {offer.status === 'submitted' && (
               <div className="flex flex-col gap-2 border-t border-outline-variant px-5 py-3.5  sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-label-sm leading-relaxed text-on-surface-variant ">
-                  Demo control — move this offer forward to see the seller respond.
+                  Prototype control — record the seller&apos;s simulated response to this offer.
                 </p>
-                <Button onClick={handleSimulate} size="sm" variant="outline">
-                  Simulate advisor review
+                <Button
+                  disabled={busy !== null}
+                  onClick={() => void handleSimulate()}
+                  size="sm"
+                  variant="outline"
+                >
+                  {busy === 'simulate' ? 'Recording...' : 'Simulate seller response'}
                 </Button>
               </div>
             )}
@@ -328,7 +375,7 @@ export function OfferDetail() {
                   <div className="min-w-0">
                     <p className="text-body-md font-bold text-on-surface ">KSN advisory desk</p>
                     <p className="mt-0.5 text-label-md text-on-surface-variant ">
-                      Prototype desk — inquiries stay in this browser
+                      KSN advisory desk
                     </p>
                     <p className="text-label-sm text-on-surface-variant ">
                       Replies are simulated
@@ -394,8 +441,8 @@ export function OfferDetail() {
           </section>
 
           <p className="px-1 text-label-sm leading-relaxed text-on-surface-variant ">
-            Offers are session-only. Nothing is sent to a real seller and figures reset when the
-            tab is refreshed.
+            Offers are saved to your account. In this prototype, seller responses are simulated
+            and no real seller is notified.
           </p>
         </aside>
       </div>
@@ -407,15 +454,20 @@ export function OfferDetail() {
             Take {offer.reference} off the table?
           </h2>
           <p className="mt-2 text-body-md leading-relaxed text-on-surface-variant ">
-            The seller will be notified and the parcel stays open to other buyers. This cannot be
-            undone in this session.
+            Your offer is withdrawn and the parcel stays open to other buyers. This cannot be
+            undone.
           </p>
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button className="w-full sm:w-auto" onClick={() => setWithdrawOpen(false)} variant="outline">
               Keep offer
             </Button>
-            <Button className="w-full sm:w-auto" onClick={handleWithdraw} variant="clay">
-              Withdraw offer
+            <Button
+              className="w-full sm:w-auto"
+              disabled={busy !== null}
+              onClick={() => void handleWithdraw()}
+              variant="clay"
+            >
+              {busy === 'withdraw' ? 'Withdrawing...' : 'Withdraw offer'}
             </Button>
           </div>
         </div>

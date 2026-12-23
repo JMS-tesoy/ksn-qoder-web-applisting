@@ -21,7 +21,7 @@ import {
 } from '../lib/leads';
 import { cn, formatRelativeTime, pluralize } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
-import { useLeads } from '../context/LeadsContext';
+import { leadErrorMessage, useLeads } from '../context/LeadsContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
 import { AgentSectionNav } from '../components/AgentSectionNav';
@@ -60,6 +60,7 @@ export function AgentLeads() {
   const { showToast } = useToast();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const [busy, setBusy] = useState<string | null>(null);
 
   const listingById = useMemo(
     () => new Map(listings.map((listing) => [listing.id, listing])),
@@ -80,21 +81,36 @@ export function AgentLeads() {
     );
   }, [leads, statusFilter, sourceFilter]);
 
-  const handleAdvance = (lead: Lead) => {
+  const handleAdvance = async (lead: Lead) => {
     const next = LEAD_STATUS_FLOW[lead.status];
-    if (!next) return;
-    updateLeadStatus(lead.id, next);
-    showToast(
-      next === 'closed'
-        ? `${lead.name} closed out of the pipeline.`
-        : `${lead.name} moved to ${LEAD_STATUS_META[next].label.toLowerCase()}.`,
-    );
+    if (!next || busy) return;
+    setBusy(lead.id);
+    try {
+      await updateLeadStatus(lead.id, next);
+      showToast(
+        next === 'closed'
+          ? `${lead.name} closed out of the pipeline.`
+          : `${lead.name} moved to ${LEAD_STATUS_META[next].label.toLowerCase()}.`,
+      );
+    } catch (error) {
+      showToast(leadErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const handleSimulate = () => {
-    const lead = simulateLead();
-    const listing = listingById.get(lead.listingId);
-    showToast(`New lead: ${lead.name}${listing ? ` · ${listing.title}` : ''}.`);
+  const handleSimulate = async () => {
+    if (busy) return;
+    setBusy('new');
+    try {
+      const lead = await simulateLead();
+      const listing = listingById.get(lead.listingId);
+      showToast(`New lead: ${lead.name}${listing ? ` · ${listing.title}` : ''}.`);
+    } catch (error) {
+      showToast(leadErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
   const resetFilters = () => {
@@ -122,9 +138,9 @@ export function AgentLeads() {
             <Inbox className="size-3.5 text-primary " strokeWidth={1.9} />
             {statusCounts.new} new
           </span>
-          <Button onClick={handleSimulate} variant="outline">
+          <Button disabled={busy !== null} onClick={() => void handleSimulate()} variant="outline">
             <UserPlus className="size-3.5" strokeWidth={1.9} />
-            Simulate new lead
+            {busy === 'new' ? 'Adding lead...' : 'Simulate new lead'}
           </Button>
         </div>
       </div>
@@ -208,10 +224,11 @@ export function AgentLeads() {
           <ul className="mt-4 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low ">
             {visible.map((lead, index) => (
               <LeadRow
+                busy={busy === lead.id}
                 key={lead.id}
                 lead={lead}
                 listing={listingById.get(lead.listingId)}
-                onAdvance={handleAdvance}
+                onAdvance={(item) => void handleAdvance(item)}
                 tone={AVATAR_TONES[index % AVATAR_TONES.length]}
               />
             ))}
@@ -220,8 +237,8 @@ export function AgentLeads() {
       </section>
 
       <p className="mt-6 max-w-2xl text-label-sm leading-relaxed text-on-surface-variant ">
-        Prototype inbox — seeded leads plus anything you request in this session appear here, and
-        status changes reset when you refresh. Real leads would also arrive by email and phone.
+        Leads are saved to your account — direct leads added here, plus visit requests and offers
+        on your listings. Stage changes persist when you refresh.
       </p>
     </div>
   );
@@ -237,11 +254,13 @@ const ADVANCE_META: Record<
 };
 
 function LeadRow({
+  busy,
   lead,
   listing,
   onAdvance,
   tone,
 }: {
+  busy: boolean;
   lead: Lead;
   listing?: Listing;
   onAdvance: (lead: Lead) => void;
@@ -298,6 +317,7 @@ function LeadRow({
         {next && advance && (
           <button
             className={cn(buttonStyles(next === 'closed' ? 'outline' : 'primary', 'sm'), 'h-9')}
+            disabled={busy}
             onClick={() => onAdvance(lead)}
             type="button"
           >

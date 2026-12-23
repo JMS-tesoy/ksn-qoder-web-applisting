@@ -11,7 +11,7 @@ import {
 import type { User as AuthUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { profileUpdatesToRow, toUserProfile, type ProfileRow } from '../lib/db';
-import { authErrorMessage } from '../lib/authErrors';
+import { accountSwitchMessage, authErrorMessage } from '../lib/authErrors';
 import { authRedirectUrl, clearRecoverySession, markRecoverySession } from '../lib/authFlow';
 import { isProtectedDemoEmail } from '../lib/demoAccounts';
 import {
@@ -71,6 +71,14 @@ async function fetchProfile(authUser: AuthUser): Promise<UserProfile> {
     .single();
   if (error) throw error;
   return toUserProfile(data as ProfileRow, authUser.email ?? '');
+}
+
+async function assertNoOtherAccount(email: string) {
+  const { data } = await supabase.auth.getSession();
+  const activeEmail = data.session?.user.email?.trim().toLowerCase() ?? null;
+  if (activeEmail && activeEmail !== email) {
+    throw new Error(accountSwitchMessage(activeEmail));
+  }
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -188,6 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (emailInput: string, password: string) => {
     const email = emailInput.trim().toLowerCase();
+    await assertNoOtherAccount(email);
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw new Error(authErrorMessage(error, 'signin'));
     if (!data.user) throw new Error('Unable to sign in. Please try again.');
@@ -199,6 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(async (input: SignUpInput): Promise<SignUpResult> => {
     const email = input.email.trim().toLowerCase();
+    await assertNoOtherAccount(email);
     const { data, error } = await supabase.auth.signUp({
       email,
       password: input.password,

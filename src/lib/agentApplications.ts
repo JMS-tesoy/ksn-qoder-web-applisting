@@ -4,6 +4,7 @@ import type {
   AgentApplication,
   AgentApplicationEventAction,
   AgentApplicationStatus,
+  AvatarTone,
   PropertyType,
 } from '../types';
 
@@ -136,6 +137,36 @@ export async function fetchAllAgentApplications(): Promise<AgentApplication[]> {
     .order('submitted_at', { ascending: false });
   if (error) throw error;
   return ((data ?? []) as AgentApplicationRow[]).map(toAgentApplication);
+}
+
+export interface AdminProfileSummary {
+  name: string;
+  avatarPath: string | null;
+  avatarTone: AvatarTone;
+}
+
+export async function fetchAdminProfileDirectory(): Promise<Record<string, AdminProfileSummary>> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, name, avatar_path, avatar_tone');
+  if (error) throw error;
+  return Object.fromEntries(
+    (
+      (data ?? []) as Array<{
+        id: string;
+        name: string;
+        avatar_path: string | null;
+        avatar_tone: AvatarTone;
+      }>
+    ).map((row) => [
+      row.id,
+      {
+        name: row.name,
+        avatarPath: row.avatar_path ?? null,
+        avatarTone: row.avatar_tone ?? 'forest',
+      },
+    ]),
+  );
 }
 
 export async function submitAgentApplication(input: AgentApplicationInput) {

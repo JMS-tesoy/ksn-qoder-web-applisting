@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { authLanding, type AuthLandingMode } from '../lib/authFlow';
+import { accountSwitchMessage } from '../lib/authErrors';
 
 const RECOVERY_ERROR_NOTICE = {
   tone: 'error' as const,
@@ -42,6 +43,22 @@ export function AuthLandingGate() {
     handled.current = true;
 
     const mode: AuthLandingMode | null = authLanding.hashType ?? authLanding.marker;
+
+    if (authLanding.blocked) {
+      const notice = {
+        tone: 'error' as const,
+        message: accountSwitchMessage(authLanding.blocked.signedInEmail),
+      };
+      if (mode === 'recovery') {
+        navigate('/forgot-password', { replace: true, state: { authNotice: notice } });
+      } else if (mode === 'confirm') {
+        navigate('/confirm-email', { replace: true, state: { authNotice: notice } });
+      } else {
+        showToast(notice.message, 'info');
+        navigate('/account', { replace: true });
+      }
+      return;
+    }
 
     if (authLanding.hasError) {
       if (mode === 'recovery') {
@@ -84,7 +101,7 @@ export function AuthLandingGate() {
         state: { authNotice: CONFIRM_UNVERIFIED_NOTICE, email: '' },
       });
     }
-  }, [navigate, user]);
+  }, [navigate, showToast, user]);
 
   return null;
 }

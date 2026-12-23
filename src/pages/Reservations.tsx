@@ -22,7 +22,7 @@ interface ReservationRow {
 export function Reservations() {
   const { listings } = useListings();
   usePageTitle('Reservations');
-  const { reservations } = useReservations();
+  const { reservations, loading } = useReservations();
 
   const rows = useMemo<ReservationRow[]>(
     () =>
@@ -45,6 +45,14 @@ export function Reservations() {
         reservation.status === 'cancelled' || reservation.status === 'completed',
     )
     .sort((a, b) => b.reservation.reservedAt.localeCompare(a.reservation.reservedAt));
+
+  if (loading && !rows.length) {
+    return (
+      <div className="container-wide py-16 sm:py-24">
+        <p className="text-body-md text-on-surface-variant ">Loading your reservations...</p>
+      </div>
+    );
+  }
 
   if (!rows.length) {
     return (

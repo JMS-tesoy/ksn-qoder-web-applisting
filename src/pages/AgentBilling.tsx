@@ -24,7 +24,7 @@ import {
 import { formatDate, formatPeso } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAgentListings } from '../context/AgentListingsContext';
-import { useAgentServices } from '../context/AgentServicesContext';
+import { agentServicesErrorMessage, useAgentServices } from '../context/AgentServicesContext';
 import { useToast } from '../context/ToastContext';
 import { Button } from '../components/Button';
 import { AgentSectionNav } from '../components/AgentSectionNav';
@@ -60,6 +60,7 @@ export function AgentBilling() {
   const [methodKind, setMethodKind] = useState<PaymentMethodKind>(paymentMethod.kind);
   const [methodReference, setMethodReference] = useState('');
   const [methodError, setMethodError] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
 
   const plan = planById(planId);
   const dueInvoices = useMemo(
@@ -75,40 +76,71 @@ export function AgentBilling() {
     setPaymentOpen(true);
   };
 
-  const handleCycleChange = (nextCycle: 'monthly' | 'annual') => {
-    if (nextCycle === cycle) return;
-    changeCycle(nextCycle);
-    showToast(
-      nextCycle === 'annual'
-        ? 'Billing switched to annual for this demo session.'
-        : 'Billing switched to monthly for this demo session.',
-    );
+  const handleCycleChange = async (nextCycle: 'monthly' | 'annual') => {
+    if (nextCycle === cycle || busy) return;
+    setBusy('cycle');
+    try {
+      await changeCycle(nextCycle);
+      showToast(
+        nextCycle === 'annual'
+          ? 'Billing switched to annual.'
+          : 'Billing switched to monthly.',
+      );
+    } catch (error) {
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const confirmPlanChange = () => {
-    if (!planTarget) return;
-    changePlan(planTarget.id, cycle);
-    showToast(`${planTarget.name} plan is now active in this demo session.`);
-    setPlanTarget(null);
+  const confirmPlanChange = async () => {
+    if (!planTarget || busy) return;
+    setBusy('plan');
+    try {
+      await changePlan(planTarget.id, cycle);
+      showToast(`${planTarget.name} plan is now active.`);
+      setPlanTarget(null);
+    } catch (error) {
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const confirmPayment = () => {
-    if (!invoiceTarget) return;
-    payInvoice(invoiceTarget.id);
-    showToast(`${invoiceTarget.id} marked paid in this demo.`);
-    setInvoiceTarget(null);
+  const confirmPayment = async () => {
+    if (!invoiceTarget || busy) return;
+    setBusy('pay');
+    try {
+      await payInvoice(invoiceTarget.id);
+      showToast(`${invoiceTarget.id} marked paid. No money moved.`);
+      setInvoiceTarget(null);
+    } catch (error) {
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const handlePaymentSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handlePaymentSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (busy) return;
     const compact = methodReference.replace(/\s/g, '');
     if (compact.length < 4) {
-      setMethodError('Enter at least the last 4 characters of a demo reference.');
+      setMethodError('Enter at least the last 4 characters of a payment reference.');
       return;
     }
-    updatePaymentMethod(methodKind, compact);
-    showToast(`${paymentMethodLabel(methodKind)} set as the demo payment method.`);
-    setPaymentOpen(false);
+    setBusy('method');
+    try {
+      await updatePaymentMethod(methodKind, compact);
+      showToast(`${paymentMethodLabel(methodKind)} set as your default payment method.`);
+      setPaymentOpen(false);
+    } catch (error) {
+      const message = agentServicesErrorMessage(error);
+      setMethodError(message);
+      showToast(message, 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -124,8 +156,8 @@ export function AgentBilling() {
                 Billing, <span className="italic text-on-surface-variant">plainly.</span>
               </h1>
               <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
-                Your plan, listing allowance, payment method, and invoices — all illustrative for
-                this prototype.
+                Your plan, listing allowance, payment method, and invoices — saved to your
+                account. No real charges are made.
               </p>
             </div>
             <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant">
@@ -181,7 +213,8 @@ export function AgentBilling() {
                 payment · {formatPeso(amountDue)}
               </p>
               <p className="mt-0.5 text-label-sm text-on-secondary-container/80">
-                Prototype billing — “Pay now” only updates the status in this session.
+                Prototype billing — “Pay now” records the payment on your account. No money
+                moves.
               </p>
             </div>
             <Button onClick={() => setInvoiceTarget(dueInvoices[0])} size="sm" variant="outline">
@@ -199,7 +232,7 @@ export function AgentBilling() {
                     Plans
                   </h2>
                   <p className="mt-1 text-label-md text-on-surface-variant">
-                    Switch any time in this demo; prices update immediately.
+                    Switch any time; prices update immediately.
                   </p>
                 </div>
                 <div
@@ -267,7 +300,7 @@ export function AgentBilling() {
                           {cycle === 'annual'
                             ? `${formatPeso(option.priceMonthly)}/mo billed yearly`
                             : option.priceMonthly === 0
-                              ? 'Free forever in this demo'
+                              ? 'Free forever'
                               : 'Billed monthly'}
                         </p>
                       </div>
@@ -313,7 +346,7 @@ export function AgentBilling() {
                     Invoices
                   </h2>
                   <p className="mt-1 text-label-md text-on-surface-variant">
-                    Illustrative receipts for this session.
+                    Receipts saved to your account.
                   </p>
                 </div>
               </div>
@@ -408,7 +441,7 @@ export function AgentBilling() {
                 </div>
               </div>
               <p className="mt-3 text-label-sm leading-relaxed text-on-surface-variant">
-                Default for mock renewals. Demo only — never charged.
+                Default for prototype renewals — never charged.
               </p>
             </section>
 
@@ -419,15 +452,15 @@ export function AgentBilling() {
               <ul className="mt-3 space-y-3 text-label-md leading-relaxed text-on-surface-variant">
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Plans, prices, and invoices are illustrative mock data.
+                  Plan changes and invoice statuses are saved to your account.
                 </li>
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Paying an invoice only changes its status in this tab.
+                  Paying an invoice only updates its status — no money moves.
                 </li>
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Everything resets when you refresh the page.
+                  Payment methods store only the reference you type.
                 </li>
               </ul>
             </section>
@@ -461,12 +494,12 @@ export function AgentBilling() {
               </p>
             )}
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-              <Button onClick={() => setPlanTarget(null)} variant="outline">
+              <Button disabled={busy !== null} onClick={() => setPlanTarget(null)} variant="outline">
                 Keep {plan.name}
               </Button>
-              <Button onClick={confirmPlanChange}>
+              <Button disabled={busy !== null} onClick={() => void confirmPlanChange()}>
                 <CheckCircle2 className="size-3.5" strokeWidth={1.9} />
-                Switch plan
+                {busy === 'plan' ? 'Switching...' : 'Switch plan'}
               </Button>
             </div>
           </div>
@@ -496,12 +529,12 @@ export function AgentBilling() {
               and no real receipt is issued.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-              <Button onClick={() => setInvoiceTarget(null)} variant="outline">
+              <Button disabled={busy !== null} onClick={() => setInvoiceTarget(null)} variant="outline">
                 Not now
               </Button>
-              <Button onClick={confirmPayment}>
+              <Button disabled={busy !== null} onClick={() => void confirmPayment()}>
                 <CheckCircle2 className="size-3.5" strokeWidth={1.9} />
-                Simulate payment
+                {busy === 'pay' ? 'Recording...' : 'Simulate payment'}
               </Button>
             </div>
           </div>
@@ -518,12 +551,12 @@ export function AgentBilling() {
           <div className="pr-9">
             <p className="eyebrow text-on-surface-variant">Payment method</p>
             <h2 className="mt-3 font-display text-headline-md text-on-surface">
-              Update demo method
+              Update payment method
             </h2>
           </div>
           <p className="mt-3 text-label-md leading-relaxed text-on-surface-variant">
-            Use a made-up reference only. Nothing is sent anywhere and no real account or card
-            number is needed.
+            Use a made-up reference only. Only the reference you type is saved to your account —
+            no real account or card number is needed.
           </p>
           <fieldset className="mt-5">
             <legend className={labelClass}>Method</legend>
@@ -552,7 +585,7 @@ export function AgentBilling() {
           </fieldset>
           <div className="mt-4">
             <label className={labelClass} htmlFor="payment-reference">
-              Demo reference or last 4 digits
+              Reference or last 4 digits
             </label>
             <input
               aria-describedby={methodError ? 'payment-reference-error' : undefined}
@@ -578,11 +611,11 @@ export function AgentBilling() {
             )}
           </div>
           <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-            <Button onClick={() => setPaymentOpen(false)} variant="outline">
+            <Button disabled={busy !== null} onClick={() => setPaymentOpen(false)} variant="outline">
               Cancel
             </Button>
-            <Button type="submit">
-              Save method
+            <Button disabled={busy !== null} type="submit">
+              {busy === 'method' ? 'Saving...' : 'Save method'}
             </Button>
           </div>
         </form>

@@ -80,10 +80,22 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    const topic = `messages-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const channel = supabase
+      .channel(topic)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'inquiry_messages' },
+        () => {
+          if (!cancelled) void refresh().catch(() => {});
+        },
+      )
+      .subscribe();
     return () => {
       cancelled = true;
+      void supabase.removeChannel(channel);
     };
-  }, [user]);
+  }, [user, refresh]);
 
   const startThread = useCallback(
     async (listingId: string, body: string) => {

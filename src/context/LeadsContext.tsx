@@ -2,17 +2,26 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { useListings } from './ListingsContext';
+import { supabase } from '../lib/supabase';
+import {
+  errorMessage,
+  toAgentLead,
+  type AgentLeadOverrideRow,
+  type AgentLeadRow,
+} from '../lib/db';
+import { hasActiveAgentAccess } from '../lib/account';
 import { LEAD_STATUS_ORDER } from '../lib/leads';
 import { offerTermsLabel } from '../lib/offers';
 import { formatPeso } from '../lib/utils';
 import { formatViewingDate } from '../lib/schedule';
 import type { Lead, LeadSource, LeadStatus, Offer, Viewing } from '../types';
+import { useAuth } from './AuthContext';
 import { useOffers } from './OffersContext';
 import { useViewings } from './ViewingsContext';
 
@@ -20,72 +29,32 @@ interface LeadsContextValue {
   leads: Lead[];
   statusCounts: Record<LeadStatus, number>;
   newCount: number;
-  updateLeadStatus: (id: string, status: LeadStatus) => void;
-  simulateLead: () => Lead;
+  loading: boolean;
+  updateLeadStatus: (id: string, status: LeadStatus) => Promise<void>;
+  simulateLead: () => Promise<Lead>;
 }
 
 const LeadsContext = createContext<LeadsContextValue | null>(null);
 
-function createSeedLeads(): Lead[] {
-  const now = Date.now();
-  const hoursAgo = (hours: number) => new Date(now - hours * 60 * 60 * 1000).toISOString();
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  return [
-    {
-      id: 'lead-seed-3012',
-      name: 'Marisol Tan',
-      email: 'marisol.tan@example.com',
-      phone: '+63 917 555 0182',
-      listingId: 'KSN01',
-      source: 'direct',
-      status: 'new',
-      note: 'Called about installment terms — wants the 35/35/30 schedule confirmed in writing.',
-      createdAt: hoursAgo(3),
-      reference: 'KSN-L-3012',
-    },
-    {
-      id: 'lead-seed-3008',
-      name: 'Daniel & Ria Lim',
-      email: 'daniel.lim@example.com',
-      phone: '+63 918 555 0147',
-      listingId: 'KSNOAC',
-      source: 'viewing',
-      status: 'contacted',
-      note: 'Bringing their contractor for a second walk-through before deciding.',
-      createdAt: hoursAgo(26),
-      lastTouchAt: hoursAgo(5),
-      reference: 'KSN-L-3008',
-    },
-    {
-      id: 'lead-seed-3003',
-      name: 'Anton Villanueva',
-      email: 'anton.v@example.com',
-      phone: '+63 920 555 0119',
-      listingId: 'KSNMTD-1',
-      source: 'inquiry',
-      status: 'qualified',
-      note: 'Ready to move once the title processing timeline is confirmed in writing.',
-      createdAt: hoursAgo(50),
-      lastTouchAt: hoursAgo(4),
-      reference: 'KSN-L-3003',
-    },
-    {
-      id: 'lead-seed-2997',
-      name: 'Grace Uy',
-      email: 'grace.uy@example.com',
-      phone: '+63 916 555 0166',
-      listingId: 'KSNC1',
-      source: 'offer',
-      status: 'closed',
-      note: 'Signed at 97% of asking — reservation deposit received.',
-      createdAt: hoursAgo(12 * 24),
-      lastTouchAt: hoursAgo(11 * 24),
-      reference: 'KSN-L-2997',
-    },
-  ];
+export function leadErrorMessage(error: unknown) {
+  const message = errorMessage(error, '');
+  if (/UNAUTHENTICATED/.test(message)) return 'Please sign in to manage leads.';
+  if (/AGENT_ACCESS_REQUIRED/.test(message)) {
+    return 'Only active KSN advisors can manage leads.';
+  }
+  if (/LEAD_NOT_FOUND/.test(message)) return 'We could not find that lead.';
+  if (/LEAD_STATUS_REGRESSION/.test(message)) return 'Leads move forward only — choose a later stage.';
+  if (/INVALID_LEAD_KEY|INVALID_STATUS/.test(message)) return 'That lead status is not allowed.';
+  if (/INVALID_NAME/.test(message)) return 'Enter the lead’s name.';
+  if (/INVALID_EMAIL/.test(message)) return 'Enter a valid email address.';
+  if (/INVALID_PHONE/.test(message)) return 'Enter a valid phone number.';
+  if (/INVALID_SOURCE/.test(message)) return 'Choose a lead source.';
+  if (/INVALID_NOTE/.test(message)) return 'Keep the lead note under 500 characters.';
+  if (/LISTING_NOT_FOUND/.test(message)) return 'That listing is not one of yours.';
+  return message || 'Something went wrong with that lead. Please try again.';
 }
-
-const SEED_LEADS = createSeedLeads();
 
 const SAMPLE_LEADS: Array<{ name: string; source: LeadSource; note: string }> = [
   {
@@ -166,31 +135,73 @@ function offerToLead(offer: Offer): Lead {
 }
 
 export function LeadsProvider({ children }: { children: ReactNode }) {
-  const { listings } = useListings();
+  const { user } = useAuth();
   const { viewings } = useViewings();
   const { offers } = useOffers();
-  const [extraLeads, setExtraLeads] = useState<Lead[]>([]);
+  const isAgent = hasActiveAgentAccess(user);
+  const userId = user?.id;
+  const [storedLeads, setStoredLeads] = useState<Lead[]>([]);
   const [overrides, setOverrides] = useState<
     Record<string, { status: LeadStatus; lastTouchAt: string }>
   >({});
-  const sequence = useRef(3101);
+  const [loading, setLoading] = useState(false);
+  const simulateCounter = useRef(0);
+
+  useEffect(() => {
+    if (!userId || !isAgent) {
+      setStoredLeads([]);
+      setOverrides({});
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    Promise.all([
+      supabase.from('agent_leads').select('*').order('created_at', { ascending: false }),
+      supabase.from('agent_lead_overrides').select('*'),
+    ])
+      .then(([leadsResult, overridesResult]) => {
+        if (cancelled) return;
+        if (!leadsResult.error) {
+          setStoredLeads(((leadsResult.data ?? []) as AgentLeadRow[]).map(toAgentLead));
+        }
+        if (!overridesResult.error) {
+          const next: Record<string, { status: LeadStatus; lastTouchAt: string }> = {};
+          for (const row of (overridesResult.data ?? []) as AgentLeadOverrideRow[]) {
+            next[row.lead_key] = { status: row.status, lastTouchAt: row.last_touch_at };
+          }
+          setOverrides(next);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, isAgent]);
 
   const leads = useMemo(() => {
+    if (!isAgent) return [];
     const derived = [
-      ...viewings.filter((viewing) => viewing.status !== 'cancelled').map(viewingToLead),
-      ...offers.filter((offer) => offer.status !== 'withdrawn').map(offerToLead),
+      ...viewings
+        .filter((viewing) => viewing.status !== 'cancelled' && viewing.agentId === userId)
+        .map(viewingToLead),
+      ...offers
+        .filter((offer) => offer.status !== 'withdrawn' && offer.agentId === userId)
+        .map(offerToLead),
     ];
 
-    return [...extraLeads, ...SEED_LEADS, ...derived].map((lead) => {
+    return [...storedLeads, ...derived].map((lead) => {
       const override = overrides[lead.id];
       if (!override) return lead;
       const status =
         LEAD_STATUS_ORDER[override.status] >= LEAD_STATUS_ORDER[lead.status]
           ? override.status
           : lead.status;
-      return { ...lead, ...override, status };
+      return { ...lead, status, lastTouchAt: override.lastTouchAt };
     });
-  }, [viewings, offers, extraLeads, overrides]);
+  }, [isAgent, userId, viewings, offers, storedLeads, overrides]);
 
   const statusCounts = useMemo(
     () =>
@@ -204,44 +215,70 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
     [leads],
   );
 
-  const updateLeadStatus = useCallback((id: string, status: LeadStatus) => {
-    setOverrides((current) => ({
-      ...current,
-      [id]: { status, lastTouchAt: new Date().toISOString() },
-    }));
-  }, []);
+  const updateLeadStatus = useCallback(
+    async (id: string, status: LeadStatus) => {
+      if (!userId || !isAgent) throw new Error('Only active KSN advisors can manage leads.');
+      if (UUID_RE.test(id)) {
+        const { data, error } = await supabase.rpc('update_agent_lead_status', {
+          p_lead_id: id,
+          p_status: status,
+        });
+        if (error) throw new Error(leadErrorMessage(error));
+        const updated = toAgentLead(data as AgentLeadRow);
+        setStoredLeads((current) =>
+          current.map((lead) => (lead.id === updated.id ? updated : lead)),
+        );
+        return;
+      }
+      const { data, error } = await supabase.rpc('set_lead_override', {
+        p_lead_key: id,
+        p_status: status,
+      });
+      if (error) throw new Error(leadErrorMessage(error));
+      const row = data as AgentLeadOverrideRow;
+      setOverrides((current) => ({
+        ...current,
+        [row.lead_key]: { status: row.status, lastTouchAt: row.last_touch_at },
+      }));
+    },
+    [userId, isAgent],
+  );
 
-  const simulateLead = useCallback(() => {
-    sequence.current += 1;
-    const reference = `KSN-L-${sequence.current}`;
-    const sample = SAMPLE_LEADS[sequence.current % SAMPLE_LEADS.length];
-    const listing = listings[sequence.current % Math.max(listings.length, 1)];
-    const lead: Lead = {
-      id: `lead-sim-${sequence.current}`,
-      name: sample.name,
-      email: `${sample.name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`,
-      phone: '+63 917 555 0100',
-      listingId: listing?.id ?? 'KSN01',
-      source: sample.source,
-      status: 'new',
-      note: sample.note,
-      createdAt: new Date().toISOString(),
-      reference,
-    };
-
-    setExtraLeads((current) => [lead, ...current]);
+  const simulateLead = useCallback(async () => {
+    if (!userId || !isAgent) throw new Error('Only active KSN advisors can manage leads.');
+    const sample = SAMPLE_LEADS[simulateCounter.current % SAMPLE_LEADS.length];
+    simulateCounter.current += 1;
+    const { data: owned } = await supabase
+      .from('listings')
+      .select('id')
+      .eq('agent_id', userId)
+      .order('listed_at', { ascending: false })
+      .limit(1);
+    const listingId = ((owned ?? []) as Array<{ id?: string }>)[0]?.id ?? '';
+    const { data, error } = await supabase.rpc('add_agent_lead', {
+      p_listing_id: listingId,
+      p_name: sample.name,
+      p_email: `${sample.name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`,
+      p_phone: '+63 917 555 0100',
+      p_source: sample.source,
+      p_note: sample.note,
+    });
+    if (error) throw new Error(leadErrorMessage(error));
+    const lead = toAgentLead(data as AgentLeadRow);
+    setStoredLeads((current) => [lead, ...current.filter((item) => item.id !== lead.id)]);
     return lead;
-  }, [listings]);
+  }, [userId, isAgent]);
 
   const value = useMemo(
     () => ({
       leads,
       statusCounts,
       newCount: statusCounts.new,
+      loading,
       updateLeadStatus,
       simulateLead,
     }),
-    [leads, statusCounts, updateLeadStatus, simulateLead],
+    [leads, statusCounts, loading, updateLeadStatus, simulateLead],
   );
 
   return <LeadsContext.Provider value={value}>{children}</LeadsContext.Provider>;

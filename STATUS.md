@@ -1,10 +1,12 @@
 # KSN Property Finder — Prototype Status
 
-Last updated: 2026-12-20
+Last updated: 2026-12-23
 
 Prototype for a Negros Island land marketplace. Buyer core now runs on Supabase (Postgres, Auth, RLS): real email/password accounts, profiles, public listings, saved lots, site visits, two-sided inquiries, and notifications persist across sessions and devices. Offers, reservations, agent listing edits, verification, billing, and boosts remain session-only demo flows. Listing facts are still the seller-advertised prototype catalogue and are not independently verified.
 
 Design system reference: see [DESIGN.md](./DESIGN.md).
+
+Flutter client: Phase 2 auth/profile/avatar/security and Phase 3 shared catalog + buyer core (listings, search/filters/sort, map, detail/gallery/loan calculator, saved lots, site visits, messages, notifications) run on the same Supabase backend. Agent workspace/leads/application and offers/reservations/verification/billing/boosts remain prototype on Flutter; see [docs/FEATURE_PARITY.md](./docs/FEATURE_PARITY.md) and [docs/VERIFICATION.md](./docs/VERIFICATION.md).
 
 ## Feature status
 

@@ -72,12 +72,27 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     window.addEventListener('focus', handleRefresh);
     window.addEventListener('ksn:notifications-changed', handleLocalChange);
     const timer = window.setInterval(handleRefresh, 30_000);
+    const topic = `notifications-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const channel = supabase
+      .channel(topic)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'notifications',
+          filter: `user_id=eq.${user.id}`,
+        },
+        handleLocalChange,
+      )
+      .subscribe();
 
     return () => {
       cancelled = true;
       window.removeEventListener('focus', handleRefresh);
       window.removeEventListener('ksn:notifications-changed', handleLocalChange);
       window.clearInterval(timer);
+      void supabase.removeChannel(channel);
     };
   }, [user, refresh]);
 

@@ -25,7 +25,7 @@ import {
 import { parseDateKey, todayKey } from '../lib/schedule';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAgentListings } from '../context/AgentListingsContext';
-import { useAgentServices } from '../context/AgentServicesContext';
+import { agentServicesErrorMessage, useAgentServices } from '../context/AgentServicesContext';
 import { useToast } from '../context/ToastContext';
 import { Button, buttonStyles } from '../components/Button';
 import { AgentSectionNav } from '../components/AgentSectionNav';
@@ -72,9 +72,13 @@ export function AgentBoosts() {
   const [selectedPackageId, setSelectedPackageId] = useState<BoostPackageId>('featured');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [endTarget, setEndTarget] = useState<ListingBoost | null>(null);
+  const [busy, setBusy] = useState<'start' | 'end' | null>(null);
 
+  const resolvedListingId = liveListings.some((listing) => listing.id === selectedListingId)
+    ? selectedListingId
+    : initialListingId;
   const selectedListing =
-    liveListings.find((listing) => listing.id === selectedListingId) ?? null;
+    liveListings.find((listing) => listing.id === resolvedListingId) ?? null;
   const selectedPackage = boostPackageById(selectedPackageId);
   const selectedAlreadyBoosted = selectedListing
     ? isListingBoosted(selectedListing.id)
@@ -86,27 +90,37 @@ export function AgentBoosts() {
   const listingFor = (listingId: string) =>
     agentListings.find((listing) => listing.id === listingId);
 
-  const handleStart = () => {
-    if (!selectedListing) return;
-    const created = startBoost(selectedListing.id, selectedPackageId);
-    setConfirmOpen(false);
-    if (created) {
+  const handleStart = async () => {
+    if (!selectedListing || busy) return;
+    setBusy('start');
+    try {
+      await startBoost(selectedListing.id, selectedPackageId);
+      setConfirmOpen(false);
       showToast(
         `${selectedListing.title} boosted with ${selectedPackage.name} for ${selectedPackage.days} days.`,
       );
-    } else {
-      showToast('This listing already has an active boost.');
+    } catch (error) {
+      setConfirmOpen(false);
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
     }
   };
 
-  const handleEnd = () => {
-    if (!endTarget) return;
-    endBoost(endTarget.id);
-    const listing = listingFor(endTarget.listingId);
-    setEndTarget(null);
-    showToast(
-      listing ? `Boost ended for ${listing.title}.` : 'Boost ended for this session.',
-    );
+  const handleEnd = async () => {
+    if (!endTarget || busy) return;
+    setBusy('end');
+    try {
+      await endBoost(endTarget.id);
+      const listing = listingFor(endTarget.listingId);
+      setEndTarget(null);
+      showToast(listing ? `Boost ended for ${listing.title}.` : 'Boost ended.');
+    } catch (error) {
+      setEndTarget(null);
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -122,8 +136,8 @@ export function AgentBoosts() {
                 More eyes, <span className="italic text-on-surface-variant">on purpose.</span>
               </h1>
               <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
-                Put a live parcel in front of more buyers for a few days. Packages and performance
-                numbers are simulated for this prototype.
+                Put a live parcel in front of more buyers for a few days. Boosts are saved to your
+                account; packages and performance numbers are simulated for this prototype.
               </p>
             </div>
             <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant">
@@ -144,7 +158,7 @@ export function AgentBoosts() {
                     Active boosts
                   </h2>
                   <p className="mt-1 text-label-md text-on-surface-variant">
-                    Placements running in this session.
+                    Placements running on your account.
                   </p>
                 </div>
                 <span className="hidden text-label-md text-on-surface-variant sm:block">
@@ -161,7 +175,7 @@ export function AgentBoosts() {
                     No boosts running right now.
                   </p>
                   <p className="mx-auto mt-1.5 max-w-sm text-label-md leading-relaxed text-on-surface-variant">
-                    Pick a live listing and a package to start a demo boost.
+                    Pick a live listing and a package to start a boost.
                   </p>
                 </div>
               ) : (
@@ -257,7 +271,12 @@ export function AgentBoosts() {
                                   Created in this workspace
                                 </span>
                               )}
-                              <Button onClick={() => setEndTarget(boost)} size="sm" variant="ghost">
+                              <Button
+                                disabled={busy !== null}
+                                onClick={() => setEndTarget(boost)}
+                                size="sm"
+                                variant="ghost"
+                              >
                                 End boost
                               </Button>
                             </div>
@@ -276,7 +295,7 @@ export function AgentBoosts() {
                   Past boosts
                 </h2>
                 <p className="mt-1 text-label-md text-on-surface-variant">
-                  Finished placements, kept for reference in this session.
+                  Finished placements, kept for reference.
                 </p>
                 <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-4">
                   {endedBoosts.map((boost) => {
@@ -311,8 +330,8 @@ export function AgentBoosts() {
             )}
 
             <p className="max-w-2xl text-label-sm leading-relaxed text-on-surface-variant">
-              Prototype boosts — placements, prices, and performance numbers are simulated. Nothing
-              is published to the public catalog and everything resets when you refresh.
+              Prototype boosts — boosts and their dates are saved to your account, while
+              performance numbers are simulated and nothing changes on the public catalog.
             </p>
           </div>
 
@@ -347,7 +366,7 @@ export function AgentBoosts() {
                       className="h-12 w-full rounded-xl border border-transparent bg-surface-container px-4 text-body-md text-on-surface outline-none transition-colors duration-150 ease-out focus:border-primary focus:ring-2 focus:ring-primary/20"
                       id="boost-listing"
                       onChange={(event) => setSelectedListingId(event.target.value)}
-                      value={selectedListing?.id ?? ''}
+                      value={resolvedListingId}
                     >
                       {liveListings.map((listing) => (
                         <option key={listing.id} value={listing.id}>
@@ -432,8 +451,8 @@ export function AgentBoosts() {
                     Boost listing
                   </Button>
                   <p className="mt-3 text-label-sm leading-relaxed text-on-surface-variant">
-                    Prototype checkout — no payment is taken. Placement and stats stay in this
-                    session only.
+                    Prototype checkout — no payment is taken. The boost is saved to your account;
+                    stats are simulated.
                   </p>
                 </>
               )}
@@ -462,15 +481,17 @@ export function AgentBoosts() {
             </p>
             <p className="mt-3 rounded-xl border border-outline-variant bg-surface-container px-3.5 py-3 text-label-md leading-relaxed text-on-surface-variant">
               Prototype boost — no charge is made, nothing changes on the public catalog, and the
-              placement resets when you refresh.
+              boost is saved to your account.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-              <Button onClick={() => setConfirmOpen(false)} variant="outline">
+              <Button disabled={busy !== null} onClick={() => setConfirmOpen(false)} variant="outline">
                 Not now
               </Button>
-              <Button onClick={handleStart}>
+              <Button disabled={busy !== null} onClick={() => void handleStart()}>
                 <Rocket className="size-3.5" strokeWidth={1.9} />
-                Start {selectedPackage.days}-day boost
+                {busy === 'start'
+                  ? 'Starting...'
+                  : `Start ${selectedPackage.days}-day boost`}
               </Button>
             </div>
           </div>
@@ -493,14 +514,14 @@ export function AgentBoosts() {
             </div>
             <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
               {listingFor(endTarget.listingId)?.title ?? 'This listing'} ·{' '}
-              {boostPackageById(endTarget.packageId).name}. It moves to Past boosts in this session.
+              {boostPackageById(endTarget.packageId).name}. It moves to Past boosts.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-              <Button onClick={() => setEndTarget(null)} variant="outline">
+              <Button disabled={busy !== null} onClick={() => setEndTarget(null)} variant="outline">
                 Keep boost
               </Button>
-              <Button onClick={handleEnd} variant="clay">
-                End boost
+              <Button disabled={busy !== null} onClick={() => void handleEnd()} variant="clay">
+                {busy === 'end' ? 'Ending...' : 'End boost'}
               </Button>
             </div>
           </div>

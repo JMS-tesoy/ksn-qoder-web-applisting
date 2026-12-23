@@ -6,7 +6,6 @@ import {
   CalendarDays,
   Check,
   CreditCard,
-  Eye,
   House,
   Inbox,
   MessageCircle,
@@ -22,7 +21,7 @@ import type { AgentListing, AgentListingStatus } from '../types';
 import { cn, formatArea, formatNumber, formatPeso, listingLocation } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAuth } from '../context/AuthContext';
-import { useAgentListings } from '../context/AgentListingsContext';
+import { agentListingErrorMessage, useAgentListings } from '../context/AgentListingsContext';
 import { useAgentServices } from '../context/AgentServicesContext';
 import { useLeads } from '../context/LeadsContext';
 import { useMessages } from '../context/MessagesContext';
@@ -83,19 +82,7 @@ export function AgentDashboard() {
     kind: 'sold' | 'delete';
     listing: AgentListing;
   } | null>(null);
-
-  const totals = useMemo(
-    () =>
-      agentListings.reduce(
-        (sum, listing) => ({
-          views: sum.views + listing.views,
-          inquiries: sum.inquiries + listing.inquiries,
-          viewings: sum.viewings + listing.viewings,
-        }),
-        { views: 0, inquiries: 0, viewings: 0 },
-      ),
-    [agentListings],
-  );
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const counts = useMemo(
     () => ({
@@ -121,7 +108,11 @@ export function AgentDashboard() {
     () =>
       agentListings
         .filter((listing) => listing.status === 'active' || listing.status === 'paused')
-        .sort((a, b) => b.views - a.views)
+        .sort(
+          (a, b) =>
+            b.inquiries + b.viewings - (a.inquiries + a.viewings) ||
+            b.updatedAt.localeCompare(a.updatedAt),
+        )
         .slice(0, 3),
     [agentListings],
   );
@@ -138,35 +129,60 @@ export function AgentDashboard() {
     setEditorOpen(true);
   };
 
-  const togglePause = (listing: AgentListing) => {
+  const togglePause = async (listing: AgentListing) => {
+    if (busyId) return;
     const next = listing.status === 'active' ? 'paused' : 'active';
-    setListingStatus(listing.id, next);
-    showToast(
-      next === 'paused'
-        ? `${listing.title} paused — off the market for now.`
-        : `${listing.title} is live again.`,
-    );
-  };
-
-  const publishDraft = (listing: AgentListing) => {
-    setListingStatus(listing.id, 'active');
-    showToast(`${listing.title} published. It is now live in your workspace.`);
-  };
-
-  const handleConfirm = () => {
-    if (!confirmAction) return;
-    const { kind, listing } = confirmAction;
-    if (kind === 'sold') {
-      setListingStatus(listing.id, 'sold');
-      showToast(`${listing.title} marked as sold. Congratulations!`);
-    } else {
-      removeListing(listing.id);
-      showToast(`${listing.title} removed from the workspace.`);
+    setBusyId(listing.id);
+    try {
+      await setListingStatus(listing.id, next);
+      showToast(
+        next === 'paused'
+          ? `${listing.title} paused — off the market for now.`
+          : `${listing.title} is live again.`,
+      );
+    } catch (error) {
+      showToast(agentListingErrorMessage(error), 'info');
+    } finally {
+      setBusyId(null);
     }
-    setConfirmAction(null);
   };
 
-  const maxViews = topPerformers[0]?.views || 1;
+  const publishDraft = async (listing: AgentListing) => {
+    if (busyId) return;
+    setBusyId(listing.id);
+    try {
+      await setListingStatus(listing.id, 'active');
+      showToast(`${listing.title} published. It is now live in the public catalog.`);
+    } catch (error) {
+      showToast(agentListingErrorMessage(error), 'info');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleConfirm = async () => {
+    if (!confirmAction || busyId) return;
+    const { kind, listing } = confirmAction;
+    setBusyId(listing.id);
+    try {
+      if (kind === 'sold') {
+        await setListingStatus(listing.id, 'sold');
+        showToast(`${listing.title} marked as sold. Congratulations!`);
+      } else {
+        await removeListing(listing.id);
+        showToast(`${listing.title} removed from the workspace.`);
+      }
+      setConfirmAction(null);
+    } catch (error) {
+      showToast(agentListingErrorMessage(error), 'info');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const maxSignals = topPerformers[0]
+    ? topPerformers[0].inquiries + topPerformers[0].viewings || 1
+    : 1;
   const firstName = user.name.trim().split(/\s+/)[0] || 'there';
   const currentPlan = planById(planId);
   const dueInvoiceCount = invoices.filter((invoice) => invoice.status === 'due').length;
@@ -203,9 +219,9 @@ export function AgentDashboard() {
       value: verificationMeta.label,
       note:
         verification.status === 'verified'
-          ? 'Demo documents on file'
+          ? 'Documents on file'
           : verification.status === 'in_review'
-            ? 'Demo review in progress'
+            ? 'Admin review in progress'
             : `${missingDocCount} ${missingDocCount === 1 ? 'document' : 'documents'} left to attach`,
     },
     {
@@ -252,8 +268,9 @@ export function AgentDashboard() {
               Your parcels, <span className="italic text-on-surface-variant ">in hand.</span>
             </h1>
             <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
-              Inquiries and visit requests sync live with buyers. Listing edits, statuses, and
-              engagement counts stay prototype data in this workspace.
+              Inquiries and visit requests sync live with buyers. Listings, statuses, and
+              services are saved to your account — published parcels appear in the public
+              catalog.
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
@@ -311,10 +328,10 @@ export function AgentDashboard() {
               note: `${counts.all} parcels managed`,
             },
             {
-              icon: Eye,
-              value: formatNumber(totals.views),
-              label: 'Total views',
-              note: 'Simulated engagement',
+              icon: Rocket,
+              value: activeBoostCount,
+              label: 'Active boosts',
+              note: 'Simulated promotion',
             },
             {
               icon: MessageCircle,
@@ -386,8 +403,8 @@ export function AgentDashboard() {
                 </h2>
                 <p className="mt-1 text-label-md text-on-surface-variant">
                   Everything in this workspace · {counts.all}{' '}
-                  {counts.all === 1 ? 'listing' : 'listings'}. Listing edits and per-parcel
-                  engagement counters are prototype data.
+                  {counts.all === 1 ? 'listing' : 'listings'}. Listing edits and statuses are
+                  saved to your account; inquiries and visits come from live records.
                 </p>
               </div>
               <div className="-mx-4 flex w-[calc(100%+2rem)] gap-1.5 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
@@ -509,9 +526,8 @@ export function AgentDashboard() {
                       </div>
                     </div>
 
-                    <dl className="grid w-full grid-cols-3 gap-3 border-y border-outline-variant py-2 text-center  sm:w-[172px] sm:border-0 sm:py-0">
+                    <dl className="grid w-full grid-cols-2 gap-3 border-y border-outline-variant py-2 text-center  sm:w-[124px] sm:border-0 sm:py-0">
                       {[
-                        ['Views', listing.views],
                         ['Inquiries', listing.inquiries],
                         ['Visits', listing.viewings],
                       ].map(([label, value]) => (
@@ -571,7 +587,8 @@ export function AgentDashboard() {
                               : `Resume ${listing.title}`
                           }
                           className={actionClass}
-                          onClick={() => togglePause(listing)}
+                          disabled={busyId === listing.id}
+                          onClick={() => void togglePause(listing)}
                           type="button"
                         >
                           {listing.status === 'active' ? (
@@ -585,7 +602,8 @@ export function AgentDashboard() {
                         <button
                           aria-label={`Publish ${listing.title}`}
                           className={actionClass}
-                          onClick={() => publishDraft(listing)}
+                          disabled={busyId === listing.id}
+                          onClick={() => void publishDraft(listing)}
                           type="button"
                         >
                           <Rocket className="size-3.5" strokeWidth={1.9} />
@@ -628,7 +646,7 @@ export function AgentDashboard() {
               </h2>
               {topPerformers.length === 0 ? (
                 <p className="mt-3 text-label-md leading-relaxed text-on-surface-variant ">
-                  Publish a listing to start collecting views.
+                  Publish a listing to start collecting inquiries and visits.
                 </p>
               ) : (
                 <ul className="mt-4 space-y-4">
@@ -639,13 +657,20 @@ export function AgentDashboard() {
                           {listing.title}
                         </span>
                         <span className="shrink-0 text-label-sm font-bold text-on-surface-variant ">
-                          {formatNumber(listing.views)} views
+                          {formatNumber(listing.inquiries)} inq · {formatNumber(listing.viewings)} visits
                         </span>
                       </div>
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-container ">
                         <div
                           className="h-full rounded-full bg-primary "
-                          style={{ width: `${Math.max(8, Math.round((listing.views / maxViews) * 100))}%` }}
+                          style={{
+                            width: `${Math.max(
+                              8,
+                              Math.round(
+                                ((listing.inquiries + listing.viewings) / maxSignals) * 100,
+                              ),
+                            )}%`,
+                          }}
                         />
                       </div>
                     </li>
@@ -653,7 +678,7 @@ export function AgentDashboard() {
                 </ul>
               )}
               <p className="mt-4 border-t border-outline-variant pt-3 text-label-sm leading-relaxed text-on-surface-variant ">
-                Engagement counts are mock data for the prototype.
+                Ranked by inquiries and visits from live records.
               </p>
             </section>
 
@@ -709,8 +734,8 @@ export function AgentDashboard() {
             </section>
 
             <p className="px-1 text-label-sm leading-relaxed text-on-surface-variant ">
-              Prototype workspace — listing edits and statuses stay local and reset when you
-              refresh. Inquiries and visit requests are shared with buyers.
+              Listings, statuses, and services are saved to your account and sync live.
+              Boost performance metrics are simulated.
             </p>
           </aside>
         </div>
@@ -739,26 +764,27 @@ export function AgentDashboard() {
           </h2>
           <p className="mt-2.5 text-body-md leading-relaxed text-on-surface-variant ">
             {confirmAction?.kind === 'delete'
-              ? 'This draft will be removed from your session workspace. This cannot be undone here.'
-              : 'The parcel moves to your sold history and stops collecting new inquiries in this workspace.'}
+              ? 'This draft will be removed from your workspace. This cannot be undone.'
+              : 'The parcel moves to your sold history and is removed from the public catalog.'}
           </p>
           <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-            <Button onClick={() => setConfirmAction(null)} variant="outline">
+            <Button disabled={busyId !== null} onClick={() => setConfirmAction(null)} variant="outline">
               {confirmAction?.kind === 'delete' ? 'Keep draft' : 'Not yet'}
             </Button>
             <Button
-              onClick={handleConfirm}
+              disabled={busyId !== null}
+              onClick={() => void handleConfirm()}
               variant={confirmAction?.kind === 'delete' ? 'clay' : 'primary'}
             >
               {confirmAction?.kind === 'delete' ? (
                 <>
                   <Trash2 className="size-3.5" strokeWidth={1.9} />
-                  Delete draft
+                  {busyId ? 'Deleting...' : 'Delete draft'}
                 </>
               ) : (
                 <>
                   <BadgeCheck className="size-3.5" strokeWidth={1.9} />
-                  Mark as sold
+                  {busyId ? 'Saving...' : 'Mark as sold'}
                 </>
               )}
             </Button>

@@ -67,7 +67,7 @@ function OfferCard({ offer, listing }: { offer: Offer; listing: Listing }) {
 export function Offers() {
   const { listings } = useListings();
   usePageTitle('Your offers');
-  const { offers } = useOffers();
+  const { offers, loading } = useOffers();
 
   const rows = offers
     .map((offer) => ({
@@ -108,7 +108,7 @@ export function Offers() {
           </h1>
           <p className="mt-2.5 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant  sm:mt-3 sm:block">
             Every price you have put forward, the seller&apos;s counter, and the final handshake —
-            kept together for this session.
+            kept together in your account.
           </p>
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
@@ -123,7 +123,9 @@ export function Offers() {
         </div>
       </div>
 
-      {rows.length === 0 ? (
+      {loading && rows.length === 0 ? (
+        <p className="mt-8 text-body-md text-on-surface-variant ">Loading your offers...</p>
+      ) : rows.length === 0 ? (
         <div className="mt-6 sm:mt-10">
           <EmptyState
             action={

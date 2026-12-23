@@ -1,17 +1,19 @@
 import {
   createContext,
-  useEffect,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { locations } from '../data';
-import type { Listing } from '../types';
-import { useListings } from './ListingsContext';
+import { supabase } from '../lib/supabase';
+import { errorMessage, type ListingRow } from '../lib/db';
+import { hasActiveAgentAccess } from '../lib/account';
 import type { AgentListing, AgentListingStatus, PropertyType } from '../types';
+import { useAuth } from './AuthContext';
+import { useMessages } from './MessagesContext';
+import { useViewings } from './ViewingsContext';
 
 export interface AgentListingInput {
   title: string;
@@ -28,172 +30,231 @@ export interface AgentListingInput {
 interface AgentListingsContextValue {
   agentListings: AgentListing[];
   liveCount: number;
-  createListing: (input: AgentListingInput, status: 'active' | 'draft') => AgentListing;
-  updateListing: (id: string, input: AgentListingInput) => void;
-  setListingStatus: (id: string, status: AgentListingStatus) => void;
-  removeListing: (id: string) => void;
+  loading: boolean;
+  createListing: (
+    input: AgentListingInput,
+    status: 'active' | 'draft',
+  ) => Promise<AgentListing>;
+  updateListing: (id: string, input: AgentListingInput) => Promise<AgentListing>;
+  setListingStatus: (id: string, status: AgentListingStatus) => Promise<AgentListing>;
+  removeListing: (id: string) => Promise<void>;
 }
 
 const AgentListingsContext = createContext<AgentListingsContextValue | null>(null);
 
-const SEED_META: Array<{
-  catalogId: string;
-  status: AgentListingStatus;
-  views: number;
-  inquiries: number;
-  viewings: number;
-  updatedAt: string;
-}> = [
-  {
-    catalogId: 'KSNOAC',
-    status: 'active',
-    views: 482,
-    inquiries: 7,
-    viewings: 3,
-    updatedAt: '2026-12-09',
-  },
-  {
-    catalogId: 'KSN01',
-    status: 'active',
-    views: 361,
-    inquiries: 5,
-    viewings: 2,
-    updatedAt: '2026-12-04',
-  },
-  {
-    catalogId: 'KSNMTD-1',
-    status: 'paused',
-    views: 148,
-    inquiries: 2,
-    viewings: 1,
-    updatedAt: '2026-11-28',
-  },
-  {
-    catalogId: 'KSNA',
-    status: 'sold',
-    views: 904,
-    inquiries: 11,
-    viewings: 6,
-    updatedAt: '2026-11-15',
-  },
-];
-
-function provinceFor(city: string) {
-  return locations.find((location) => location.city === city)?.province ?? 'Negros Occidental';
+export function agentListingErrorMessage(error: unknown) {
+  const message = errorMessage(error, '');
+  if (/UNAUTHENTICATED/.test(message)) return 'Please sign in to manage listings.';
+  if (/AGENT_ACCESS_REQUIRED/.test(message)) {
+    return 'Only active KSN advisors can manage listings.';
+  }
+  if (/INVALID_TITLE/.test(message)) return 'Titles must be 8 to 90 characters.';
+  if (/INVALID_CITY/.test(message)) return 'Choose a city.';
+  if (/INVALID_BARANGAY/.test(message)) return 'Enter a barangay between 2 and 40 characters.';
+  if (/INVALID_PROPERTY_TYPE/.test(message)) return 'Choose a supported land type.';
+  if (/INVALID_PRICE/.test(message)) return 'Enter an asking price of at least ₱500,000.';
+  if (/INVALID_AREA/.test(message)) return 'Enter a lot area of at least 100 m².';
+  if (/INVALID_DESCRIPTION/.test(message)) return 'Keep the description under 500 characters.';
+  if (/INVALID_TITLE_STATUS/.test(message)) return 'Choose a valid title status.';
+  if (/INVALID_IMAGE/.test(message)) return 'Choose a cover photo.';
+  if (/INVALID_STATUS_TRANSITION/.test(message)) return 'That status change is not allowed.';
+  if (/INVALID_STATUS/.test(message)) return 'That status is not allowed.';
+  if (/LISTING_NOT_FOUND/.test(message)) return 'We could not find that listing.';
+  if (/LISTING_NOT_DRAFT/.test(message)) {
+    return 'Only drafts can be deleted. Pause or mark the listing sold instead.';
+  }
+  return message || 'Something went wrong with your listing. Please try again.';
 }
 
-function createSeedListings(listings: Listing[]): AgentListing[] {
-  const seeded: AgentListing[] = SEED_META.flatMap((meta): AgentListing[] => {
-    const listing = listings.find((item) => item.id === meta.catalogId);
-    if (!listing) return [];
-    return [
-      {
-        id: `AGL-${listing.id}`,
-        title: listing.title,
-        city: listing.city,
-        barangay: listing.barangay,
-        province: listing.province,
-        propertyType: listing.propertyType,
-        price: listing.price,
-        areaSqm: listing.areaSqm,
-        status: meta.status,
-        views: meta.views,
-        inquiries: meta.inquiries,
-        viewings: meta.viewings,
-        listedAt: listing.listedAt,
-        updatedAt: meta.updatedAt,
-        image: listing.images[0],
-        description: listing.description,
-        titleStatus: listing.titleStatus,
-        publicSlug: listing.slug,
-      },
-    ];
-  });
+function notifyListingsChanged() {
+  window.dispatchEvent(new Event('ksn:listings-changed'));
+}
 
-  seeded.push({
-    id: 'AGL-3001',
-    title: 'Vista Verde Garden Lot',
-    city: 'Silay City',
-    barangay: 'Guinhalaran',
-    province: 'Negros Occidental',
-    propertyType: 'Residential Lot',
-    price: 4_200_000,
-    areaSqm: 1050,
-    status: 'draft',
+function toAgentListing(row: ListingRow, inquiries: number, viewings: number): AgentListing {
+  return {
+    id: row.id,
+    title: row.title,
+    city: row.city,
+    barangay: row.barangay,
+    province: row.province,
+    propertyType: row.property_type,
+    price: row.price === null ? null : Number(row.price),
+    areaSqm: Number(row.area_sqm),
+    status: row.status,
     views: 0,
-    inquiries: 0,
-    viewings: 0,
-    listedAt: '2026-12-10',
-    updatedAt: '2026-12-10',
-    image: '/images/lawn-house.jpg',
-    description:
-      'A level garden lot on the quiet edge of Silay, shaded by narra trees and minutes from the heritage district. Ready for a family home with room for a garden studio.',
-    titleStatus: 'Clean title · TCT',
-  });
-
-  return seeded;
+    inquiries,
+    viewings,
+    listedAt: row.listed_at ?? undefined,
+    updatedAt: row.updated_at ?? row.listed_at ?? '',
+    image: row.images?.[0],
+    description: row.description,
+    titleStatus: row.title_status ?? undefined,
+    publicSlug: row.status === 'active' ? row.slug : undefined,
+  };
 }
 
 export function AgentListingsProvider({ children }: { children: ReactNode }) {
-  const { listings, status } = useListings();
-  const [agentListings, setAgentListings] = useState<AgentListing[]>([]);
-  const [seeded, setSeeded] = useState(false);
+  const { user } = useAuth();
+  const { threads } = useMessages();
+  const { viewings } = useViewings();
+  const isAgent = hasActiveAgentAccess(user);
+  const userId = user?.id;
+  const [rows, setRows] = useState<ListingRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const { data, error } = await supabase
+        .from('listings')
+        .select('*')
+        .eq('agent_id', userId)
+        .order('listed_at', { ascending: false });
+      if (error) return;
+      setRows((data ?? []) as ListingRow[]);
+    } catch {
+      // Keep the last loaded rows if a background refresh fails.
+    }
+  }, [userId]);
 
   useEffect(() => {
-    if (seeded || status !== 'ready') return;
-    setAgentListings(createSeedListings(listings));
-    setSeeded(true);
-  }, [seeded, status, listings]);
-  const sequence = useRef(3001);
+    if (!userId || !isAgent) {
+      setRows([]);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    supabase
+      .from('listings')
+      .select('*')
+      .eq('agent_id', userId)
+      .order('listed_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (!error) setRows((data ?? []) as ListingRow[]);
+        setLoading(false);
+      });
 
-  const createListing = useCallback(
-    (input: AgentListingInput, status: 'active' | 'draft') => {
-      sequence.current += 1;
-      const now = new Date().toISOString();
-      const listing: AgentListing = {
-        ...input,
-        id: `AGL-${sequence.current}`,
-        province: provinceFor(input.city),
-        status,
-        views: 0,
-        inquiries: 0,
-        viewings: 0,
-        listedAt: now.slice(0, 10),
-        updatedAt: now.slice(0, 10),
-      };
-      setAgentListings((current) => [listing, ...current]);
-      return listing;
-    },
-    [],
+    const refreshOnChange = () => {
+      void refresh();
+    };
+    const channel = supabase
+      .channel(`agent-listings-${userId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'listings', filter: `agent_id=eq.${userId}` },
+        refreshOnChange,
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      void supabase.removeChannel(channel);
+    };
+  }, [userId, isAgent, refresh]);
+
+  const inquiryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const thread of threads) {
+      counts[thread.listingId] = (counts[thread.listingId] ?? 0) + 1;
+    }
+    return counts;
+  }, [threads]);
+
+  const viewingCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const viewing of viewings) {
+      if (viewing.status === 'cancelled') continue;
+      counts[viewing.listingId] = (counts[viewing.listingId] ?? 0) + 1;
+    }
+    return counts;
+  }, [viewings]);
+
+  const agentListings = useMemo(
+    () =>
+      rows.map((row) =>
+        toAgentListing(row, inquiryCounts[row.id] ?? 0, viewingCounts[row.id] ?? 0),
+      ),
+    [rows, inquiryCounts, viewingCounts],
   );
 
-  const updateListing = useCallback((id: string, input: AgentListingInput) => {
-    setAgentListings((current) =>
-      current.map((listing) =>
-        listing.id === id
-          ? {
-              ...listing,
-              ...input,
-              province: provinceFor(input.city),
-              updatedAt: new Date().toISOString().slice(0, 10),
-            }
-          : listing,
-      ),
+  const upsertRow = useCallback((row: ListingRow) => {
+    setRows((current) =>
+      current.some((item) => item.id === row.id)
+        ? current.map((item) => (item.id === row.id ? row : item))
+        : [row, ...current],
     );
   }, []);
 
-  const setListingStatus = useCallback((id: string, status: AgentListingStatus) => {
-    setAgentListings((current) =>
-      current.map((listing) =>
-        listing.id === id
-          ? { ...listing, status, updatedAt: new Date().toISOString().slice(0, 10) }
-          : listing,
-      ),
-    );
-  }, []);
+  const createListing = useCallback(
+    async (input: AgentListingInput, status: 'active' | 'draft') => {
+      const { data, error } = await supabase.rpc('upsert_my_listing', {
+        p_listing_id: '',
+        p_title: input.title,
+        p_city: input.city,
+        p_barangay: input.barangay,
+        p_property_type: input.propertyType,
+        p_price: input.price,
+        p_area_sqm: input.areaSqm,
+        p_description: input.description,
+        p_title_status: input.titleStatus,
+        p_image: input.image,
+        p_status: status,
+      });
+      if (error) throw new Error(agentListingErrorMessage(error));
+      const row = data as ListingRow;
+      upsertRow(row);
+      notifyListingsChanged();
+      return toAgentListing(row, inquiryCounts[row.id] ?? 0, viewingCounts[row.id] ?? 0);
+    },
+    [upsertRow, inquiryCounts, viewingCounts],
+  );
 
-  const removeListing = useCallback((id: string) => {
-    setAgentListings((current) => current.filter((listing) => listing.id !== id));
+  const updateListing = useCallback(
+    async (id: string, input: AgentListingInput) => {
+      const { data, error } = await supabase.rpc('upsert_my_listing', {
+        p_listing_id: id,
+        p_title: input.title,
+        p_city: input.city,
+        p_barangay: input.barangay,
+        p_property_type: input.propertyType,
+        p_price: input.price,
+        p_area_sqm: input.areaSqm,
+        p_description: input.description,
+        p_title_status: input.titleStatus,
+        p_image: input.image,
+        p_status: '',
+      });
+      if (error) throw new Error(agentListingErrorMessage(error));
+      const row = data as ListingRow;
+      upsertRow(row);
+      notifyListingsChanged();
+      return toAgentListing(row, inquiryCounts[row.id] ?? 0, viewingCounts[row.id] ?? 0);
+    },
+    [upsertRow, inquiryCounts, viewingCounts],
+  );
+
+  const setListingStatus = useCallback(
+    async (id: string, status: AgentListingStatus) => {
+      const { data, error } = await supabase.rpc('set_my_listing_status', {
+        p_listing_id: id,
+        p_status: status,
+      });
+      if (error) throw new Error(agentListingErrorMessage(error));
+      const row = data as ListingRow;
+      upsertRow(row);
+      notifyListingsChanged();
+      return toAgentListing(row, inquiryCounts[row.id] ?? 0, viewingCounts[row.id] ?? 0);
+    },
+    [upsertRow, inquiryCounts, viewingCounts],
+  );
+
+  const removeListing = useCallback(async (id: string) => {
+    const { error } = await supabase.rpc('delete_my_listing', { p_listing_id: id });
+    if (error) throw new Error(agentListingErrorMessage(error));
+    setRows((current) => current.filter((item) => item.id !== id));
+    notifyListingsChanged();
   }, []);
 
   const liveCount = useMemo(
@@ -205,12 +266,21 @@ export function AgentListingsProvider({ children }: { children: ReactNode }) {
     () => ({
       agentListings,
       liveCount,
+      loading,
       createListing,
       updateListing,
       setListingStatus,
       removeListing,
     }),
-    [agentListings, liveCount, createListing, updateListing, setListingStatus, removeListing],
+    [
+      agentListings,
+      liveCount,
+      loading,
+      createListing,
+      updateListing,
+      setListingStatus,
+      removeListing,
+    ],
   );
 
   return (

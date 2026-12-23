@@ -1,13 +1,12 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BadgeCheck,
   Check,
-  CheckCircle2,
   Clock3,
   FileText,
   Paperclip,
-  RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
 import { VERIFICATION_DOCS, VERIFICATION_STATUS_META } from '../lib/agentServices';
@@ -16,7 +15,7 @@ import { avatarPublicUrl } from '../lib/avatars';
 import { cn, formatDate } from '../lib/utils';
 import { usePageTitle } from '../lib/usePageTitle';
 import { useAuth } from '../context/AuthContext';
-import { useAgentServices } from '../context/AgentServicesContext';
+import { agentServicesErrorMessage, useAgentServices } from '../context/AgentServicesContext';
 import { useToast } from '../context/ToastContext';
 import { buttonStyles, Button } from '../components/Button';
 import { AgentSectionNav } from '../components/AgentSectionNav';
@@ -26,14 +25,9 @@ import { UserAvatar } from '../components/UserAvatar';
 export function AgentVerification() {
   usePageTitle('Agent verification');
   const { user } = useAuth();
-  const {
-    verification,
-    missingDocCount,
-    toggleDocument,
-    submitVerification,
-    simulateVerificationReview,
-  } = useAgentServices();
+  const { verification, missingDocCount, toggleDocument, submitVerification } = useAgentServices();
   const { showToast } = useToast();
+  const [busy, setBusy] = useState<string | null>(null);
 
   if (!user) return null;
 
@@ -41,19 +35,29 @@ export function AgentVerification() {
   const attachedCount = VERIFICATION_DOCS.length - missingDocCount;
   const canSubmit = verification.status === 'action_required' && missingDocCount === 0;
 
-  const handleSubmit = () => {
-    if (!canSubmit) return;
-    submitVerification();
-    showToast('Submitted for demo review. No documents left your browser.');
+  const handleSubmit = async () => {
+    if (!canSubmit || busy) return;
+    setBusy('submit');
+    try {
+      await submitVerification();
+      showToast('Submitted for KSN review. Your status is saved to your account.');
+    } catch (error) {
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const handleReview = (approved: boolean) => {
-    simulateVerificationReview(approved);
-    showToast(
-      approved
-        ? 'Verification approved in this demo session.'
-        : 'Review requested updated licence and authority documents.',
-    );
+  const handleToggle = async (id: (typeof VERIFICATION_DOCS)[number]['id']) => {
+    if (busy) return;
+    setBusy(id);
+    try {
+      await toggleDocument(id);
+    } catch (error) {
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
   };
 
   return (
@@ -69,8 +73,8 @@ export function AgentVerification() {
                 Trust, <span className="italic text-on-surface-variant">on record.</span>
               </h1>
               <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
-                Walk through how a document review would work in a live KSN service — these are
-                demo steps only, kept in this browser tab.
+                Mark each document as attached, submit it to KSN, and follow the review from
+                your account.
               </p>
             </div>
             <span
@@ -118,7 +122,7 @@ export function AgentVerification() {
                   <div className="min-w-0">
                     <h2 className="font-display text-headline-md text-on-surface">
                       {verification.status === 'verified'
-                        ? 'Demo verification complete'
+                        ? 'Verification complete'
                         : verification.status === 'in_review'
                           ? 'Submitted for review'
                           : 'Finish your verification'}
@@ -163,11 +167,11 @@ export function AgentVerification() {
                   <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-label-md text-on-surface-variant">
                       {missingDocCount === 0
-                        ? 'All demo documents are attached. Ready to submit for review.'
+                        ? 'All documents are marked as attached. Ready to submit for review.'
                         : `Attach ${missingDocCount} more ${missingDocCount === 1 ? 'document' : 'documents'} to submit for review.`}
                     </p>
-                    <Button disabled={!canSubmit} onClick={handleSubmit}>
-                      Submit for review
+                    <Button disabled={!canSubmit || busy !== null} onClick={() => void handleSubmit()}>
+                      {busy === 'submit' ? 'Submitting...' : 'Submit for review'}
                       <ArrowRight className="size-4" strokeWidth={1.8} />
                     </Button>
                   </div>
@@ -175,34 +179,20 @@ export function AgentVerification() {
               )}
 
               {verification.status === 'in_review' && (
-                <div className="mt-5 rounded-2xl border border-outline-variant bg-surface p-4">
-                  <div className="flex items-center gap-2">
-                    <Clock3 className="size-3.5 text-primary" strokeWidth={1.9} />
-                    <p className="text-label-md font-bold uppercase text-on-surface-variant">
-                      Prototype shortcut
-                    </p>
-                  </div>
-                  <p className="mt-2 text-label-md leading-relaxed text-on-surface-variant">
-                    No real reviewer is attached to this demo. Preview the next state below.
+                <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-outline-variant bg-surface p-4">
+                  <Clock3 className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={1.9} />
+                  <p className="text-label-md leading-relaxed text-on-surface-variant">
+                    Submitted and waiting for a KSN admin to review your documents. Your status
+                    will update here once the review is complete.
                   </p>
-                  <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-                    <Button onClick={() => handleReview(true)} size="sm">
-                      <CheckCircle2 className="size-3.5" strokeWidth={1.9} />
-                      Approve verification
-                    </Button>
-                    <Button onClick={() => handleReview(false)} size="sm" variant="outline">
-                      <RotateCcw className="size-3.5" strokeWidth={1.9} />
-                      Request changes
-                    </Button>
-                  </div>
                 </div>
               )}
 
               {verification.status === 'verified' && (
                 <div className="mt-5 flex flex-col gap-3 border-t border-primary/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-body-md text-on-surface-variant">
-                    Your demo profile shows as demo-verified for this session only — nothing was
-                    submitted to KSN.
+                    Your documents were reviewed and approved. Your verified status is saved to
+                    your account.
                   </p>
                   <Link className={buttonStyles('outline', 'sm')} to="/agent">
                     Back to workspace
@@ -219,7 +209,7 @@ export function AgentVerification() {
                     Required documents
                   </h2>
                   <p className="mt-1 text-label-md text-on-surface-variant">
-                    Demo placeholders only — nothing is uploaded.
+                    Mark each document you have ready. Files are not uploaded in this prototype.
                   </p>
                 </div>
                 <span className="hidden text-label-md text-on-surface-variant sm:block">
@@ -258,8 +248,11 @@ export function AgentVerification() {
                         {attached && (
                           <p className="mt-1.5 inline-flex items-center gap-1.5 text-label-sm font-semibold text-primary">
                             <Paperclip className="size-3" strokeWidth={1.9} />
-                            {verification.status === 'verified' ? 'Demo verified' : 'Attached'} ·{' '}
-                            {doc.fileName}
+                            {verification.status === 'verified'
+                              ? 'Verified'
+                              : verification.status === 'in_review'
+                                ? 'Submitted'
+                                : 'Marked as attached'}
                           </p>
                         )}
                       </div>
@@ -267,11 +260,12 @@ export function AgentVerification() {
                         <Button
                           aria-pressed={attached}
                           className="w-full shrink-0 sm:w-auto"
-                          onClick={() => toggleDocument(doc.id)}
+                          disabled={busy !== null}
+                          onClick={() => void handleToggle(doc.id)}
                           size="sm"
                           variant={attached ? 'ghost' : 'outline'}
                         >
-                          {attached ? 'Remove' : 'Attach demo'}
+                          {attached ? 'Remove' : 'Mark attached'}
                         </Button>
                       )}
                     </li>
@@ -281,9 +275,9 @@ export function AgentVerification() {
             </section>
 
             <p className="max-w-2xl text-label-sm leading-relaxed text-on-surface-variant">
-              Prototype verification — attachments are demo placeholders kept in this browser tab,
-              and no identity, licence, or title check is actually performed. Everything resets
-              when you refresh.
+              Prototype verification — "attached" is a saved flag on your account, no file is
+              uploaded yet, and KSN admins review the flagged documents before verification is
+              granted.
             </p>
           </div>
 
@@ -301,7 +295,7 @@ export function AgentVerification() {
                     {user.name}
                   </p>
                   <p className="mt-0.5 truncate text-label-md text-on-surface-variant">
-                    Demo agent profile
+                    Agent profile
                   </p>
                 </div>
               </div>
@@ -320,7 +314,7 @@ export function AgentVerification() {
                 </div>
                 <div>
                   <dt className="text-label-sm font-bold uppercase text-on-surface-variant">
-                    Demo profile since
+                    Member since
                   </dt>
                   <dd className="mt-0.5 text-on-surface">
                     {formatMemberSince(user.memberSince)}
@@ -336,15 +330,15 @@ export function AgentVerification() {
               <ul className="mt-3 space-y-3 text-label-md leading-relaxed text-on-surface-variant">
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Attach each demo document, then submit the file for review.
+                  Mark each document as attached, then submit for review.
                 </li>
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Preview both outcomes — approved, or changes requested.
+                  A KSN admin approves your submission or asks for changes.
                 </li>
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Your status appears on the workspace tools strip.
+                  Your status is saved to your account and shown on the workspace strip.
                 </li>
               </ul>
             </section>

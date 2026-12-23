@@ -61,6 +61,38 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
+  const refreshListings = useCallback(async () => {
+    try {
+      const { data, error: queryError } = await supabase
+        .from('listings')
+        .select('*')
+        .eq('status', 'active')
+        .order('id', { ascending: true });
+      if (queryError) return;
+      setListings(((data ?? []) as ListingRow[]).map(toListing));
+      setStatus('ready');
+      setError(null);
+    } catch {
+      // Keep the current catalog if a background refresh fails.
+    }
+  }, []);
+
+  useEffect(() => {
+    const handle = () => {
+      void refreshListings();
+    };
+    const topic = `catalog-listings-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const channel = supabase
+      .channel(topic)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'listings' }, handle)
+      .subscribe();
+    window.addEventListener('ksn:listings-changed', handle);
+    return () => {
+      window.removeEventListener('ksn:listings-changed', handle);
+      void supabase.removeChannel(channel);
+    };
+  }, [refreshListings]);
+
   const value = useMemo<ListingsContextValue>(() => {
     const featuredListings = listings.filter((listing) => listing.featured);
     const cityCounts = listings.reduce<Record<string, number>>((counts, listing) => {

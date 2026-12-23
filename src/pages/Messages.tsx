@@ -12,10 +12,8 @@ import {
 import type { Listing } from '../types';
 import { useListings } from '../context/ListingsContext';
 import { cn, formatPeso, listingLocation, pluralize } from '../lib/utils';
-import { hasActiveAgentAccess } from '../lib/account';
 import { usePageTitle } from '../lib/usePageTitle';
 import { lastMessage, sortThreadsByActivity, threadStamp } from '../lib/messages';
-import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useMessages } from '../context/MessagesContext';
 import { buttonStyles } from '../components/Button';
@@ -27,10 +25,8 @@ import { TopographicLines } from '../components/TopographicLines';
 export function Messages() {
   const { listings } = useListings();
   usePageTitle('Your messages');
-  const { user } = useAuth();
   const { showToast } = useToast();
   const { threads, unreadCount, sendMessage, markRead } = useMessages();
-  const isAgent = hasActiveAgentAccess(user);
   const [searchParams, setSearchParams] = useSearchParams();
   const [draft, setDraft] = useState('');
   const messagesRef = useRef<HTMLDivElement>(null);
@@ -53,8 +49,8 @@ export function Messages() {
   const agentFirstName = selected?.listing.agent?.name.trim().split(/\s+/)[0] ?? 'KSN desk';
 
   useEffect(() => {
-    if (selectedId && !isAgent) markRead(selectedId);
-  }, [selectedId, isAgent, markRead]);
+    if (selectedId) markRead(selectedId);
+  }, [selectedId, markRead]);
 
   useEffect(() => {
     setDraft('');
@@ -66,7 +62,7 @@ export function Messages() {
   }, [selectedId, messageCount]);
 
   const handleSend = async () => {
-    if (!selected || !draft.trim() || isAgent) return;
+    if (!selected || !draft.trim()) return;
     try {
       await sendMessage(selected.thread.id, draft.trim());
       setDraft('');
@@ -377,28 +373,6 @@ export function Messages() {
                       ))}
                     </div>
 
-                    {isAgent ? (
-                      <div className="shrink-0 border-t border-outline-variant px-4 py-4 sm:px-5">
-                        <div className="flex flex-col gap-3 rounded-2xl border border-outline-variant bg-surface-container/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-                          <div>
-                            <p className="text-body-md font-bold text-on-surface">
-                              Signed in as an agent
-                            </p>
-                            <p className="mt-0.5 text-label-md leading-relaxed text-on-surface-variant">
-                              Buyer messages are read-only here. Reply from the agent inbox so the
-                              buyer sees your response.
-                            </p>
-                          </div>
-                          <Link
-                            className={cn(buttonStyles('primary', 'sm'), 'shrink-0 justify-center')}
-                            to={`/agent/messages?thread=${selected.thread.id}`}
-                          >
-                            Open agent inbox
-                            <ArrowRight className="size-3.5" strokeWidth={1.9} />
-                          </Link>
-                        </div>
-                      </div>
-                    ) : (
                     <form
                       className="shrink-0 border-t border-outline-variant px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 sm:p-4"
                       onSubmit={handleSubmit}
@@ -433,7 +407,6 @@ export function Messages() {
                         Messages are saved to your account. Your advisor replies from the KSN agent workspace.
                       </p>
                     </form>
-                    )}
                   </>
                 ) : (
                   <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">

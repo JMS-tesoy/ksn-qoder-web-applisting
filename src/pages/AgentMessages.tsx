@@ -24,7 +24,7 @@ import { PropertyImage } from '../components/PropertyImage';
 export function AgentMessages() {
   const { listings } = useListings();
   usePageTitle('Inquiries inbox');
-  const { threads, advisorUnreadCount, sendMessage, markRead } = useMessages();
+  const { agentThreads, advisorUnreadCount, sendMessage, markRead } = useMessages();
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [draft, setDraft] = useState('');
@@ -32,7 +32,7 @@ export function AgentMessages() {
 
   const rows = useMemo(
     () =>
-      sortThreadsByActivity(threads)
+      sortThreadsByActivity(agentThreads)
         .map((thread) => {
           const listing = listings.find((item) => item.id === thread.listingId);
           const last = lastMessage(thread);
@@ -42,12 +42,12 @@ export function AgentMessages() {
           (
             row,
           ): row is {
-            thread: (typeof threads)[number];
+            thread: (typeof agentThreads)[number];
             listing: Listing;
-            last: (typeof threads)[number]['messages'][number];
+            last: (typeof agentThreads)[number]['messages'][number];
           } => Boolean(row),
         ),
-    [threads, listings],
+    [agentThreads, listings],
   );
 
   const selected = rows.find((row) => row.thread.id === searchParams.get('thread')) ?? null;
@@ -104,7 +104,7 @@ export function AgentMessages() {
             <Inbox className="size-3.5 text-primary" strokeWidth={1.9} />
             {advisorUnreadCount > 0
               ? `${advisorUnreadCount} unread`
-              : `${threads.length} ${pluralize(threads.length, 'thread')}`}
+              : `${agentThreads.length} ${pluralize(agentThreads.length, 'thread')}`}
           </span>
         </div>
       </div>

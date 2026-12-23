@@ -30,8 +30,8 @@ const LINKS: Array<{
 
 export function AgentSectionNav({ className }: { className?: string }) {
   const { advisorUnreadCount } = useMessages();
-  const { viewings } = useViewings();
-  const requestedCount = viewings.filter((viewing) => viewing.status === 'requested').length;
+  const { agentViewings } = useViewings();
+  const requestedCount = agentViewings.filter((viewing) => viewing.status === 'requested').length;
   const badges: Record<string, number> = {
     '/agent/messages': advisorUnreadCount,
     '/agent/visits': requestedCount,

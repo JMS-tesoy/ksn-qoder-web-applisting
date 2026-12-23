@@ -95,8 +95,8 @@ function toAgentListing(row: ListingRow, inquiries: number, viewings: number): A
 
 export function AgentListingsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const { threads } = useMessages();
-  const { viewings } = useViewings();
+  const { agentThreads } = useMessages();
+  const { agentViewings } = useViewings();
   const isAgent = hasActiveAgentAccess(user);
   const userId = user?.id;
   const [rows, setRows] = useState<ListingRow[]>([]);
@@ -156,20 +156,20 @@ export function AgentListingsProvider({ children }: { children: ReactNode }) {
 
   const inquiryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const thread of threads) {
+    for (const thread of agentThreads) {
       counts[thread.listingId] = (counts[thread.listingId] ?? 0) + 1;
     }
     return counts;
-  }, [threads]);
+  }, [agentThreads]);
 
   const viewingCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const viewing of viewings) {
+    for (const viewing of agentViewings) {
       if (viewing.status === 'cancelled') continue;
       counts[viewing.listingId] = (counts[viewing.listingId] ?? 0) + 1;
     }
     return counts;
-  }, [viewings]);
+  }, [agentViewings]);
 
   const agentListings = useMemo(
     () =>

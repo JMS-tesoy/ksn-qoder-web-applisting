@@ -66,12 +66,13 @@ function notifyNotificationsChanged() {
 
 export function ReservationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const userId = user?.id;
+  const [allReservations, setAllReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      setReservations(await fetchReservations());
+      setAllReservations(await fetchReservations());
     } catch {
       // Keep the last loaded reservations if a background refresh fails.
     }
@@ -79,7 +80,7 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user) {
-      setReservations([]);
+      setAllReservations([]);
       setLoading(false);
       return;
     }
@@ -87,10 +88,10 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     fetchReservations()
       .then((next) => {
-        if (!cancelled) setReservations(next);
+        if (!cancelled) setAllReservations(next);
       })
       .catch(() => {
-        if (!cancelled) setReservations([]);
+        if (!cancelled) setAllReservations([]);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -123,13 +124,18 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
 
   const syncReservation = useCallback((row: ReservationRow): Reservation => {
     const reservation = toReservation(row);
-    setReservations((current) =>
+    setAllReservations((current) =>
       current.some((item) => item.id === reservation.id)
         ? current.map((item) => (item.id === reservation.id ? reservation : item))
         : [reservation, ...current],
     );
     return reservation;
   }, []);
+
+  const reservations = useMemo(
+    () => allReservations.filter((reservation) => reservation.buyerId === userId),
+    [allReservations, userId],
+  );
 
   const createReservation = useCallback(
     async (input: NewReservationInput) => {

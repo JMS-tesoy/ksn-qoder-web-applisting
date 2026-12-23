@@ -55,9 +55,10 @@ const iconActionClass =
 export function AgentVisits() {
   const { listings } = useListings();
   usePageTitle('Visit requests');
-  const { viewings, confirmViewing, completeViewing, cancelViewing } = useViewings();
+  const { agentViewings, confirmViewing, completeViewing, cancelViewing } = useViewings();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<StatusFilter>('all');
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [resolveTarget, setResolveTarget] = useState<{
     kind: 'complete' | 'cancel';
     viewing: Viewing;
@@ -69,16 +70,16 @@ export function AgentVisits() {
     [listings],
   );
 
-  const sorted = useMemo(() => sortViewingsForAgent(viewings), [viewings]);
+  const sorted = useMemo(() => sortViewingsForAgent(agentViewings), [agentViewings]);
   const counts = useMemo(
     () => ({
-      all: viewings.length,
-      requested: viewings.filter((viewing) => viewing.status === 'requested').length,
-      confirmed: viewings.filter((viewing) => viewing.status === 'confirmed').length,
-      completed: viewings.filter((viewing) => viewing.status === 'completed').length,
-      cancelled: viewings.filter((viewing) => viewing.status === 'cancelled').length,
+      all: agentViewings.length,
+      requested: agentViewings.filter((viewing) => viewing.status === 'requested').length,
+      confirmed: agentViewings.filter((viewing) => viewing.status === 'confirmed').length,
+      completed: agentViewings.filter((viewing) => viewing.status === 'completed').length,
+      cancelled: agentViewings.filter((viewing) => viewing.status === 'cancelled').length,
     }),
-    [viewings],
+    [agentViewings],
   );
   const visible = useMemo(
     () => (filter === 'all' ? sorted : sorted.filter((viewing) => viewing.status === filter)),
@@ -86,18 +87,23 @@ export function AgentVisits() {
   );
 
   const handleConfirm = async (viewing: Viewing) => {
+    if (busyId) return;
+    setBusyId(viewing.id);
     try {
       await confirmViewing(viewing.id);
       showToast('Visit confirmed. The buyer has been notified in KSN.');
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Unable to confirm this visit.', 'info');
+    } finally {
+      setBusyId(null);
     }
   };
 
   const handleResolve = async () => {
-    if (!resolveTarget) return;
+    if (!resolveTarget || busyId) return;
     const { kind, viewing } = resolveTarget;
 
+    setBusyId(viewing.id);
     try {
       if (kind === 'complete') {
         await completeViewing(viewing.id);
@@ -109,6 +115,8 @@ export function AgentVisits() {
       setResolveTarget(null);
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'Unable to update this visit.', 'info');
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -233,6 +241,7 @@ export function AgentVisits() {
             {visible.map((viewing) => (
               <VisitRow
                 key={viewing.id}
+                busy={busyId === viewing.id}
                 listing={listingById.get(viewing.listingId)}
                 onCancel={() => setResolveTarget({ kind: 'cancel', viewing })}
                 onComplete={() => setResolveTarget({ kind: 'complete', viewing })}
@@ -291,6 +300,7 @@ export function AgentVisits() {
                 Keep as is
               </Button>
               <Button
+                disabled={Boolean(busyId)}
                 onClick={handleResolve}
                 variant={resolveTarget.kind === 'complete' ? 'primary' : 'clay'}
               >
@@ -312,6 +322,7 @@ export function AgentVisits() {
 function VisitRow({
   viewing,
   listing,
+  busy,
   onConfirm,
   onReschedule,
   onComplete,
@@ -319,6 +330,7 @@ function VisitRow({
 }: {
   viewing: Viewing;
   listing?: Listing;
+  busy: boolean;
   onConfirm: () => void;
   onReschedule: () => void;
   onComplete: () => void;
@@ -394,19 +406,19 @@ function VisitRow({
 
       <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-outline-variant pt-3 sm:max-w-[230px] sm:border-0 sm:pt-0">
         {canConfirmViewing(viewing) && (
-          <Button onClick={onConfirm} size="sm">
+          <Button disabled={busy} onClick={onConfirm} size="sm">
             <Check className="size-3.5" strokeWidth={2} />
             Confirm
           </Button>
         )}
         {canCompleteViewing(viewing) && (
-          <Button onClick={onComplete} size="sm">
+          <Button disabled={busy} onClick={onComplete} size="sm">
             <CheckCircle2 className="size-3.5" strokeWidth={1.9} />
             Mark completed
           </Button>
         )}
         {canRescheduleViewing(viewing) && (
-          <Button onClick={onReschedule} size="sm" variant="outline">
+          <Button disabled={busy} onClick={onReschedule} size="sm" variant="outline">
             <CalendarClock className="size-3.5" strokeWidth={1.9} />
             Reschedule
           </Button>
@@ -414,7 +426,11 @@ function VisitRow({
         {canCancelViewing(viewing) && (
           <button
             aria-label={`Cancel visit ${viewing.reference}`}
-            className={cn(iconActionClass, 'hover:border-secondary/40 hover:text-tertiary')}
+            className={cn(
+              iconActionClass,
+              'hover:border-secondary/40 hover:text-tertiary disabled:pointer-events-none disabled:opacity-50',
+            )}
+            disabled={busy}
             onClick={onCancel}
             type="button"
           >

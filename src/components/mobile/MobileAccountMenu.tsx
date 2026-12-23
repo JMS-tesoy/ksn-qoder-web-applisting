@@ -42,14 +42,16 @@ export function MobileAccountMenu() {
   const { user, isAdmin, signOut } = useAuth();
   const { count } = useFavorites();
   const { unreadCount: messageCount, advisorUnreadCount } = useMessages();
-  const { viewings } = useViewings();
+  const { agentViewings } = useViewings();
   const { unreadCount: notificationCount } = useNotifications();
   const { activeCount: reservationCount } = useReservations();
   const { activeCount: offerCount } = useOffers();
   const { newCount: leadCount } = useLeads();
   const { openSellerModal } = useSellerModal();
   const { showToast } = useToast();
-  const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
+  const requestedVisitCount = agentViewings.filter(
+    (viewing) => viewing.status === 'requested',
+  ).length;
   const hasAgentAccess = hasActiveAgentAccess(user);
 
   const links: Array<{ label: string; to: string; icon: LucideIcon; count?: number }> = [

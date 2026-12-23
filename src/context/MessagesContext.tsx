@@ -15,6 +15,7 @@ import { useAuth } from './AuthContext';
 
 interface MessagesContextValue {
   threads: InquiryThread[];
+  agentThreads: InquiryThread[];
   loading: boolean;
   unreadCount: number;
   advisorUnreadCount: number;
@@ -53,18 +54,19 @@ async function fetchThreads(): Promise<InquiryThread[]> {
 
 export function MessagesProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [threads, setThreads] = useState<InquiryThread[]>([]);
+  const userId = user?.id;
+  const [allThreads, setAllThreads] = useState<InquiryThread[]>([]);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     const next = await fetchThreads();
-    setThreads(next);
+    setAllThreads(next);
     return next;
   }, []);
 
   useEffect(() => {
     if (!user) {
-      setThreads([]);
+      setAllThreads([]);
       setLoading(false);
       return;
     }
@@ -72,10 +74,10 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     fetchThreads()
       .then((next) => {
-        if (!cancelled) setThreads(next);
+        if (!cancelled) setAllThreads(next);
       })
       .catch(() => {
-        if (!cancelled) setThreads([]);
+        if (!cancelled) setAllThreads([]);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -107,7 +109,12 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
       if (error) throw new Error(messageErrorMessage(error));
       notifyNotificationsChanged();
       const next = await refresh();
-      const thread = next.find((item) => item.listingId === listingId && item.messages.length > 0);
+      const thread = next.find(
+        (item) =>
+          item.buyerId === user.id &&
+          item.listingId === listingId &&
+          item.messages.length > 0,
+      );
       if (!thread) throw new Error('Unable to open that conversation.');
       return thread;
     },
@@ -131,11 +138,11 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
   const markRead = useCallback(
     async (threadId: string, side: ConversationSide = 'buyer') => {
       if (!user) return;
-      const target = threads.find((thread) => thread.id === threadId);
+      const target = allThreads.find((thread) => thread.id === threadId);
       if (!target) return;
       if (side === 'advisor' ? target.advisorUnread === 0 : target.unread === 0) return;
 
-      setThreads((current) =>
+      setAllThreads((current) =>
         current.map((thread) =>
           thread.id === threadId
             ? side === 'advisor'
@@ -154,7 +161,16 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [user, threads, refresh],
+    [user, allThreads, refresh],
+  );
+
+  const threads = useMemo(
+    () => allThreads.filter((thread) => thread.buyerId === userId),
+    [allThreads, userId],
+  );
+  const agentThreads = useMemo(
+    () => allThreads.filter((thread) => thread.agentId === userId),
+    [allThreads, userId],
   );
 
   const unreadCount = useMemo(
@@ -162,13 +178,14 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
     [threads],
   );
   const advisorUnreadCount = useMemo(
-    () => threads.reduce((total, thread) => total + thread.advisorUnread, 0),
-    [threads],
+    () => agentThreads.reduce((total, thread) => total + thread.advisorUnread, 0),
+    [agentThreads],
   );
 
   const value = useMemo(
     () => ({
       threads,
+      agentThreads,
       loading,
       unreadCount,
       advisorUnreadCount,
@@ -176,7 +193,16 @@ export function MessagesProvider({ children }: { children: ReactNode }) {
       sendMessage,
       markRead,
     }),
-    [threads, loading, unreadCount, advisorUnreadCount, startThread, sendMessage, markRead],
+    [
+      threads,
+      agentThreads,
+      loading,
+      unreadCount,
+      advisorUnreadCount,
+      startThread,
+      sendMessage,
+      markRead,
+    ],
   );
 
   return <MessagesContext.Provider value={value}>{children}</MessagesContext.Provider>;

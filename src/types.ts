@@ -86,6 +86,7 @@ export interface Viewing {
   id: string;
   reference: string;
   listingId: string;
+  buyerId: string;
   agentId?: string;
   dateKey: string;
   time: string;
@@ -110,6 +111,8 @@ export interface InquiryMessage {
 export interface InquiryThread {
   id: string;
   listingId: string;
+  buyerId: string;
+  agentId: string;
   createdAt: string;
   messages: InquiryMessage[];
   unread: number;
@@ -143,6 +146,8 @@ export interface Reservation {
   id: string;
   reference: string;
   listingId: string;
+  buyerId: string;
+  agentId: string;
   fee: number;
   method: PaymentMethod;
   status: ReservationStatus;

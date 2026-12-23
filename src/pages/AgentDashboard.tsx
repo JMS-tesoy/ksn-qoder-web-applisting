@@ -72,8 +72,8 @@ export function AgentDashboard() {
     isListingBoosted,
   } = useAgentServices();
   const { newCount: leadCount } = useLeads();
-  const { threads, advisorUnreadCount } = useMessages();
-  const { viewings } = useViewings();
+  const { agentThreads, advisorUnreadCount } = useMessages();
+  const { agentViewings } = useViewings();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<FilterValue>('all');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -187,8 +187,10 @@ export function AgentDashboard() {
   const currentPlan = planById(planId);
   const dueInvoiceCount = invoices.filter((invoice) => invoice.status === 'due').length;
   const verificationMeta = VERIFICATION_STATUS_META[verification.status];
-  const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
-  const activeVisitCount = viewings.filter(
+  const requestedVisitCount = agentViewings.filter(
+    (viewing) => viewing.status === 'requested',
+  ).length;
+  const activeVisitCount = agentViewings.filter(
     (viewing) => viewing.status === 'requested' || viewing.status === 'confirmed',
   ).length;
   const tools = [
@@ -199,7 +201,7 @@ export function AgentDashboard() {
       value:
         advisorUnreadCount > 0
           ? `${advisorUnreadCount} unread`
-          : `${threads.length} ${threads.length === 1 ? 'thread' : 'threads'}`,
+          : `${agentThreads.length} ${agentThreads.length === 1 ? 'thread' : 'threads'}`,
       note: 'Buyer conversations in KSN',
     },
     {
@@ -335,7 +337,7 @@ export function AgentDashboard() {
             },
             {
               icon: MessageCircle,
-              value: threads.length,
+              value: agentThreads.length,
               label: 'Buyer inquiries',
               note: 'Live buyer conversations',
             },

@@ -27,6 +27,7 @@ export interface ViewingInput extends ViewingRequest {
 
 interface ViewingsContextValue {
   viewings: Viewing[];
+  agentViewings: Viewing[];
   activeCount: number;
   loading: boolean;
   addViewing: (input: ViewingInput) => Promise<Viewing>;
@@ -61,12 +62,12 @@ export function viewingErrorMessage(error: unknown) {
 
 export function ViewingsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [viewings, setViewings] = useState<Viewing[]>([]);
+  const [allViewings, setAllViewings] = useState<Viewing[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!user) {
-      setViewings([]);
+      setAllViewings([]);
       setLoading(false);
       return;
     }
@@ -79,7 +80,7 @@ export function ViewingsProvider({ children }: { children: ReactNode }) {
       .then(({ data, error }) => {
         if (cancelled) return;
         if (!error) {
-          setViewings(((data ?? []) as ViewingRow[]).map(toViewing));
+          setAllViewings(((data ?? []) as ViewingRow[]).map(toViewing));
         }
         setLoading(false);
       });
@@ -90,15 +91,15 @@ export function ViewingsProvider({ children }: { children: ReactNode }) {
 
   const referenceFor = useCallback(
     (id: string) => {
-      const viewing = viewings.find((item) => item.id === id);
+      const viewing = allViewings.find((item) => item.id === id);
       if (!viewing) throw new Error('We could not find that visit.');
       return viewing.reference;
     },
-    [viewings],
+    [allViewings],
   );
 
   const replaceViewing = useCallback((updated: Viewing) => {
-    setViewings((current) =>
+    setAllViewings((current) =>
       current.map((viewing) => (viewing.id === updated.id ? updated : viewing)),
     );
   }, []);
@@ -117,7 +118,7 @@ export function ViewingsProvider({ children }: { children: ReactNode }) {
       });
       if (error) throw new Error(viewingErrorMessage(error));
       const viewing = toViewing(data as ViewingRow);
-      setViewings((current) => [...current, viewing]);
+      setAllViewings((current) => [...current, viewing]);
       notifyNotificationsChanged();
       return viewing;
     },
@@ -184,6 +185,16 @@ export function ViewingsProvider({ children }: { children: ReactNode }) {
   const confirmViewing = useCallback((id: string) => setStatus(id, 'confirmed'), [setStatus]);
   const completeViewing = useCallback((id: string) => setStatus(id, 'completed'), [setStatus]);
 
+  const userId = user?.id;
+  const viewings = useMemo(
+    () => allViewings.filter((viewing) => viewing.buyerId === userId),
+    [allViewings, userId],
+  );
+  const agentViewings = useMemo(
+    () => allViewings.filter((viewing) => viewing.agentId === userId),
+    [allViewings, userId],
+  );
+
   const activeCount = useMemo(
     () =>
       viewings.filter(
@@ -195,6 +206,7 @@ export function ViewingsProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       viewings,
+      agentViewings,
       activeCount,
       loading,
       addViewing,
@@ -205,6 +217,7 @@ export function ViewingsProvider({ children }: { children: ReactNode }) {
     }),
     [
       viewings,
+      agentViewings,
       activeCount,
       loading,
       addViewing,

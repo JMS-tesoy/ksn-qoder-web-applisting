@@ -65,7 +65,7 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const { user, isAdmin, signOut } = useAuth();
   const { count } = useFavorites();
-  const { activeCount, viewings } = useViewings();
+  const { activeCount, agentViewings } = useViewings();
   const { activeCount: reservationCount } = useReservations();
   const { activeCount: offerCount } = useOffers();
   const { newCount: leadCount } = useLeads();
@@ -114,7 +114,9 @@ export function Navbar() {
 
   const firstName = user?.name.trim().split(/\s+/)[0] || 'there';
   const isAgent = hasActiveAgentAccess(user);
-  const requestedVisitCount = viewings.filter((viewing) => viewing.status === 'requested').length;
+  const requestedVisitCount = agentViewings.filter(
+    (viewing) => viewing.status === 'requested',
+  ).length;
   const navLinks = user
     ? NAV_LINKS
     : NAV_LINKS.filter((link) => PUBLIC_NAV_PATHS.has(link.to));

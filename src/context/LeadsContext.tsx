@@ -136,8 +136,8 @@ function offerToLead(offer: Offer): Lead {
 
 export function LeadsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const { viewings } = useViewings();
-  const { offers } = useOffers();
+  const { agentViewings } = useViewings();
+  const { agentOffers } = useOffers();
   const isAgent = hasActiveAgentAccess(user);
   const userId = user?.id;
   const [storedLeads, setStoredLeads] = useState<Lead[]>([]);
@@ -184,11 +184,11 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
   const leads = useMemo(() => {
     if (!isAgent) return [];
     const derived = [
-      ...viewings
+      ...agentViewings
         .filter((viewing) => viewing.status !== 'cancelled' && viewing.agentId === userId)
         .map(viewingToLead),
-      ...offers
-        .filter((offer) => offer.status !== 'withdrawn' && offer.agentId === userId)
+      ...agentOffers
+        .filter((offer) => offer.status !== 'withdrawn')
         .map(offerToLead),
     ];
 
@@ -201,7 +201,7 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
           : lead.status;
       return { ...lead, status, lastTouchAt: override.lastTouchAt };
     });
-  }, [isAgent, userId, viewings, offers, storedLeads, overrides]);
+  }, [isAgent, userId, agentViewings, agentOffers, storedLeads, overrides]);
 
   const statusCounts = useMemo(
     () =>

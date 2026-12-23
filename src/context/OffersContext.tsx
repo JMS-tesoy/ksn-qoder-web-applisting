@@ -22,6 +22,7 @@ interface NewOfferInput {
 
 interface OffersContextValue {
   offers: Offer[];
+  agentOffers: Offer[];
   activeCount: number;
   loading: boolean;
   createOffer: (input: NewOfferInput) => Promise<Offer>;
@@ -90,13 +91,14 @@ function notifyNotificationsChanged() {
 
 export function OffersProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
-  const [offers, setOffers] = useState<Offer[]>([]);
+  const userId = user?.id;
+  const [allOffers, setAllOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       const next = await fetchOffers();
-      setOffers(next);
+      setAllOffers(next);
     } catch {
       // Keep the last loaded offers if a background refresh fails.
     }
@@ -104,7 +106,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!user) {
-      setOffers([]);
+      setAllOffers([]);
       setLoading(false);
       return;
     }
@@ -112,10 +114,10 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     fetchOffers()
       .then((next) => {
-        if (!cancelled) setOffers(next);
+        if (!cancelled) setAllOffers(next);
       })
       .catch(() => {
-        if (!cancelled) setOffers([]);
+        if (!cancelled) setAllOffers([]);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -154,7 +156,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
       offer = null;
     }
     const fallback = toOffer(row);
-    setOffers((current) => {
+    setAllOffers((current) => {
       const previous = current.find((item) => item.id === row.id);
       const next = offer ?? { ...fallback, history: previous?.history ?? [] };
       return current.some((item) => item.id === next.id)
@@ -163,6 +165,15 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     });
     return offer ?? fallback;
   }, []);
+
+  const offers = useMemo(
+    () => allOffers.filter((offer) => offer.buyerId === userId),
+    [allOffers, userId],
+  );
+  const agentOffers = useMemo(
+    () => allOffers.filter((offer) => offer.agentId === userId),
+    [allOffers, userId],
+  );
 
   const createOffer = useCallback(
     async (input: NewOfferInput) => {
@@ -245,6 +256,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       offers,
+      agentOffers,
       activeCount,
       loading,
       createOffer,
@@ -256,6 +268,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     }),
     [
       offers,
+      agentOffers,
       activeCount,
       loading,
       createOffer,

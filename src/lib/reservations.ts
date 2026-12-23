@@ -6,22 +6,22 @@ export const RESERVATION_STAGES = [
   {
     value: 'reserved',
     label: 'Reserved',
-    description: 'Demo stage — in a real reservation the lot would be held for 30 days.',
+    description: 'The lot is held for 30 days while documents are checked.',
   },
   {
     value: 'due-diligence',
     label: 'Documents & due diligence',
-    description: 'Demo stage — in a real sale, title, survey plan, and tax declaration would be checked.',
+    description: 'Title, survey plan, and tax declaration are checked (illustrative in this prototype).',
   },
   {
     value: 'payments',
     label: 'Payments',
-    description: 'Demo stage — in a real sale the down payment would be processed and the balance due at turnover.',
+    description: 'Down payment and balance are tracked here; no real payment is processed.',
   },
   {
     value: 'completed',
     label: 'Turnover',
-    description: 'Demo stage — in a real sale documents would be signed and the lot released to you.',
+    description: 'Documents are signed and the lot is released to you (illustrative in this prototype).',
   },
 ] as const satisfies ReadonlyArray<{
   value: Exclude<ReservationStatus, 'cancelled'>;

@@ -285,7 +285,7 @@ export function ListingEditor({
                 min={500_000}
                 onChange={(event) => update('price', event.target.value)}
                 placeholder="4,200,000"
-                step={1000}
+                step={1}
                 type="number"
                 value={form.price}
               />
@@ -301,7 +301,7 @@ export function ListingEditor({
                 min={100}
                 onChange={(event) => update('areaSqm', event.target.value)}
                 placeholder="1,050"
-                step={10}
+                step={1}
                 type="number"
                 value={form.areaSqm}
               />

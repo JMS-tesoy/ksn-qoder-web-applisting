@@ -69,25 +69,21 @@ export const VERIFICATION_DOCS: Array<{
   id: AgentVerificationDocId;
   label: string;
   description: string;
-  fileName: string;
 }> = [
   {
     id: 'identity',
     label: 'Government ID',
     description: 'A clear copy of your passport, driver’s licence, UMID, or PRC ID.',
-    fileName: 'government-id-demo.pdf',
   },
   {
     id: 'license',
     label: 'PRC broker licence',
     description: 'Current real estate broker licence, if you practise under a PRC licence.',
-    fileName: 'prc-licence-demo.pdf',
   },
   {
     id: 'authority',
     label: 'Seller authority',
     description: 'Signed authority to sell, or proof you own the parcel you are listing.',
-    fileName: 'seller-authority-demo.pdf',
   },
 ];
 

@@ -1,7 +1,7 @@
 # KSN Property Finder — Feature Parity Matrix
 
-Last updated: 2026-12-23. Status legend: **Built** · **Partial** · **Prototype (UI only)** · **Missing**.
-"Backend" = shared Supabase implementation status at the end of Phase 3.
+Last updated: 2026-12-24. Status legend: **Built** · **Partial** · **Prototype (UI only)** · **Missing**.
+"Backend" = shared Supabase implementation status at the end of Phase 5 (13/13 migrations; no schema changes in Phase 5).
 
 | # | Capability | Web | Flutter | Backend | Gap / work | Phase | Prio |
 |---|---|---|---|---|---|---|---|
@@ -10,37 +10,37 @@ Last updated: 2026-12-23. Status legend: **Built** · **Partial** · **Prototype
 | 3 | Password reset | Built (recovery link, guarded form, policy) | Partial (real request + guarded reset/expired views; device deep-link E2E unverified) | Built | Configure Supabase redirect allow-list `ksnpropertyfinder://auth-callback/recovery`; device QA | 2 | P0 |
 | 4 | Google sign-in | Mock toast | Mock toast (role picker removed) | n/a | Intentionally unavailable on both clients | — | P2 |
 | 5 | Roles & route guards | Built (`AgentRouteGate`, `AdminRouteGate`) | Built (session-driven go_router guards + recovery/confirm locks) | Built | Done in Phase 2 | — | P0 |
-| 6 | Buyer → agent application + status | Built (`/become-agent` + events) | Missing | Built | Flutter apply form + status screens | 5 | P1 |
+| 6 | Buyer → agent application + status | Built (`/become-agent` + events) | Built (shared RPC submit + resubmit, form validation parity, status/history screen, profile entry card) | Built | Done in Phase 5 (Flutter); live repository/RPC QA 22/22; live device click-through pending | 5 | P1 |
 | 7 | Admin review | Built (`/admin/agents`) | n/a (web-only decision) | Built | none | — | — |
 | 8 | Profile details + preferences | Built (persisted) | Built (persisted profile + preferences) | Built | Done in Phase 2 | — | P0 |
 | 9 | Avatar upload | Built (Storage + RPC, 512² WebP) | Built (picker, 512² WebP prep, Storage + RPC; device permission QA pending) | Built | Done in Phase 2; verify real-device picker UX | — | P1 |
 | 10 | Account security (password change, delete account) | Built | Built (re-auth password change, demo lock, delete confirmation) | Built | Done in Phase 2 | — | P1 |
 | 11 | Listings catalogue | Built (DB, 10 active) | Built (shared Supabase active catalog; home/search/results/detail/map) | Built | Done in Phase 3 | — | P0 |
-| 12 | Listing images | Local static assets | Built (resolver maps `/images/listings/*` → public `listing-photos/catalog/*`; network cards/hero/gallery) | Built (bucket + 43 catalog photos; rows still local URLs) | Done in Phase 3 for Flutter; rewrite `listings.images` → storage URLs after web check | 4 | P0 |
+| 12 | Listing images | Built (DB rows point at Storage JPGs; plain `<img>` absolute URLs) | Built (resolver maps local paths and passes absolute Storage URLs; network cards/hero/gallery) | Built (bucket + 43 catalog photos uploaded; 10 listings rewritten; all 43 URLs HTTP 200) | Done in Phase 4; web Storage URLs trade local AVIF/WebP srcset for one shared JPG | — | P0 |
 | 13 | Search / filters / sort | Built (q, city, type, maxPrice, area; 4 sorts; URL-synced) | Built (q, city, type, maxPrice, minArea; 4 sorts; active filter chips; parity unit tests) | Built (table) | Done in Phase 3 | — | P0 |
 | 14 | Listings map | Built (MapLibre, clusters, focus, fallback) | Built (`flutter_map` + OpenFreeMap, price/town pins, focus/fit, barangay/town fallback; device-render QA pending) | Built (lat/lng) | Done in Phase 3; verify tiles/gestures on device | — | P1 |
 | 15 | Listing detail | Built (tabs, gallery, loan calc, similar, actions) | Built (Overview/Location/Financing/Documents, gallery, calc 20/6.5/15, similar, schedule/inquiry) | Built | Done in Phase 3 | — | P0 |
 | 16 | Saved lots | Built (Supabase, guest gate, badges) | Built (Supabase favorites, optimistic toggle, province tabs, guest gate) | Built | Done in Phase 3 | — | P0 |
 | 17 | Compare lots | Built (local, max 4 + tray) | Prototype (fixed pairs) | Client-local | Flutter real compare up to 4 | 5 | P2 |
 | 18 | Site visits (buyer) | Built (availability RPC, request/reschedule/cancel, .ics, tabs) | Built (availability RPC, request/reschedule/cancel, Upcoming/Past/Cancelled tabs, stale-date fix; no .ics download) | Built | Done in Phase 3; optional .ics parity | — | P0 |
-| 19 | Site visits (agent) | Built (`/agent/visits`, RPCs, reschedule modal) | Missing | Built | Flutter agent visits screen | 5 | P1 |
+| 19 | Site visits (agent) | Built (`/agent/visits`, RPCs, reschedule modal) | Built (`/agent/visits`: Requested/Confirmed/Completed stats, status filters, confirm/complete/cancel RPC actions, advisor reschedule sheet with live availability, contact copy, dashboard/notification routing) | Built | Done in Phase 5 (Flutter); live repository/RPC QA 31/31; live device click-through pending | 5 | P1 |
 | 20 | Messages / inquiries (buyer) | Built (threads, unread/read, 600 chars, quick prompts) | Built (real threads, unread/read sync, 600-char composer, quick prompts, bubble sides fixed) | Built | Done in Phase 3 | — | P0 |
 | 21 | Messages / inquiries (agent) | Built (`/agent/messages`) | Partial (role-aware shared MessagesScreen with agent layout/reply; dedicated agent inbox shell pending) | Built | Flutter agent inbox screen | 5 | P1 |
 | 22 | Notifications | Built (DB-triggered, filters, read/dismiss, badges, 30 s poll) | Built (DB rows, All/Unread, mark read/all, dismiss, badge, 30 s poll + Realtime; type chips pending) | Built | Done in Phase 3; optional type filter chips | — | P0 |
 | 23 | Buying guide | Built (static editorial) | Prototype (local checklist) | n/a | Parity acceptable | — | P2 |
-| 24 | Agent listings management | Prototype (session-only portfolio + validated editor) | Prototype (mock rows, toast no-ops) | Built (RPCs) | Web context swap; Flutter dashboard/listings/editor | 4/5 | P1 |
-| 25 | Agent leads | Prototype (seeded + derived, session overrides) | Prototype (static 3 rows) | Built (tables/RPCs) | Web context swap; Flutter leads inbox | 4/5 | P1 |
-| 26 | Offers | Prototype (session-only, counter/accept, reserve handoff) | Missing | Built (tables/RPCs) | Web context swap; Flutter offer flow + tracker | 4/5 | P1 |
-| 27 | Reservations + tracker | Prototype (session-only, 3-step, ₱50k/30-day, 4 stages) | Prototype (1-screen ₱20k/7-day → static receipt) | Built (tables/RPCs) | Web context swap; Flutter checkout + tracker; align values | 4/5 | P1 |
-| 28 | Agent verification | Prototype (session-only demo docs) | Missing | Built (admin-reviewed RPC) | Web context swap; Flutter screen | 4/5 | P2 |
-| 29 | Agent billing | Prototype (session-only plans/invoices) | Prototype (plan toggle, fake receipts) | Built (tables/RPCs) | Web context swap; Flutter screen | 4/5 | P2 |
-| 30 | Agent boosts | Prototype (session-only packages/stats) | Prototype (plans → success view) | Built (tables/RPCs) | Web context swap; Flutter screen | 4/5 | P2 |
+| 24 | Agent listings management | Built (shared RPCs; create/edit/draft/publish/pause/resume/sold/delete persist; public catalog Realtime) | Built (shared RPCs; dashboard/listings/editor create/edit drafts, publish/pause/resume/sold, draft delete; Realtime refresh) | Built (RPCs) | Done in Phase 5 (Flutter); live device click-through pending | 5 | P1 |
+| 25 | Agent leads | Built (DB leads + overrides, status advance, simulated lead persists) | Built (shared leads/overrides; derived listing leads, forward-only status advance, simulate persists, filters/stage counts; Realtime refresh) | Built (tables/RPCs) | Done in Phase 5 (Flutter); live device click-through pending | 5 | P1 |
+| 26 | Offers | Built (shared RPCs; counter/accept/decline/withdraw persist; reservation handoff) | Built (shared RPCs; Make offer, My offers Active/Settled, detail tracker, counter accept/decline, withdraw, simulated seller review, reservation handoff) | Built (tables/RPCs) | Done in Phase 5 (Flutter buyer); cross-client live QA 89/89; live device UI click-through pending | 5 | P1 |
+| 27 | Reservations + tracker | Built (shared RPCs; checkout/tracker stages/cancel persist; ₱50k/30-day, 4 stages) | Built (shared RPCs; 3-step checkout ₱50k/30-day, My reservations tabs, 4-stage tracker, documents, payment schedule, cancel/release) | Built (tables/RPCs) | Done in Phase 5 (Flutter buyer); cross-client live QA 89/89; live device UI click-through pending | 5 | P1 |
+| 28 | Agent verification | Built (DB doc flags + submit; admin-only review; simulated agent review removed) | Built (shared doc flags + submit; incomplete submit blocked; locked after submit; no file uploads) | Built (admin-reviewed RPC) | Done in Phase 5 (Flutter); admin-only review remains web/DB; optional file upload/admin UI | 5 | P2 |
+| 29 | Agent billing | Built (DB plan/cycle/payment/invoices; pay persists) | Built (shared plan/cycle/payment method last-4/invoices; idempotent invoice pay) | Built (tables/RPCs) | Done in Phase 5 (Flutter); live device click-through pending | 5 | P2 |
+| 30 | Agent boosts | Built (DB start/end; active counts persist; dashboard stats) | Built (shared start/end; spotlight/featured/top packages; active counts; one active boost per listing) | Built (tables/RPCs) | Done in Phase 5 (Flutter); live device click-through pending | 5 | P2 |
 | 31 | Splash / onboarding | None | Built | n/a | Flutter-only | — | — |
-| 32 | Realtime refresh | Not configured | Built (listings/messages/notifications subscriptions when Supabase configured; 30 s poll fallback) | Built (publication + replica identity) | Flutter done in Phase 3; web wiring Phase 4 | 4 | P1 |
+| 32 | Realtime refresh | Built (listings/offers/reservations/notifications subscriptions + focus/30 s poll fallback) | Built (listings/messages/notifications/offers/reservations + agent listings/leads subscriptions when Supabase configured; 30 s poll fallback; live Flutter subscription probe pending) | Built (publication + replica identity) | Done Phase 4 (web) and Phase 3/5 (Flutter) | — | P1 |
 
 ## Known web defects carried into scope
-- `OffersContext` / `ReservationsContext` hold seeded demo data only for the demo buyer and reset per refresh; moving to DB removes per-user seeds.
-- Web listing photos lose AVIF/WebP srcset if switched to storage URLs unless variants are uploaded separately (Phase 1 keeps local variants until the URL swap is verified).
+- `OffersContext`, `ReservationsContext`, `LeadsContext`, and `AgentServicesContext` session/demo seeds were removed in Phase 4; reads/writes now persist per signed-in account on shared Supabase.
+- Web listing photos now use absolute Storage JPG URLs, which bypass the local AVIF/WebP responsive srcset helper; local catalog photos still keep their variants.
+- Phase 5 remaining: Flutter buyer offers/reservations and agent workspace/listings/editor/leads/verification/billing/boosts/notification routing are wired to shared Supabase (live repository QA 89/89), buyer→agent application/status is wired to the shared onboarding RPCs (live QA 22/22), and dedicated agent visits are wired to the shared viewing RPCs (live QA 31/31); still pending are real Compare (up to 4), a dedicated agent inbox shell, notification type chips, site-visit `.ics` download, optional verification doc uploads/admin review UI, and live device/emulator UI click-through.
 - Phase 2 remaining external prerequisite: Supabase Auth redirect allow-list must include `ksnpropertyfinder://auth-callback/confirm` and `ksnpropertyfinder://auth-callback/recovery`; real-device deep-link E2E and photo-picker permission QA still pending.
-- Phase 3 remaining: Flutter map/image/keyboard/deep-link device QA, web browser click-through of temp cross-client rows, notification type chips and visit .ics download are not ported, and `listings.images` DB rewrite stays Phase 4.
-- Web working tree has uncommitted auth changes (`AuthContext`, `AuthLandingGate`, `agentApplications`, `authFlow`, `authErrors`, `supabase`, `AdminAgentApplications`, new `authStorage.ts`) — leave intact until owner commits.
+- Phase 3 remaining: Flutter map/image/keyboard/deep-link device QA, web browser click-through of temp cross-client rows, notification type chips and visit .ics download are not ported.

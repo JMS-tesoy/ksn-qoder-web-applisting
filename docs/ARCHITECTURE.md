@@ -79,6 +79,6 @@ Flutter app (supabase_flutter, PKCE)     React web app (@supabase/supabase-js)
 - Phase 2: Flutter auth/session/guards/profile.
 - Phase 3: Flutter catalog/buyer core on shared DB + real map.
 - Phase 4: web contexts moved onto shared RPCs.
-- Phase 5: Flutter parity screens (offers, reservations, agent workspace).
+- Phase 5 (done 2026-12-23): Flutter shared negotiation + agent services — buyer offers/reservations, agent dashboard/listings/editor, leads/overrides, verification, billing, boosts, and notification routing wired to shared Supabase RPCs.
 - Phase 6: security/reliability hardening.
 - Phase 7: cross-client end-to-end verification report.

@@ -51,8 +51,8 @@ Tested behaviours (all against the linked hosted project):
 
 Phase 1 data notes:
 - `ensure_agent_services()` materialised defaults for demo agent (`10ce02b8…`): 1 verification row (`action_required`), 1 billing row (pro/monthly/gcash `•••• 0142`), 3 invoices (`INV-20261217-01` due, `INV-20261123-01` paid, `INV-20261024-01` paid), 2 boosts (`BST-2001` active featured on `KSNOAC`, `BST-2002` ended spotlight on `KSN01`). Tests restored verification/billing/invoices to defaults afterwards.
-- `listings.images` still holds local `/images/listings/...` paths: the 43 JPGs are uploaded to `listing-photos/catalog/`, but the URL rewrite (`--rewrite`) is deferred until the web client's storage-URL handling is verified in Phase 4 (local files keep AVIF/WebP srcset today).
-- Verification review is deliberately not agent-callable: the web demo "simulate review" button must be removed/replaced with the admin RPC in Phase 4.
+- `listings.images` held local `/images/listings/...` paths at the end of Phase 1 (43 JPGs uploaded to `listing-photos/catalog/`, URL rewrite deferred); rewritten in Phase 4 after the web client's storage-URL handling was checked.
+- Verification review is deliberately not agent-callable: the web demo "simulate review" controls were removed in Phase 4; admin-only review remains.
 - Boost/listing/offer/reservation sequences advanced during tests; gaps in `AGL-*`/`BST-*` numbers are expected and harmless.
 
 ## Phase 2 — Flutter auth, session, guards, profile, avatar, security (2026-12-23)
@@ -122,4 +122,160 @@ Not yet verified / remaining:
 - `listings.images` still stores web-local `/images/listings/*` paths; Flutter resolves them, and the DB rewrite to Storage URLs remains Phase 4.
 - Agent workspace/leads/application and offers/reservations/verification/billing/boosts remain prototype on Flutter (Phases 4–5).
 
-## Phase 4+ — pending
+## Phase 4 — Web shared DB flows (2026-12-23)
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm lint` | Pass — 0 errors |
+| Web build | `pnpm build` | Pass — built in 6.81 s (existing chunk-size warning only) |
+| Web UI end-to-end QA | `run.js .qa-tmp/phase4-ui-qa.js` (Playwright skill runner, system Chrome headless, live dev server + hosted project) | Pass — 31/31 checks, 0 console/page errors |
+| Backend row evidence | `node .qa-tmp/phase4-evidence.mjs` | Pass — rows/events/notifications match UI actions |
+| Realtime probe | `node .qa-tmp/phase4-realtime-probe.mjs` | Pass — 6/6 `postgres_changes` streams received |
+| Storage URL rewrite | `node scripts/migrate-listing-photos.mjs --rewrite` | Pass — 43 uploaded, public read 200, 10 listings rewritten |
+| Storage/browser check | `node .qa-tmp/phase4-photo-check.js` (via Playwright skill runner) | Pass — 3/3; catalog/hero load Storage JPGs; agent edit/save persists |
+| Cleanup | `node .qa-tmp/phase4-cleanup.mjs` | Removed QA rows; baseline verified |
+
+What was implemented:
+- Session/demo contexts moved to the shared backend: `src/context/AgentListingsContext.tsx`, `OffersContext.tsx`, `ReservationsContext.tsx`, `LeadsContext.tsx`, `AgentServicesContext.tsx`, backed by Phase 1 RPCs and RLS reads (`src/lib/db.ts`, `src/lib/agentServices.ts`). Fabricated seeded demo rows/currency were removed; signed-in users see only their persisted rows.
+- Offers: submit, simulated advisor counter, accept/decline counter, and withdraw persist via `submit_offer`, `simulate_offer_review`, `respond_to_offer`, `withdraw_offer`; accepted offers hand off to reservation checkout.
+- Reservations: checkout creates `KSN-R-*` rows (₱50,000 fee, 30-day hold) and the tracker advances/cancels through `create_reservation`, `advance_reservation`, `cancel_reservation`.
+- Agent listings: create/edit/draft/publish/pause/resume/mark-sold/delete persist via listing RPCs; `ListingsContext` reloads active catalog on a `listings` Realtime channel and a `ksn:listings-changed` window event.
+- Leads: stored leads, derived-lead overrides, status advance, and simulated new leads persist via `agent_leads` / `update_agent_lead_status` / `set_lead_override`; simulated lead advances forward only.
+- Verification: document flags and submission persist (`toggle_verification_doc`, `submit_verification`); agent-side simulated approve/request-changes controls were removed (review is admin-only). Unused demo `fileName` metadata removed from `VERIFICATION_DOCS`.
+- Billing and boosts: plan/cycle/payment-method changes, invoice payment, and boost start/end persist via their RPCs; defaults materialise through `ensure_agent_services`.
+- Realtime: Phase 1 publication is consumed for listings, offers, reservations, notifications, and inquiry messages alongside polling; offers/reservations/notifications/listings events verified live.
+- Listing photos: `listings.images` rewritten from `/images/listings/*` to public Storage URLs after backing up the previous arrays (`.qa-tmp/phase4-listings-images-backup.json`). Web renders absolute URLs as plain `<img>` (no local AVIF/WebP srcset for Storage URLs); Flutter's image helper already passes absolute URLs through.
+- Fixed `src/components/ListingEditor.tsx`: HTML `step` values (price 1000, area 10) rejected seeded listings such as ₱5,212,350 or 11,503 m² during native form validation; both now use `step={1}` so existing listings can be edited.
+
+UI QA evidence (31/31, zero console/page errors; refs in `.qa-tmp/phase4-ui-qa-result.json`):
+- Buyer: offer A (`KSN-O-1052`) on `KSNOAC` submitted at ₱8,800,000 → advisor counter ₱9,010,000 → accepted; reservation `KSN-R-2490` created (bank, ₱50,000), advanced to due-diligence, then cancelled; offer B (`KSN-O-1053`) on `KSNA` at ₱4,800,000 → declined; offer C (`KSN-O-1054`) on `KSN01` at ₱9,000,000 → withdrawn; `/offers`, `/reservations`, and detail pages persisted across reloads; `/listings/ksn02?reserve=1` deep-link auto-opened checkout.
+- Agent: draft `QA Draft Parcel` created, edited, and deleted across reloads; `QA Live Parcel` created live, appeared in the public catalog via Realtime, paused/resumed (public visibility hidden/visible), marked sold; lead `KSN-L-3104` (Paolo Benitez, `KSN02`, direct) simulated and advanced to contacted; verification docs attached and submitted (`in_review`); billing cycle switched to annual, plan to Starter, invoice `INV-20261217-01` paid, payment method updated to Card `•••• 4242`; boost started on `KSN02` (2 running) then ended (1 running); dashboard reflected all persisted states after reload.
+
+Backend evidence (captured before cleanup):
+- Offers: `KSN-O-1052` accepted (amount 9,010,000, responded_at set) with events "Offer submitted", "Advisor countered at ₱9,010,000", "Counteroffer accepted"; `KSN-O-1053` declined (4,800,000 / counter 5,010,000) with countered and declined events; `KSN-O-1054` withdrawn (9,000,000) with withdrawn event.
+- Reservation `KSN-R-2490`: cancelled, bank method, fee 50000, contact Maria Santos, hold until 2027-01-22; notifications recorded creation, move to due-diligence, and cancellation.
+- Listings/leads/services: QA listing `AGL-3014` sold; all 10 seeded listings active; lead `KSN-L-3104` contacted; verification `in_review` with all three docs true and `submitted_at` set; billing starter/annual/card `•••• 4242` (renewal 2027-01-07); invoice `INV-20261217-01` paid with `paid_at`; boosts `BST-2001` active (`KSNOAC`), `BST-2002` ended (`KSN01`), `BST-2005` ended (`KSN02`); offer and reservation notifications emitted to the agent.
+- Realtime: both buyer and agent channels subscribed; buyer received `offers`, `reservations`, `notifications`; agent received `listings`, `offers`, `notifications`; missing streams: none.
+- Storage rewrite verification: all 43 unique `listings.images` URLs return HTTP 200 from `listing-photos/catalog/`; no local `/images/` paths remain; public catalog rendered all 10 card photos and the detail hero from Storage URLs; editing `KSN01` in the agent UI saved through `upsert_my_listing` (RPC 200) with its Storage cover URL and persisted after reload. `KSN01.title_status` was restored to its seeded null value after the edit test.
+- Cleanup: removed 3 QA offers (+events), 1 reservation, 1 QA listing, 1 QA lead, 1 QA boost, and 9 QA notifications. Verified baseline: 10 active listings (all Storage URLs), demo offers/reservations/leads/overrides empty, verification `action_required` with false docs and null timestamps, billing pro/monthly/gcash `•••• 0142` renewal 2027-01-07, invoice `INV-20261217-01` due with the two older invoices paid/null `paid_at`, boosts only `BST-2001`/`BST-2002`; earlier Phase 3 notifications preserved.
+
+Not yet verified / remaining:
+- Flutter UI wiring for offers, reservations, agent workspace/leads, verification, billing, and boosts remains Phase 5; the shared tables/RPCs are ready. Phase 4 actions were validated at the DB/RPC layer for cross-client compatibility, not clicked through in the Flutter UI.
+- Web listing photos served from Storage use one JPG per image (responsive local AVIF/WebP variants are not available for absolute URLs).
+- Agent verification remains flag-based (no file uploads) and has no admin review UI yet; boosts/billing remain demo-payment semantics with persisted records.
+
+## Phase 5 — Flutter shared negotiation + agent services (2026-12-23)
+
+### Milestone 1 — Buyer offers + reservations (2026-12-23)
+
+| Check | Command | Result |
+|---|---|---|
+| Flutter analyze | `flutter analyze` | Pass — No issues found |
+| Flutter tests | `flutter test` | Pass — 107/107 (80 prior + 11 negotiation unit/provider + 16 negotiation widget flows) |
+| Live backend QA | `dart run .qa-tmp/phase5-qa.dart` | Pass — 25/25 checks against the hosted project through the Flutter repositories; temp buyer and rows cleaned up |
+| Web untouched | no edits under `src/` or `supabase/migrations/` in this milestone | Pass — no new migrations, no web source changes |
+
+What was implemented (Flutter app only; no new backend migrations):
+- Shared models (`lib/models/negotiation.dart`) for offers/events and reservations parsing the same rows/columns as the web, plus web-parity labels, 4 reservation stages, ₱50,000 fee, 10% down-payment rounding, and date formatting.
+- Pure-Dart repositories (`lib/data/repositories/offers_repository.dart`, `reservations_repository.dart`) over the shared tables and RPCs (`submit_offer`, `withdraw_offer`, `simulate_offer_review`, `respond_to_offer`, `create_reservation`, `advance_reservation`, `cancel_reservation`) with buyer-scoped Realtime `watchChanges`.
+- Riverpod providers (`lib/state/offers_providers.dart`, `reservations_providers.dart`): buyer lists, active counts, per-listing active offer/reservation lookups, action methods mapped to `KsnActionException` with the web error copy, 30 s refresh fallback and Realtime refresh.
+- Offers screens (`lib/screens/buyer/offers_screens.dart`): Make offer (95 % suggested price, quick 85/90/95 % chips, amount bounds ₱100,000–120 % of asking, terms, contact prefilled from profile), My offers (Active/Settled tabs), Offer detail (asking/offer/difference breakdown, counter accept/decline, negotiation timeline, withdraw confirmation, simulated seller response, "Reserve this lot" handoff).
+- Reservation screens (`lib/screens/buyer/reservation_screens.dart`): 3-step Reserve checkout (details with shared email/phone validation, payment method bank/GCash/card, review with ₱50,000 fee and acknowledgement), My reservations (Active/History tabs with 4-stage progress), Reservation detail (4-stage purchase tracker, documents checklist, illustrative payment schedule, held-parcel card, simulated advisor update, cancel/release).
+- Routes/guards (`lib/router/app_router.dart`): `/property/:id/offer`, `/buyer/offers`, `/buyer/offers/:reference`, `/property/:id/reserve` (buyer checkout), `/buyer/reservations`, `/buyer/reservations/:reference`; `/buyer/offers*` and `/buyer/reservations*` protected; signed-out gates return to the intended route; legacy `/reservation-confirmed` redirects to `/buyer/reservations`. Removed the pre-Phase-5 placeholder Flutter reservation screens.
+- Listing detail (`lib/screens/property/property_screens.dart`) switches the primary actions to "View reservation" / "View your offer" when the buyer has an active deal; profile (`lib/screens/buyer/buyer_account.dart`) adds My offers and live offer/hold counts. Narrow-layout guards keep cards, date rows and headers within 320 px at 1.3 text scale.
+
+Live backend QA evidence (temporary confirmed buyer created via service role, then deleted; demo agent used only to read the shared rows and notifications):
+- Offers: `submit_offer` parsed with its "Offer submitted" event; duplicate submit returned the same active offer; `fetchMine` and the demo agent both see the row; `simulate_offer_review` set a higher counter with event; `respond_to_offer` accept closed the offer with `responded_at` and "Counteroffer accepted"; withdrawing an accepted offer returned `OFFER_ALREADY_ACCEPTED`; a second offer was withdrawn with "Offer withdrawn" and a repeated withdraw was idempotent; the accepted offer carried 3 `offer_events` rows.
+- Reservations: `create_reservation` persisted a `KSN-R-*` reference, ₱50,000 fee, GCash method, contact and a 30-day hold; duplicate create returned the same active hold; `fetchMine` and the demo agent see the row; `advance_reservation` walked due-diligence → payments → completed, with further advance/cancel rejected as `INVALID_STATE`; a second hold was cancelled (`Released`, closed) through `cancel_reservation`.
+- Notifications: the demo agent received 10 QA notifications (new offers, accepted, withdrawn, new reservations, 3 reservation advances, cancelled); cross-client reads matched the buyer actions.
+- Cleanup: temporary buyer deleted; offers, offer events and reservations for the temp buyer are gone; QA agent notifications removed; baseline verified (0 offers, 0 offer_events, 0 reservations, 8 notifications, 10 active listings, no `qa-flutter-phase5-*` users). A partial first QA run hit a transient connection reset mid-RPC; its temp rows and notifications were cleaned before the clean 25/25 run.
+
+### Milestones 2–6 — Agent workspace, agent services, cross-client QA (2026-12-23)
+
+| Check | Command | Result |
+|---|---|---|
+| Flutter analyze | `flutter analyze` | Pass — No issues found |
+| Flutter tests | `flutter test` | Pass — 148/148 (107 prior + 28 agent-services model/provider + 13 agent workspace, listing editor, leads, verification, billing, boost, notification-routing and narrow-layout widget flows) |
+| Live backend QA | `dart run .qa-tmp/phase5-qa.dart` | Pass — 89/89 checks against the hosted project through the Flutter repositories; temp buyer and QA rows cleaned up; baseline restored |
+| Web untouched | no edits under `src/` or `supabase/migrations/` in Phase 5 | Pass — no new migrations, no web source changes |
+
+What was implemented (Flutter app only; no new backend migrations):
+- Agent models, repositories and Riverpod providers (`lib/models/agent_services.dart`, `lib/data/repositories/{agent_leads,agent_listings,agent_services}_repository.dart`, `lib/state/{agent_leads,agent_listings,agent_services}_providers.dart`) over the shared tables and RPCs (`ensure_agent_services`, `add_agent_lead`, `update_agent_lead_status`, `set_lead_override`, `toggle_verification_doc`, `submit_verification`, `change_billing_plan`, `update_payment_method`, `pay_invoice`, `start_boost`, `end_boost`, `upsert_my_listing`, `set_my_listing_status`, `delete_my_listing`), with Realtime refresh for agent listings/leads and signed-out/non-agent guards.
+- Agent dashboard, listings and editor (`lib/screens/agent/agent_screens.dart`, `listing_editor_screens.dart`): live stats/shelf from the shared catalogue and workspace services; create/edit drafts, publish/pause/resume/sold, delete draft listings, and open publish/boost overlays. Listing editor validates the same title/city/barangay/price/area/type/title-status/photo rules as the web.
+- Leads inbox (`lib/screens/agent/agent_leads_screen.dart`): stored leads plus leads derived from viewings/offers, forward-only status advance (new → contacted → qualified → closed), per-lead overrides, simulated lead that persists, source filtering and stage counts.
+- Verification (`lib/screens/agent/agent_verification_screen.dart`): shared doc flags, incomplete submit blocked, submit moves status to `in_review` and locks edits; admin review remains web/DB-only (no file uploads).
+- Billing (`lib/screens/agent/agent_billing_screen.dart`): plan/cycle switching (annual = 10 months), saved payment method with last-4 masking for card/bank/GCash, invoice list and idempotent pay.
+- Boosts (`lib/screens/agent/agent_boost_screen.dart`): spotlight/featured/top packages (3/7/14 days), start on owned active listings, one active boost per listing, end/idempotent end and live active counts.
+- Notification routing (`lib/router/navigation.dart` `notificationRoute`): buyer offer/reservation hrefs open the matching Flutter screens; agent negotiation notifications open the leads inbox. Offer decline after counter uses `Counteroffer declined` consistently on web/Flutter and notifications.
+- Narrow-layout hardening for 320 px at 1.3 text scale: dashboard account pill, leads simulate/source rows, verification document rows (actions stack below details under 340 px), billing cycle toggle/invoice footers and boost headers/package rows; `NotificationsScreen` owns its list on a non-scrolling page.
+- Widget/unit tests wrap screens in `Scaffold` (for Material ink), with 28 agent-services model/provider tests and 13 end-to-end agent widget flows.
+
+Live backend QA evidence (89/89 checks; temporary confirmed buyer created via service role, demo agent `maya@ksnland.ph`, QA rows cleaned up afterwards):
+- Offers: submit, duplicate submit returns existing, buyer/agent reads, counter, accept, withdraw-after-accept rejected (`OFFER_ALREADY_ACCEPTED`), decline-after-counter labelled `Counteroffer declined`, declined offer cannot be accepted (`OFFER_NOT_COUNTERED`), withdraw + idempotent withdraw, 3 `offer_events` rows; reservation handoff on the accepted-offer listing.
+- Reservations: create, duplicate returns existing, buyer/agent reads, advance reserved → due-diligence → payments → completed, further advance/cancel rejected (`INVALID_STATE`), separate create/cancel path.
+- Agent listings: create draft (`AGL-*`) → edit → publish active → appears in public catalog → pause hides → resume restores → sold final state (transitions rejected) → delete non-draft rejected; second draft created and deleted; rows verified in DB.
+- Agent leads: add lead (`KSN-L-*`) persists and reads back, advance new → contacted → qualified → closed, regression/invalid status rejected; override contacted → qualified persists, regression/bad key rejected; DB rows verified.
+- Verification: baseline `action_required` with docs unattached; incomplete submit rejected (`VERIFICATION_INCOMPLETE`); toggle all 3 docs; submit sets `in_review` + `submitted_at`; locked toggle and double submit rejected (`VERIFICATION_LOCKED`); DB row verified.
+- Billing: baseline pro/monthly/gcash `•••• 0142`; invalid kind/reference rejected (`INVALID_PAYMENT_KIND`, `INVALID_REFERENCE`); Pro annual, Starter keeps annual when cycle omitted, Brokerage monthly; card → `•••• 4242`, bank reference → `•••• 5678`; pay due invoice, list shows paid, repeat pay idempotent, unknown invoice rejected (`INVOICE_NOT_FOUND`); DB row verified.
+- Boosts: baseline `BST-2001` active / `BST-2002` ended; start top 14d (`BST-*`) on another owned listing → active count 2; already-active errors (`BOOST_ALREADY_ACTIVE`) for baseline and same listing; invalid package/missing listing rejected; DB active row; end → idempotent end → missing boost rejected (`BOOST_NOT_FOUND`); active count returns to 1; DB ended row.
+- Notifications: agent receives new-offer, accepted, declined (`Counteroffer declined`), new-reservation, reservation-advance and cancelled notifications; QA agent notifications removed and baseline notification count preserved.
+- Cleanup/baseline verified with service-role inspection: temp buyer deleted; offers 0, offer_events 0, reservations 0, agent_leads 0, agent_lead_overrides 0; 10 seeded active listings; notifications 9 preserved; profiles 6; viewings 1; agent verification `action_required` with false docs and null timestamps; billing pro/monthly/gcash `•••• 0142` renewal 2027-01-07; `INV-20261217-01` due with null `paid_at`, two older invoices paid/null `paid_at`; boosts `BST-2001` active featured on `KSNOAC`, `BST-2002` ended spotlight on `KSN01`.
+
+### Milestone 7 — Buyer → agent application + status (2026-12-23)
+
+| Check | Command | Result |
+|---|---|---|
+| Flutter analyze | `flutter analyze` | Pass — No issues found |
+| Flutter tests | `flutter test` | Pass — 165/165 (148 prior + 3 model/error mapping + 5 provider + 9 widget, flow and narrow-layout tests) |
+| Live backend QA | `dart run .qa-tmp/agent_application-qa.dart` | Pass — 22/22 checks against the hosted project through the Flutter repository and shared onboarding RPCs; temp applicant and reviewer cleaned up |
+| Web untouched | no edits under `src/` or `supabase/migrations/` in this milestone | Pass — no new migrations, no web source changes |
+
+What was implemented (Flutter app only; no new backend migrations):
+- Shared model (`lib/models/agent_application.dart`): application record and nested event history parsing the same rows/columns as the web; specialty options, status/heading/event labels, decision-note handling, event sorting and timestamp formatting matching the web `agentApplications.ts` copy.
+- Repository and provider (`lib/data/repositories/agent_applications_repository.dart`, `lib/state/agent_application_providers.dart`): own-application read via `agent_applications` + `agent_application_events` under RLS, and submit/resubmit through `submit_agent_application`; state refresh plus profile refresh after submission. Mapped onboarding error copy added to `lib/data/repositories/repo_errors.dart` (`APPLICATION_PENDING`, `ALREADY_AGENT`, `APPLICATION_LOCKED`, validation and review codes).
+- Application screen (`lib/screens/buyer/agent_application_screen.dart`): status card per state (`pending`, `active`, `rejected`, `suspended`, `revoked`), reviewer note, submitted-details record, application history timeline, how-review steps, prefill from profile or prior rejected application, web-parity validation order/copy, specialty chips, experience bounds, motivation counter/2,000-char cap, consent checkbox, inline error notice and success toast; load-error retry; active applications link to the agent workspace. Reapply is offered only after `rejected`; suspended/revoked/active records hide the form.
+- Routing and entry points: `/become-agent` route protected for signed-out users (returns to `/become-agent` after sign-in), pending-agent `/agent/*` guard unchanged, `notificationRoute` maps `/become-agent`; buyer Profile adds an Advisor application card after Activity & alerts with state-specific copy/actions (`Become an agent`, `View application status`, `Review note and reapply`, `View application record`, `Open agent workspace`).
+- Narrow-layout hardening: `KsnChip` and `KsnPill` gained an opt-in `wrapLabel` so long labels (specialties, "Changes requested") wrap within 320 px at 1.3 text scale without affecting horizontally scrolling chip rows.
+
+Live backend QA evidence (22/22 checks; temporary confirmed applicant and temporary admin reviewer created via service role with `app_metadata.ksn_role = admin`, both deleted afterwards; demo accounts untouched):
+- New applicant has no record; invalid motivation is rejected by the RPC and mapped to the web copy without creating a row.
+- Submit trims fields, stores the account email, dedupes/sorts specialties, creates a `submitted` event, and moves the profile to `agent_status = pending` while keeping `role = buyer`; a second pending submit maps to `APPLICATION_PENDING`.
+- Admin `review_agent_application` rejection sets status/note and emits the `rejected` event; applicant reapply returns to pending, clears the decision note, saves the requested licence change, and appends `resubmitted`.
+- Admin approval sets status `active`, records the `approved` event, upgrades the profile to `role = agent` / `agent_status = active`, and emits the "Agent application approved" notification with href `/agent`; a later submit maps to `ALREADY_AGENT`.
+- Cleanup removed temp notifications, the application/events row, and both temp users.
+
+Not yet verified / remaining after Milestone 7:
+- Admin review remains web/DB-only by design; Flutter has no review UI.
+- Live device/emulator click-through of the Flutter application form and status screen against the hosted backend was not run (widget tests use a fake repository; live QA exercises the real repository/RPC data paths).
+
+### Milestone 8 — Dedicated agent visits screen (2026-12-24)
+
+| Check | Command | Result |
+|---|---|---|
+| Flutter analyze | `flutter analyze` | Pass — No issues found |
+| Flutter tests | `flutter test` | Pass — 178/178 (165 prior + 13 new model/error, provider, widget-flow, routing and narrow-layout tests) |
+| Live backend QA | `dart run .qa-tmp/agent_visits-qa.dart` | Pass — 31/31 checks against the hosted project through the Flutter repositories and shared viewing RPCs; temp agent, temp buyer, temp listing, visits and notifications cleaned up |
+| Web untouched | no edits under `src/` or `supabase/migrations/` in this milestone | Pass — no new migrations, no web source changes |
+
+What was implemented (Flutter app only; no new backend migrations):
+- Visit helpers (`lib/data/visits.dart`): agent filtering and status/date sorting, action guards matching the web (`requested` → confirm; `confirmed` → complete; active → reschedule/cancel), uppercase status labels including advisor-reschedule copy (`New time proposed` / `Time updated`).
+- Repository and provider (`lib/data/repositories/viewings_repository.dart`, `lib/state/visits_providers.dart`): added `update_viewing_status` support plus provider `confirm` and `complete` actions; existing `cancel` and `reschedule` reused; all actions refresh state and map errors to readable viewing copy.
+- Agent visits screen (`lib/screens/agent/agent_visits_screen.dart`): `KsnPage` with Requested/Confirmed/Completed stats, awaiting-confirmation pill, status filter chips with counts, Requests section, loading/error/empty states, and visit cards with listing thumb/fallback, status badge, reference, date/time/relative day, contact copy actions, buyer note, and view-listing link. Confirm runs directly; complete and cancel use confirmation dialogs; reschedule opens an advisor sheet that mirrors web behavior (current/selected/available/taken slot states from live availability, Sundays closed, Save disabled until a different available slot is chosen, blank contact fields preserve existing buyer details). Success and action errors use KSN toasts.
+- Reschedule sheet: monthly calendar clamped to the bookable window with `agent-reschedule-day-*` cells and a two-column slot grid (`agent-reschedule-slot-*`), loading/error/retry states for availability, and stacked full-width footer actions.
+- Routing and entry points: added `/agent/visits` route (already behind the existing agent route guard) and mapped agent visit notifications to `/agent/visits`; agent dashboard visit tool, needs-attention chip, and next-viewing action now open the dedicated visits screen instead of leads.
+- Narrow-layout hardening: status badge and date/time meta rows wrap under 320 px at 1.3 text scale without overflow.
+
+Live backend QA evidence (31/31 checks; temporary active agent and buyer created via service role, temporary active listing created through `upsert_my_listing`, all cleaned up afterwards; demo accounts untouched):
+- New listing exposes all QA slots; buyer `request_viewing` creates a requested visit for the temp agent listing and the active slot disappears from `available_slots`; agent receives "New visit request" with href `/agent/visits` and buyer receives "Visit request received" with href `/visits`.
+- Agent confirm moves requested → confirmed and notifies the buyer ("Visit confirmed", `/visits`); advisor reschedule of the confirmed visit keeps status `confirmed`, sets `rescheduled_by = advisor`, preserves blank contact fields/note, frees the old slot and holds the new slot, and notifies the buyer once ("Visit time updated") without duplicating confirm; complete moves confirmed → completed, notifies the buyer ("Visit completed"), and returns the slot to availability.
+- Agent reschedule of a requested visit keeps status `requested` and sets `rescheduled_by = advisor`; invalid transitions (complete while requested, confirm/cancel after completed) map to "This visit can no longer be changed."; buyers cannot call the agent status RPC ("We could not find that visit.").
+- Agent cancel of a confirmed visit moves it to cancelled and notifies the buyer ("Visit cancelled", `/visits`); buyer self-cancel still works and does not add another cancellation notification; agent participant RLS returns all three visits sorted for the dashboard screen while buyer RLS still returns only own visits.
+- Cleanup removed temp viewings, listing, notifications and both temp users; verification reads returned empty for all temp rows.
+
+Not yet verified / remaining after Milestone 8:
+- Live device/emulator click-through of the Flutter agent visits screen and reschedule sheet against the hosted backend was not run (widget tests use a fake repository; live QA exercises the real repository/RPC data paths).
+
+Not yet verified / remaining after Phase 5:
+- Live device/emulator click-through of Flutter offer, reservation, agent workspace/listings/editor/leads/visits/verification/billing/boost and agent-application screens against the hosted backend (widget tests use fake repositories; live QA above exercises the real repositories/providers' data paths).
+- Flutter Realtime subscriptions (offers/reservations/agent listings/agent leads) were not re-probed from a live Flutter client; backend publication/replica identity was verified in Phase 4.
+- Still not ported to Flutter: real Compare (up to 4), a dedicated agent inbox shell, notification type filter chips, site-visit `.ics` download, and optional verification file uploads/admin review UI.

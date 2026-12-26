@@ -28,9 +28,9 @@ export function MapParcelCard({ listing, active, onSelect, className }: MapParce
   return (
     <article
       className={cn(
-        'group relative rounded-2xl border p-2.5 transition-colors duration-200',
+        'group relative rounded-2xl border p-2.5 transition-colors duration-200 max-lg:p-2',
         active
-          ? 'border-primary/60 bg-primary-container/30 ring-1 ring-primary/25'
+          ? 'border-primary/60 bg-primary-container/30 ring-1 ring-primary/25 max-lg:border-primary/40'
           : 'border-outline-variant bg-surface hover:bg-surface-low',
         className,
       )}
@@ -44,27 +44,27 @@ export function MapParcelCard({ listing, active, onSelect, className }: MapParce
         type="button"
       />
       <div className="pointer-events-none relative z-10 flex gap-3">
-        <div className="relative h-[84px] w-[96px] shrink-0 overflow-hidden rounded-xl">
+        <div className="relative h-[84px] w-[96px] shrink-0 overflow-hidden rounded-xl max-lg:h-[88px] max-lg:w-[88px]">
           <PropertyImage alt="" sizes="96px" src={listing.images[0]} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 pr-7 text-label-sm font-bold uppercase text-on-surface-variant">
+          <p className="flex items-center gap-1.5 pr-7 text-label-sm font-bold uppercase text-on-surface-variant max-lg:font-semibold">
             <span className={cn('size-1.5 rounded-full', PROPERTY_DOT[listing.propertyType])} />
             {listing.propertyType}
           </p>
-          <p className="mt-0.5 line-clamp-2 font-display text-label-lg font-medium leading-tight text-on-surface transition-colors group-hover:text-primary">
+          <p className="mt-0.5 line-clamp-2 font-display text-label-lg font-medium leading-tight text-on-surface transition-colors group-hover:text-primary max-lg:line-clamp-1 max-lg:pr-9 max-lg:font-sans max-lg:text-body-md max-lg:font-semibold">
             {listing.title}
           </p>
-          <p className="mt-0.5 flex items-center gap-1 truncate text-label-sm text-on-surface-variant">
+          <p className="mt-0.5 flex items-center gap-1 truncate text-label-sm text-on-surface-variant max-lg:text-label-md max-lg:font-medium">
             <MapPin className="size-2.5 shrink-0" strokeWidth={1.8} />
             {listingLocation(listing)}
           </p>
-          <div className="mt-1.5 flex items-end justify-between gap-2">
+          <div className="mt-1.5 flex items-end justify-between gap-2 max-lg:mt-1">
             <div className="min-w-0">
-              <p className="text-body-md font-bold leading-tight text-primary">
+              <p className="text-body-md font-bold leading-tight text-primary max-lg:font-sans max-lg:text-title-md max-lg:font-semibold">
                 {formatPeso(listing.price)}
               </p>
-              <p className="text-label-sm font-medium text-on-surface-variant">
+              <p className="text-label-sm font-medium text-on-surface-variant max-lg:text-label-md">
                 {formatArea(listing.areaSqm)}
               </p>
             </div>
@@ -83,7 +83,7 @@ export function MapParcelCard({ listing, active, onSelect, className }: MapParce
         aria-label={saved ? `Remove ${listing.title} from saved lots` : `Save ${listing.title}`}
         aria-pressed={saved}
         className={cn(
-          'pointer-events-auto absolute right-2 top-2 z-20 grid size-8 place-items-center rounded-full border transition-colors after:absolute after:-inset-1.5 after:content-[""] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+          'pointer-events-auto absolute right-2 top-2 z-20 grid size-8 place-items-center rounded-full border transition-colors after:absolute after:-inset-1.5 after:content-[""] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-lg:size-9 max-lg:border-transparent max-lg:bg-surface/90',
           saved
             ? 'border-secondary/40 bg-secondary-container text-tertiary'
             : 'border-outline-variant bg-surface/90 text-on-surface-variant hover:text-on-surface',

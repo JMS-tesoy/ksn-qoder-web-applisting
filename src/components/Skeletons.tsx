@@ -7,9 +7,9 @@ function Shimmer({ className }: { className?: string }) {
 export function ListingCardSkeleton({ variant = 'grid' }: { variant?: 'grid' | 'list' }) {
   if (variant === 'list') {
     return (
-      <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low">
+      <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface">
         <div className="flex flex-col sm:flex-row">
-          <Shimmer className="aspect-[16/10] w-full sm:aspect-auto sm:min-h-[250px] sm:w-[300px]" />
+          <Shimmer className="aspect-[16/10] w-full sm:aspect-auto sm:min-h-[250px] sm:w-[300px] max-lg:aspect-[16/9]" />
           <div className="flex flex-1 flex-col gap-3 p-6">
             <Shimmer className="h-6 w-3/5 rounded-full" />
             <Shimmer className="h-3 w-2/5 rounded-full" />
@@ -26,9 +26,9 @@ export function ListingCardSkeleton({ variant = 'grid' }: { variant?: 'grid' | '
   }
 
   return (
-    <div>
-      <Shimmer className="aspect-[4/3] w-full rounded-2xl" />
-      <div className="space-y-2.5 px-0.5 pt-4">
+    <div className="max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant max-lg:bg-surface max-lg:p-2">
+      <Shimmer className="aspect-[4/3] w-full rounded-2xl max-lg:aspect-[16/9] max-lg:rounded-xl" />
+      <div className="space-y-2.5 px-0.5 pt-4 max-lg:px-1.5 max-lg:pb-1 max-lg:pt-3">
         <Shimmer className="h-2.5 w-2/5 rounded-full" />
         <Shimmer className="h-5 w-4/5 rounded-full" />
         <div className="flex items-end justify-between border-t border-outline-variant pt-4">
@@ -103,7 +103,7 @@ export function ListingsSkeleton({
   return (
     <div
       className={cn(
-        variant === 'grid' ? 'grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3' : 'space-y-4',
+        variant === 'grid' ? 'grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 max-lg:gap-y-5' : 'space-y-4',
       )}
       aria-label="Loading properties"
       role="status"

@@ -71,8 +71,8 @@ function MapToggle({
       className={cn(
         'inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-label-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         active
-          ? 'border-primary/30 bg-primary-container text-primary'
-          : 'border-outline-variant bg-surface-low/50 text-on-surface-variant hover:border-outline-variant hover:text-on-surface',
+          ? 'border-primary/30 bg-primary-container text-primary max-lg:border-primary max-lg:bg-primary max-lg:text-on-primary'
+          : 'border-outline-variant bg-surface-low/50 text-on-surface-variant hover:border-outline-variant hover:text-on-surface max-lg:bg-surface',
       )}
       onClick={onClick}
       type="button"
@@ -305,12 +305,12 @@ export function ListingsMap({ listings: allListings, filterKey = '' }: ListingsM
       <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low lg:flex lg:h-[calc(100dvh-112px)] lg:max-h-[860px] lg:min-h-[560px] lg:flex-col">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-outline-variant bg-surface px-3.5 py-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-container text-primary max-lg:size-10 max-lg:rounded-xl max-lg:text-on-primary-container">
               <Compass className="size-3.5" strokeWidth={1.8} />
             </span>
             <div className="min-w-0">
-              <p className="text-body-md font-bold text-on-surface">Island map</p>
-              <p className="truncate text-label-sm text-on-surface-variant">
+              <p className="text-body-md font-bold text-on-surface max-lg:text-headline-sm max-lg:font-semibold">Island map</p>
+              <p className="truncate text-label-sm text-on-surface-variant max-lg:text-label-md max-lg:font-medium">
                 {areaBounds
                   ? 'Filtered to the area you searched'
                   : `${parcelCountLabel(listings.length)} plotted across Negros`}
@@ -321,7 +321,7 @@ export function ListingsMap({ listings: allListings, filterKey = '' }: ListingsM
           <div className="flex flex-wrap items-center gap-1.5">
             <div
               aria-label="Map style"
-              className="flex items-center gap-0.5 rounded-full border border-outline-variant p-1"
+              className="flex items-center gap-0.5 rounded-full border border-outline-variant p-1 max-lg:bg-surface"
               role="group"
             >
               {MAP_STYLES.map((option) => (
@@ -355,7 +355,7 @@ export function ListingsMap({ listings: allListings, filterKey = '' }: ListingsM
             />
             <button
               aria-label="Fit map to parcels"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low/50 px-2.5 text-label-sm font-bold text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low/50 px-2.5 text-label-sm font-bold text-on-surface-variant transition-colors hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 max-lg:bg-surface"
               disabled={failed}
               onClick={handleFit}
               type="button"

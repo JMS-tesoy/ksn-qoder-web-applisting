@@ -59,7 +59,7 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
 
   const badges = (
     <div className="absolute left-3.5 top-3.5 z-10 flex max-w-[calc(100%-4.5rem)] items-center gap-1.5">
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface px-3 py-1.5 text-label-sm font-semibold text-primary">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface px-3 py-1.5 text-label-sm font-semibold text-primary max-lg:border-transparent max-lg:bg-primary-container max-lg:text-on-primary-container">
         <span className={cn('size-1.5 rounded-full', PROPERTY_DOT[listing.propertyType])} />
         {listing.propertyType}
       </span>
@@ -72,7 +72,7 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
   );
 
   const verificationBadge = (
-    <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-secondary/50 bg-secondary-container/95 px-2.5 py-1.5 text-label-sm font-semibold text-on-secondary-container">
+    <span className="absolute bottom-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-secondary/50 bg-secondary-container/95 px-2.5 py-1.5 text-label-sm font-semibold text-on-secondary-container max-lg:border-transparent">
       <ShieldAlert className="size-3" strokeWidth={2} />
       {needsVerification ? 'Needs verification' : 'Verification not shown'}
     </span>
@@ -83,9 +83,9 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
       aria-label={saved ? `Remove ${listing.title} from saved lots` : `Save ${listing.title}`}
       aria-pressed={saved}
       className={cn(
- `z-20 grid size-10 place-items-center rounded-full border border-outline-variant bg-surface/95 text-primary transition-colors duration-tap ease-stitch after:absolute after:-inset-1 after:content-[''] hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`,
+ `z-20 grid size-10 place-items-center rounded-full border border-outline-variant bg-surface/95 text-primary transition-colors duration-tap ease-stitch after:absolute after:-inset-1 after:content-[''] hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-lg:size-9 max-lg:border-transparent max-lg:bg-surface/90 max-lg:text-on-surface`,
         isList ? 'absolute right-5 top-5' : 'absolute right-3.5 top-3.5',
-        saved && 'border-primary/30 bg-primary-container text-primary',
+        saved && 'border-primary/30 bg-primary-container text-primary max-lg:bg-surface/90 max-lg:text-error',
       )}
       onClick={handleSave}
       type="button"
@@ -99,11 +99,11 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
       aria-label={comparing ? `Remove ${listing.title} from compare` : `Compare ${listing.title}`}
       aria-pressed={comparing}
       className={cn(
- `z-20 grid size-10 place-items-center rounded-full border transition-colors duration-tap ease-stitch after:absolute after:-inset-1 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`,
+ `z-20 grid size-10 place-items-center rounded-full border transition-colors duration-tap ease-stitch after:absolute after:-inset-1 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-lg:size-9`,
         isList ? 'absolute right-5 top-[64px]' : 'absolute right-3.5 top-[58px]',
         comparing
           ? 'border-primary bg-primary text-on-primary hover:bg-primary/90'
-          : 'border-outline-variant bg-surface/95 text-primary hover:bg-surface-container',
+          : 'border-outline-variant bg-surface/95 text-primary hover:bg-surface-container max-lg:border-transparent max-lg:bg-surface/90 max-lg:text-on-surface',
       )}
       onClick={handleCompare}
       type="button"
@@ -116,12 +116,12 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
     return (
       <article
         className={cn(
- 'group relative overflow-hidden rounded-2xl border border-outline-variant bg-surface-low transition-colors duration-tap ease-stitch hover:border-primary',
+ 'group relative overflow-hidden rounded-2xl border border-outline-variant bg-surface-low transition-colors duration-tap ease-stitch hover:border-primary max-lg:bg-surface',
           className,
         )}
       >
         <Link aria-label={`View ${listing.title}`} className="flex flex-col sm:flex-row" to={`/listings/${listing.slug}`}>
-          <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden sm:aspect-auto sm:w-[285px] lg:w-[330px]">
+          <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden sm:aspect-auto sm:w-[285px] lg:w-[330px] max-lg:aspect-[16/9]">
             <PropertyImage
               alt={`${listing.title} in ${listing.city}`}
               className="min-h-[232px]"
@@ -175,9 +175,14 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
   }
 
   return (
-    <article className={cn('group relative', className)}>
+    <article
+      className={cn(
+        'group relative max-lg:rounded-2xl max-lg:border max-lg:border-outline-variant max-lg:bg-surface max-lg:p-2',
+        className,
+      )}
+    >
       <Link aria-label={`View ${listing.title}`} className="block" to={`/listings/${listing.slug}`}>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface-container">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface-container max-lg:aspect-[16/9] max-lg:rounded-xl">
           <PropertyImage
             alt={`${listing.title} in ${listing.city}`}
             priority={priority}
@@ -198,24 +203,24 @@ export function ListingCard({ listing, variant = 'grid', className, priority }: 
           </span>
         </div>
 
-        <div className="px-0.5 pt-4">
-          <p className="flex items-center gap-1.5 text-label-sm font-semibold uppercase text-on-surface-variant">
+        <div className="px-0.5 pt-4 max-lg:flex max-lg:flex-col max-lg:px-1.5 max-lg:pb-1 max-lg:pt-3">
+          <p className="flex items-center gap-1.5 text-label-sm font-semibold uppercase text-on-surface-variant max-lg:order-2 max-lg:mt-1 max-lg:text-label-md max-lg:font-medium max-lg:normal-case max-lg:tracking-normal">
             <MapPin className="size-3" strokeWidth={2} />
             {locationLabel}
           </p>
-          <h3 className="mt-2 font-display text-headline-sm text-on-surface transition-colors duration-tap group-hover:text-primary">
+          <h3 className="mt-2 font-display text-headline-sm text-on-surface transition-colors duration-tap group-hover:text-primary max-lg:order-3 max-lg:mt-1.5 max-lg:text-body-md max-lg:font-semibold">
             {listing.title}
           </h3>
-          <div className="mt-4 flex items-end justify-between gap-3 border-t border-outline-variant pt-3.5">
+          <div className="mt-4 flex items-end justify-between gap-3 border-t border-outline-variant pt-3.5 max-lg:order-1 max-lg:mt-0 max-lg:border-t-0 max-lg:pt-0">
             <div>
-              <p className="tabular text-title-md text-primary">
+              <p className="tabular text-title-md text-primary max-lg:text-headline-sm">
                 {formatPeso(listing.price)}
               </p>
               <p className="mt-0.5 text-label-sm font-medium text-on-surface-variant">
                 {formatListingRate(listing)}
               </p>
             </div>
-            <span className="tabular inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1.5 text-label-sm font-semibold text-on-surface-variant">
+            <span className="tabular inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1.5 text-label-sm font-semibold text-on-surface-variant max-lg:bg-transparent max-lg:px-0 max-lg:py-0 max-lg:text-label-md max-lg:font-medium">
               <Maximize2 className="size-3" strokeWidth={2} />
               {formatArea(listing.areaSqm)}
             </span>

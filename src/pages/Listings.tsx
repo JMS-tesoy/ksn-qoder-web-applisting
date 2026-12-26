@@ -288,7 +288,7 @@ export function Listings() {
             )}
 
             <div className="min-w-0">
-              <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface px-4 py-2.5 sm:-mx-8 sm:px-8 lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4 lg:pt-0">
+              <div className="sticky top-[calc(52px+env(safe-area-inset-top))] z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant bg-surface/95 px-4 py-2.5 backdrop-blur sm:-mx-8 sm:px-8 lg:static lg:z-auto lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4 lg:pt-0 lg:backdrop-blur-none">
                 <div aria-live="polite">
                   <p className="text-body-md font-bold  text-on-surface ">
                     {loading
@@ -300,11 +300,11 @@ export function Listings() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
                   <button
                     className={cn(
                       buttonStyles('outline', 'sm'),
-                      'gap-1.5',
+                      'gap-1.5 max-lg:bg-surface',
                       view === 'map' ? '' : 'lg:hidden',
                     )}
                     onClick={() => setFiltersOpen(true)}
@@ -319,12 +319,12 @@ export function Listings() {
                     )}
                   </button>
 
-                  <div className="relative">
+                  <div className="relative min-w-[118px] flex-1 sm:flex-none">
                     <label className="sr-only" htmlFor="sort-listings">
                       Sort listings
                     </label>
                     <select
-                      className="h-9 cursor-pointer appearance-none rounded-full border border-outline-variant bg-transparent pl-3.5 pr-8 text-label-md font-semibold text-on-surface-variant outline-none transition hover:border-outline-variant focus:border-primary "
+                      className="h-9 w-full cursor-pointer appearance-none rounded-full border border-outline-variant bg-surface pl-3.5 pr-8 text-label-md font-semibold text-on-surface-variant outline-none transition hover:border-outline-variant focus:border-primary sm:w-auto lg:bg-transparent "
                       id="sort-listings"
                       onChange={(event) => setSort(event.target.value)}
                       value={sort}
@@ -338,7 +338,7 @@ export function Listings() {
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-on-surface-variant " />
                   </div>
 
-                  <div className="flex items-center gap-0.5 rounded-full border border-outline-variant p-1 ">
+                  <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-outline-variant bg-surface p-1 lg:bg-transparent">
                     <button
                       aria-label="Grid view"
                       aria-pressed={view === 'grid'}
@@ -389,7 +389,7 @@ export function Listings() {
                 <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
                   {activeChips.map((chip) => (
                     <button
-                      className="group inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low py-1.5 pl-2.5 pr-2 text-label-md font-semibold text-on-surface-variant transition hover:border-secondary/40 hover:text-tertiary "
+                      className="group inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low py-1.5 pl-2.5 pr-2 text-label-md font-semibold text-on-surface-variant transition hover:border-secondary/40 hover:text-tertiary max-lg:border-transparent max-lg:bg-primary-container max-lg:text-on-primary-container"
                       key={chip.label}
                       onClick={chip.onRemove}
                       type="button"
@@ -466,7 +466,7 @@ export function Listings() {
               </div>
 
               {!loading && results.length > 0 && (
-                <div className="mt-9 flex flex-col items-center justify-between gap-4 rounded-2xl border border-dashed border-outline-variant px-5 py-5 text-center  sm:flex-row sm:text-left">
+                <div className="mt-9 flex flex-col items-center justify-between gap-4 rounded-2xl border border-dashed border-outline-variant px-5 py-5 text-center max-lg:bg-surface  sm:flex-row sm:text-left">
                   <p className="max-w-md text-body-md leading-relaxed text-on-surface-variant ">
                     <span className="font-bold text-on-surface ">
                       {countActiveFilters(filters) > 0 ? 'Not quite the one?' : 'See something you like?'}
@@ -489,7 +489,7 @@ export function Listings() {
         onClose={() => setFiltersOpen(false)}
         open={filtersOpen}
         overlayClassName={cn('z-[80]', view === 'map' ? '' : 'lg:hidden')}
-        panelClassName="absolute inset-y-0 right-0 w-[92%] max-w-[390px] overflow-y-auto bg-surface-container  animate-slide-in-right no-scrollbar "
+        panelClassName="absolute inset-y-0 right-0 w-[92%] max-w-[390px] overflow-y-auto bg-surface-container no-scrollbar max-lg:inset-x-0 max-lg:top-auto max-lg:bottom-0 max-lg:max-h-[92dvh] max-lg:w-full max-lg:max-w-none max-lg:rounded-t-3xl max-lg:border-t max-lg:border-outline-variant max-lg:bg-surface max-lg:shadow-sheet max-lg:animate-sheet-up lg:animate-slide-in-right"
       >
         <FilterSidebar
           filters={filters}

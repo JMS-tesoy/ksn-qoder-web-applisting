@@ -6,6 +6,8 @@ import {
   CalendarDays,
   Check,
   CreditCard,
+  FileCheck2,
+  Handshake,
   House,
   Inbox,
   MessageCircle,
@@ -25,6 +27,8 @@ import { agentListingErrorMessage, useAgentListings } from '../context/AgentList
 import { useAgentServices } from '../context/AgentServicesContext';
 import { useLeads } from '../context/LeadsContext';
 import { useMessages } from '../context/MessagesContext';
+import { useOffers } from '../context/OffersContext';
+import { useReservations } from '../context/ReservationsContext';
 import { useToast } from '../context/ToastContext';
 import { useViewings } from '../context/ViewingsContext';
 import { VERIFICATION_STATUS_META, planById } from '../lib/agentServices';
@@ -74,6 +78,8 @@ export function AgentDashboard() {
   const { newCount: leadCount } = useLeads();
   const { agentThreads, advisorUnreadCount } = useMessages();
   const { agentViewings } = useViewings();
+  const { agentOffers } = useOffers();
+  const { agentReservations } = useReservations();
   const { showToast } = useToast();
   const [filter, setFilter] = useState<FilterValue>('all');
   const [editorOpen, setEditorOpen] = useState(false);
@@ -193,7 +199,31 @@ export function AgentDashboard() {
   const activeVisitCount = agentViewings.filter(
     (viewing) => viewing.status === 'requested' || viewing.status === 'confirmed',
   ).length;
+  const offersAwaitingCount = agentOffers.filter((offer) => offer.status === 'submitted').length;
+  const activeReservationCount = agentReservations.filter(
+    (reservation) => reservation.status !== 'cancelled' && reservation.status !== 'completed',
+  ).length;
   const tools = [
+    {
+      to: '/agent/offers',
+      icon: Handshake,
+      label: 'Offer review',
+      value:
+        offersAwaitingCount > 0
+          ? `${offersAwaitingCount} awaiting review`
+          : `${agentOffers.length} ${agentOffers.length === 1 ? 'offer' : 'offers'}`,
+      note: 'Accept, counter, or decline',
+    },
+    {
+      to: '/agent/reservations',
+      icon: FileCheck2,
+      label: 'Reservations',
+      value:
+        activeReservationCount > 0
+          ? `${activeReservationCount} active ${activeReservationCount === 1 ? 'hold' : 'holds'}`
+          : `${agentReservations.length} total`,
+      note: 'Advance stages or cancel holds',
+    },
     {
       to: '/agent/messages',
       icon: MessageCircle,
@@ -333,7 +363,7 @@ export function AgentDashboard() {
               icon: Rocket,
               value: activeBoostCount,
               label: 'Active boosts',
-              note: 'Simulated promotion',
+              note: 'Confirmed by KSN admin',
             },
             {
               icon: MessageCircle,
@@ -736,8 +766,8 @@ export function AgentDashboard() {
             </section>
 
             <p className="px-1 text-label-sm leading-relaxed text-on-surface-variant ">
-              Listings, statuses, and services are saved to your account and sync live.
-              Boost performance metrics are simulated.
+              Listings, statuses, and services are saved to your account and sync live. Boosts go
+              live after a KSN admin confirms payment.
             </p>
           </aside>
         </div>

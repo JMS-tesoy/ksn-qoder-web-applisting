@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   CalendarDays,
+  Clock3,
   Handshake,
   Mail,
   MapPin,
@@ -31,13 +32,7 @@ import { ReservationCheckout } from '../components/ReservationCheckout';
 export function OfferDetail() {
   const { listings } = useListings();
   const { reference } = useParams();
-  const {
-    offerByReference,
-    withdrawOffer,
-    simulateAdvisorReview,
-    respondToCounter,
-    loading,
-  } = useOffers();
+  const { offerByReference, withdrawOffer, respondToCounter, loading } = useOffers();
   const { reservations, loading: reservationsLoading } = useReservations();
   const { showToast } = useToast();
   const { user } = useAuth();
@@ -45,7 +40,7 @@ export function OfferDetail() {
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [busy, setBusy] = useState<'simulate' | 'respond' | 'withdraw' | null>(null);
+  const [busy, setBusy] = useState<'respond' | 'withdraw' | null>(null);
 
   const offer = reference ? offerByReference(reference) : undefined;
   const listing = offer ? listings.find((item) => item.id === offer.listingId) : undefined;
@@ -97,21 +92,6 @@ export function OfferDetail() {
   const active = offer.status === 'submitted' || offer.status === 'countered';
   const askingPercent = listing.price ? Math.round((offer.amount / listing.price) * 100) : 0;
   const counter = offer.status === 'countered' ? (offer.counterAmount ?? 0) : null;
-
-  const handleSimulate = async () => {
-    if (busy) return;
-    setBusy('simulate');
-    try {
-      const countered = await simulateAdvisorReview(offer.reference);
-      if (countered.counterAmount) {
-        showToast(`Simulated seller counter at ${formatPeso(countered.counterAmount)}.`);
-      }
-    } catch (error) {
-      showToast(offerErrorMessage(error), 'info');
-    } finally {
-      setBusy(null);
-    }
-  };
 
   const handleRespond = async (accept: boolean) => {
     if (busy) return;
@@ -192,6 +172,19 @@ export function OfferDetail() {
             </div>
           )}
 
+          {offer.status === 'submitted' && (
+            <div className="flex items-start gap-3 rounded-2xl border border-outline-variant bg-surface-low px-4 py-3.5 ">
+              <Clock3 className="mt-0.5 size-4 shrink-0 text-primary " strokeWidth={2} />
+              <div>
+                <p className="text-body-md font-bold text-on-surface ">Awaiting advisor review</p>
+                <p className="mt-1 text-label-md leading-relaxed text-on-surface-variant ">
+                  Your offer has been sent to the listing&apos;s advisor. You&apos;ll be notified in
+                  KSN when they accept, counter, or decline it.
+                </p>
+              </div>
+            </div>
+          )}
+
           <section className="surface overflow-hidden rounded-2xl">
             <div className="border-b border-outline-variant px-5 py-4 ">
               <p className="eyebrow text-on-surface-variant ">Your figure</p>
@@ -232,7 +225,7 @@ export function OfferDetail() {
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div>
                     <p className="text-label-sm font-bold uppercase  text-secondary ">
-                      Seller&apos;s counter
+                      Advisor&apos;s counteroffer
                     </p>
                     <p className="mt-1 font-display text-headline-sm leading-none  text-on-surface ">
                       {formatPeso(counter)}
@@ -258,7 +251,7 @@ export function OfferDetail() {
             {offer.message && (
               <div className="border-t border-outline-variant px-5 py-4 ">
                 <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
-                  Your note to the seller
+                  Your note to the advisor
                 </p>
                 <p className="mt-1.5 text-body-md leading-relaxed text-on-surface-variant ">
                   “{offer.message}”
@@ -304,19 +297,10 @@ export function OfferDetail() {
               ))}
             </ol>
             {offer.status === 'submitted' && (
-              <div className="flex flex-col gap-2 border-t border-outline-variant px-5 py-3.5  sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-label-sm leading-relaxed text-on-surface-variant ">
-                  Prototype control — record the seller&apos;s simulated response to this offer.
-                </p>
-                <Button
-                  disabled={busy !== null}
-                  onClick={() => void handleSimulate()}
-                  size="sm"
-                  variant="outline"
-                >
-                  {busy === 'simulate' ? 'Recording...' : 'Simulate seller response'}
-                </Button>
-              </div>
+              <p className="border-t border-outline-variant px-5 py-3.5 text-label-sm leading-relaxed text-on-surface-variant ">
+                Awaiting advisor review — you&apos;ll be notified in KSN when the listing&apos;s
+                advisor responds.
+              </p>
             )}
           </section>
 
@@ -378,7 +362,7 @@ export function OfferDetail() {
                       KSN advisory desk
                     </p>
                     <p className="text-label-sm text-on-surface-variant ">
-                      Replies are simulated
+                      Replies arrive in your KSN messages
                     </p>
                   </div>
                 </>
@@ -441,8 +425,8 @@ export function OfferDetail() {
           </section>
 
           <p className="px-1 text-label-sm leading-relaxed text-on-surface-variant ">
-            Offers are saved to your account. In this prototype, seller responses are simulated
-            and no real seller is notified.
+            Offers are saved to your account and sent to the listing&apos;s advisor. You&apos;ll be
+            notified in KSN when they accept, counter, or decline.
           </p>
         </aside>
       </div>

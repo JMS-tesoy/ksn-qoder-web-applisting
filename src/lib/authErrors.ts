@@ -51,9 +51,6 @@ export function authErrorMessage(error: unknown, context: AuthErrorContext = 'si
   if (/rate limit|too many|over_email_send_rate_limit/i.test(message)) {
     return 'Too many attempts. Please wait a few minutes and try again.';
   }
-  if (/demo_account_protected/i.test(message)) {
-    return 'Demo accounts cannot be changed or deleted.';
-  }
   if (
     /weak password|password should|password is too short|known to be weak|pwned|password.*(letter|digit|character)/i.test(
       message,

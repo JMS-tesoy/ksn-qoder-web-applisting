@@ -279,3 +279,107 @@ Not yet verified / remaining after Phase 5:
 - Live device/emulator click-through of Flutter offer, reservation, agent workspace/listings/editor/leads/visits/verification/billing/boost and agent-application screens against the hosted backend (widget tests use fake repositories; live QA above exercises the real repositories/providers' data paths).
 - Flutter Realtime subscriptions (offers/reservations/agent listings/agent leads) were not re-probed from a live Flutter client; backend publication/replica identity was verified in Phase 4.
 - Still not ported to Flutter: real Compare (up to 4), a dedicated agent inbox shell, notification type filter chips, site-visit `.ics` download, and optional verification file uploads/admin review UI.
+
+## Production conversion milestone A — offer/reservation workflows + demo purge (2026-12-24)
+
+| Check | Command | Result |
+|---|---|---|
+| Migration dry run | `supabase db push --dry-run` | Pass — listed only `20261224100000_production_offer_reservation_workflows.sql` |
+| Migration apply | `supabase db push` | Pass — 14/14 applied; schema reload notified |
+| Live backend QA | `node .qa-tmp/negotiation-qa.mjs` | Pass — 40/40 checks with temporary agent/buyer accounts; cleanup `offers=0 reservations=0 listings=0` |
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass — no TS errors; Vite built in ~6.6 s (existing chunk-size warning only) |
+| Flutter analyze | `flutter analyze` | Pass — No issues found |
+| Flutter tests | `flutter test` | Pass — 331/331 |
+| Demo purge | `node scripts/remove-demo-accounts.mjs --yes` | Pass — deleted demo users `maria@example.com`, `maya@ksnland.ph` and owned rows; backup at `.qa-tmp/backups/demo-accounts-2026-12-24T13-04-33-941Z.json` |
+| Post-purge inspection | `.qa-tmp/verify-clean.mjs`, `.qa-tmp/inspect-left.mjs` | Remaining auth users are the real owner account (`lubotsoyte4@gmail.com`, active agent) and three `ksnpropertyfinder+*` test buyers; remaining rows: 3 fabricated invoices + 3 notifications owned by the owner account; 0 listings/offers/reservations/visits/threads/favorites/boosts |
+
+What was implemented:
+- Backend migration 14: `private.agent_respond_to_offer` (+ public wrapper) with active-advisor checks, accept from `submitted` only, active-reservation guard (`RESERVATION_ACTIVE`), `unique_violation` → `LISTING_UNDER_OFFER`, counter bounds (`INVALID_COUNTER`), decline and accepted-offer release with `Accepted offer released` event; `expire_stale_reservations` (+ public wrapper) cancelling past-hold reservations and notifying buyer `/reservations/<ref>` and agent `/agent/reservations`; revised `submit_offer`, `withdraw_offer`, `respond_to_offer`, `create_reservation`, `advance_reservation` (advisor-only `ADVISOR_ONLY`), `cancel_reservation` (counterparty notifications); dropped `simulate_offer_review`; partial unique index `offers_one_accepted_per_listing_idx`.
+- Web: new `/agent/offers` (`AgentOffers.tsx`) and `/agent/reservations` (`AgentReservations.tsx`); `OffersContext`/`ReservationsContext` now call the new RPCs, run the expiry sweep before fetch, expose `loadError`/`refresh`/`agentReservations`, and map all new error tokens; simulate controls removed from buyer/agent offer, reservation, and leads surfaces; demo account special-casing removed from `AuthContext`, `authErrors`, `invite`, `AccountSecurity`; deleted `src/lib/demoAccounts.ts`, `scripts/seed-supabase.mjs`, `src/data/properties.ts`; removed `seed` package script; Home copy/testimonials de-fabricated; nav/account menus link the new advisor pages.
+- Flutter: new `agent_offers_screen.dart` and `agent_reservations_screen.dart`; repositories updated (`agentRespondToOffer`, `fetchForAgent`, `expireStale`, `watchAgentChanges`), realtime/provider wiring for advisor reservations, simulate offer/lead/verification paths removed, demo email protections removed from `auth_errors.dart`/`auth_service.dart`, routes and notification routing updated, tests updated/added.
+
+Live QA coverage (40 checks): offer submit + agent notification `/agent/offers`; buyer denied `agent_respond_to_offer` (`AGENT_ACCESS_REQUIRED`); counter below buyer offer and above 120% rejected (`INVALID_COUNTER`); valid counter + buyer notification `/offers/<ref>`; competing offer blocked while countered; buyer accepts counter; new offer and competing reservation blocked under accepted offer (`LISTING_UNDER_OFFER`); agent releases accepted offer with release event; buyer2 offer after release; reservation create; buyer offer while reserved (`LISTING_RESERVED`); second reservation blocked (`RESERVATION_ALREADY_ACTIVE`); agent accept while another buyer holds (`RESERVATION_ACTIVE`); buyer advance denied (`ADVISOR_ONLY`); unrelated buyer advance (`RESERVATION_NOT_FOUND`); advisor advances due-diligence → payments → completed with buyer notification; completed advance (`INVALID_STATE`); agent cancel (buyer notified) and buyer cancel (agent notified); expired hold swept by `expire_stale_reservations` with buyer + agent notifications; `simulate_offer_review` no longer exists; agent declines submitted offer; suspended agent listings hidden (`LISTING_NOT_FOUND`) and respond denied (`AGENT_ACCESS_REQUIRED`).
+
+Not yet verified / remaining:
+- Production web bundle at https://ksn.tesoy.online still serves the pre-milestone build; the old simulate button will fail against the changed RPCs until a web redeploy is authorized. Flutter app release also not rebuilt/redeployed.
+- The 3 leftover fabricated invoices on `lubotsoyte4@gmail.com` are cleared by the drafted manual-payment migration (which deletes prior fixture invoices/boosts) once approved and pushed.
+- Live-device click-through of new advisor offer/reservation screens has not been run.
+
+## Production conversion milestone B — manual payment verification (2026-12-24)
+
+| Check | Command | Result |
+|---|---|---|
+| Migration dry run | `supabase db push --dry-run` (debug rerun) | Pass — listed only `20261224101000_production_manual_payment_billing.sql` |
+| Migration apply | `supabase db push` | Pass — 15/15 applied; schema reload notified |
+| Live backend QA | `node .qa-tmp/billing-qa.mjs` | Pass — 58/58 checks with temp agent, second agent, admin and 3 temp listings; cleanup verified (invoices 0, boosts 0, requests 0, listings 0); owner's 3 prototype invoices cleared |
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass — no TS errors; Vite built (existing chunk-size warning only) |
+| Flutter analyze | `flutter analyze` | Pass — No issues found |
+| Flutter tests | `flutter test` | Pass — 334/334 |
+
+What was implemented:
+- Backend migration 15: `agent_boost_requests` (own + admin SELECT RLS, one open request per listing) and admin read policies on billing/invoice/boost tables; `submit_invoice_payment` / `review_invoice_payment` (approval marks paid, extends `renewal_on` by cycle, notifies "Payment confirmed"; rejection clears reference and notifies "Payment not verified"); `request_boost` / `submit_boost_payment` / `cancel_boost_request` / `review_boost_payment` (boost activates only on admin approval for 3/7/14 days; notifications "Boost is live" / "Boost payment not verified"); dropped `pay_invoice`/`start_boost`; nullable saved payment method with placeholder cleared; new agents default Starter/monthly/null; existing prototype invoices and boosts deleted.
+- Web: `AgentServicesContext` loads `agent_boost_requests`, exposes `refresh` (window focus) and new RPC actions, maps `BOOST_REQUEST_OPEN`/`INVALID_RESPONSE`/neutral `ADMIN_REQUIRED`; `AgentBilling` manual reference dialog, status badges (Due/Awaiting verification/Paid), split banners, nullable reminder state, truthful copy; `AgentBoosts` request-first flow with payment-request queue (submit/update reference, cancel, closed history), open-request blocking, no simulated metrics/prototype copy; new `/admin/payments` (`AdminPayments.tsx`, `lib/adminPayments.ts`, `AdminSectionTabs.tsx`) with pending invoice/boost queues, approve/reject confirmation modal, agent/listing context, recent decisions; admin nav and mobile menu links; `AgentDashboard` simulated-boost copy removed.
+- Flutter: nullable billing payment fields + `SavedPaymentMethod.fromBilling`; invoice verification fields and Due/Awaiting/Paid UI; `AgentBoostRequest` model and state; repository/provider `submitInvoicePayment`, `fetchBoostRequests`, `requestBoost`, `submitBoostPayment`, `cancelBoostRequest`, `refresh`; shared `showPaymentReferenceSheet` (4–64 char validation); billing/boost screens request-first + payment queue + pull-to-refresh; dashboard copy/boost metric cleanup; updated fake repositories and tests.
+
+Live QA coverage (58 checks): new agent defaults starter/monthly with null payment and no fabricated invoices/boosts/requests; `pay_invoice` and `start_boost` removed; plan validation; pro monthly invoice (₱1,499, `INV-YYYYMMDD-NNNN`, pro/monthly) creation; payment reference validation/ownership; agent submit sets reference+submitted_at while status stays due; non-admin review denied; admin approval marks paid, sets reviewer, extends renewal by 1 month, notifies `/agent/billing`; paid invoice cannot be resubmitted/re-reviewed; annual brokerage invoice ₱39,990; admin rejection clears reference/submitted_at, keeps due, notifies `/agent/billing`, then resubmission approves and extends renewal by 12 months; payment method validation/masking; boost package validation, ownership and active-listing checks; request returns pending_payment (₱1,199 featured) with no active boost; duplicate open request (`BOOST_REQUEST_OPEN`) and active-boost blocks; boost reference validation, non-owner denied, submit → awaiting_verification; non-admin review denied; approving activates featured boost for 7 days, sets reviewer and notifies `/agent/boosts`; ending boost; pending and awaiting requests can be cancelled, cancelled requests cannot be paid/reviewed; re-request after cancellation; reject leaves no boost and notifies `/agent/boosts`; re-request after rejection; RLS isolation for other agents and admin visibility.
+
+Not yet verified / remaining:
+- Production web bundle at https://ksn.tesoy.online still serves the pre-milestone build; billing/boost UI and `/admin/payments` are not live until a web redeploy is authorized. Flutter app release not rebuilt.
+- Live-device click-through of the updated billing/boost screens was not run (unit/widget tests cover new flows; live QA exercises the real RPCs).
+- Owner account `lubotsoyte4@gmail.com` remains on legacy `pro`/monthly with null payment method and no invoice; reset to `starter` if not intended as a comp plan.
+
+## Production conversion milestone C — seller requests + prototype cleanup (2026-12-24)
+
+| Check | Command | Result |
+|---|---|---|
+| Migration apply (16) | `supabase db push` | Pass — `20261224102000_production_seller_requests.sql` applied |
+| Migration apply (fix 17) | `supabase db push` | Pass — `20261224103000_fix_seller_request_anon_execution.sql` applied after QA caught anon lacking `private` schema usage |
+| Live backend QA | `node .qa-tmp/seller-requests-qa.mjs` | Pass — 26/26 checks with temp buyer, admin and anon client; cleanup verified (`seller_requests` 0, profiles 4, auth users 4, listings/offers/reservations/boosts/invoices/requests 0, notifications 3) |
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass — no TS errors; Vite built (existing chunk-size warning only) |
+| Flutter analyze | `flutter analyze` | Pass — No issues found |
+| Flutter tests | `flutter test` | Pass — 334/334 |
+
+What was implemented:
+- Backend migrations 16–17: `seller_requests` table (RLS admin-only SELECT; no direct anon/authenticated table access; indexes on created/status); `private.submit_seller_request` validation/trimming with optional `user_id` from `auth.uid()`; public `submit_seller_request` wrapper made `SECURITY DEFINER` so anonymous visitors can submit without `private` schema usage; admin-only `update_seller_request` accepting `new`/`contacted`/`closed` and maintaining `handled_by`/`handled_at`.
+- Web: `SellerModal` now submits real requests (prefilled from signed-in profile, busy/error/success states, no fake preview copy); new `src/lib/sellerRequests.ts` and `src/pages/AdminRequests.tsx` at `/admin/requests` (stats, All/New/Contacted/Closed filters, tel links, notes, contacted/closed/reopen actions with busy and error handling); `AdminSectionTabs` gained Land requests; admin nav and mobile menu links added; `App.tsx` route behind `AdminRouteGate`. Removed remaining prototype wording across `AccountProfile` (demo Verify buttons removed; email status is read-only, mobile has no fake verify), `AccountPreferences`, `ListingTabs`, `Navbar`, `AgentApplication`, `AgentVerification`, `Home`, and `ListingDetail`; listing verification/status labels now state seller-advertised details are not independently verified instead of “prototype”.
+- Flutter: `agent_verification_screen.dart` copy rewritten to truthfully describe the review-based document checklist (no prototype wording). No Flutter seller form exists; intake/admin follow-up is web-only.
+
+Live QA coverage (26 checks): anonymous and signed-in submission; trimmed stored fields; optional `user_id` linkage; status starts `new`; validation rejections for name (blank/1-char/125-char), phone (short/letters), city, land type, area, notes > 500; 500-char notes accepted; anon read denied; regular buyer sees no requests; anon/buyer cannot update status; admin sees all requests; invalid status rejected; admin transitions new → contacted → closed → reopened with handler fields set/cleared; unknown request id rejected.
+
+Not yet verified / remaining:
+- Production web bundle at https://ksn.tesoy.online still serves the pre-milestone build; seller form, `/admin/requests`, `/admin/payments`, and cleaned copy are not live until a web redeploy is authorized.
+- Live-device click-through of Flutter screens (including updated verification copy) and browser click-through of `/admin/requests` after redeploy were not run; live QA exercised the real RPCs and RLS.
+- Flutter Phase 5 leftovers remain (real Compare, dedicated agent inbox shell, notification type chips, `.ics` download, verification uploads/admin UI); secret hygiene and remaining test-account decisions are still open.
+
+## Mobile app shell route coverage and chrome fixes (2026-12-26)
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm run lint` | Pass — no TS errors |
+| Web build | `pnpm run build` | Pass — Vite built (existing chunk-size warning only) |
+| Mobile shell browser QA | `.qa-tmp/mobile-shell-verify.py` (Playwright, temp buyer/agent/admin accounts) | Pass — 120/120 checks at 390px and 320px, zero console errors; temp accounts deleted (`qa-shell-*` users 0, QA profiles 0) |
+| Desktop regression | same script at 1280×900 | Pass — mobile header/tab bar hidden, desktop navbar visible |
+
+What was implemented:
+- `src/lib/mobileShell.ts`: route metadata for `/agent/billing`, `/become-agent`, `/admin/agents`, `/admin/payments`, and `/admin/requests` (titles and contextual back links); unknown paths return a "Page not found" header back to `/`; exported `shouldHideAppHeader` for the auth routes; `shouldHideTabBar` hides chrome for `/forgot-password`, `/reset-password`, `/confirm-email` and for agent threads (`/agent/messages?thread=`).
+- `MobileAppHeader`: uses `shouldHideAppHeader` so all auth screens render only the AuthShell chrome.
+- `MobileTabBar`: Account tab includes `/become-agent` and `/admin` in its active area, renders as a `Link` with `aria-current="page"` across the whole account/agent/admin area, and the Visits aria label now matches the displayed visit badge instead of the reservation count.
+- `MobileAccountMenu` / `Navbar`: the agent "Reservations" entry is now "Agent reservations" (removing the duplicate label/key with the buyer "Reservations" row) and account-menu links are keyed by route.
+
+Not yet verified / remaining:
+- Production web bundle was redeployed on 2026-12-26 via `vercel deploy --prod`: https://ksn.tesoy.online serves `assets/index-CC1UWYEf.js` (HTTP 200; bundle contains "Agent reservations" and "Page not found").
+- Live-device/auth-session browser testing of message threads with real rows was not part of this pass (chrome visibility was verified through the shared route rules and `?thread=` URL behavior).
+
+## Navbar dead-code cleanup (2026-12-26)
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm run lint` | Pass — no TS errors |
+| Web build | `pnpm run build` | Pass — Vite built (existing chunk-size warning only) |
+| Navbar browser QA | `.qa-tmp/navbar-cleanup-verify.py` (Playwright, temp buyer account) | Pass — 39/39 checks at 390px, 1024px, and 1280px, zero console errors; temp accounts deleted (`qa-shell-*` profiles left 0) |
+
+What was implemented:
+- `src/components/Navbar.tsx`: removed the unreachable mobile drawer (`#mobile-menu` panel, hamburger toggle button, `menuOpen` state and its resets in the sign-out handler and route-change effect) and the mobile-only `lg:hidden` controls inside the `hidden lg:contents` root (saved heart icon link, mobile account avatar link, mobile sign-in icon link). Dropped the unused `ArrowUpRight`, `Heart`, `Menu`, and `X` imports and simplified responsive classes that only took effect below `lg` (announcement link, desktop nav link row, sign-in link, "List your land" button, account wrapper). Desktop navbar and account dropdown behavior are unchanged.
+
+Not yet verified / remaining:
+- Production web bundle was redeployed on 2026-12-26 via `vercel deploy --prod`: https://ksn.tesoy.online serves `assets/index-CC1UWYEf.js` (HTTP 200; bundle has no `mobile-menu` string).

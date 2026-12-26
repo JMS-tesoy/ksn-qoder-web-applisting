@@ -319,8 +319,8 @@ export function Home() {
                   <ShieldAlert className="size-4" strokeWidth={1.9} />
                 </span>
                 <p className="max-w-sm text-label-md font-medium leading-relaxed text-on-surface-variant ">
-                  Prototype catalogue — seller-advertised parcels from the KSN demo catalog. Details
-                  are not independently verified.
+                  Seller-advertised parcels from KSN advisors across Negros Island. Details are not
+                  independently verified.
                 </p>
               </div>
             </div>
@@ -744,7 +744,7 @@ export function Home() {
                         <ShieldCheck className="size-3" /> No upfront fee
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <ShieldCheck className="size-3" /> Demo listing preview
+                        <ShieldCheck className="size-3" /> Local Negros advisors
                       </span>
                     </div>
                   </div>
@@ -763,10 +763,10 @@ export function Home() {
                       A considered sale
                     </p>
                     <p className="mt-2 font-display text-headline-sm   text-white">
-                      “They brought us three quiet, serious offers in a month.”
+                      Guidance from first walk-through to final signing.
                     </p>
                     <p className="mt-3 text-label-md text-white/65">
-                      Sample scenario — illustrative, not a real client
+                      Title checks, pricing, and buyer conversations handled locally.
                     </p>
                   </div>
                 </div>

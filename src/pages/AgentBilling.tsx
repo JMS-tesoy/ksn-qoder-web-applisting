@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import {
   Check,
   CheckCircle2,
+  Clock3,
   CreditCard,
   FileText,
   Landmark,
@@ -48,7 +49,7 @@ export function AgentBilling() {
     paymentMethod,
     changePlan,
     changeCycle,
-    payInvoice,
+    submitInvoicePayment,
     updatePaymentMethod,
   } = useAgentServices();
   const { liveCount } = useAgentListings();
@@ -56,8 +57,10 @@ export function AgentBilling() {
 
   const [planTarget, setPlanTarget] = useState<BillingPlan | null>(null);
   const [invoiceTarget, setInvoiceTarget] = useState<BillingInvoice | null>(null);
+  const [invoiceReference, setInvoiceReference] = useState('');
+  const [invoiceError, setInvoiceError] = useState('');
   const [paymentOpen, setPaymentOpen] = useState(false);
-  const [methodKind, setMethodKind] = useState<PaymentMethodKind>(paymentMethod.kind);
+  const [methodKind, setMethodKind] = useState<PaymentMethodKind>(paymentMethod?.kind ?? 'gcash');
   const [methodReference, setMethodReference] = useState('');
   const [methodError, setMethodError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -67,13 +70,36 @@ export function AgentBilling() {
     () => invoices.filter((invoice) => invoice.status === 'due'),
     [invoices],
   );
-  const amountDue = dueInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
+  const awaitingInvoices = useMemo(
+    () => dueInvoices.filter((invoice) => Boolean(invoice.submittedAt)),
+    [dueInvoices],
+  );
+  const unpaidInvoices = useMemo(
+    () => dueInvoices.filter((invoice) => !invoice.submittedAt),
+    [dueInvoices],
+  );
+  const amountAwaiting = awaitingInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
+  const amountUnpaid = unpaidInvoices.reduce((sum, invoice) => sum + invoice.amount, 0);
+  const amountDue = amountAwaiting + amountUnpaid;
 
   const openPaymentModal = () => {
-    setMethodKind(paymentMethod.kind);
+    setMethodKind(paymentMethod?.kind ?? 'gcash');
     setMethodReference('');
     setMethodError('');
     setPaymentOpen(true);
+  };
+
+  const openInvoiceDialog = (invoice: BillingInvoice) => {
+    setInvoiceTarget(invoice);
+    setInvoiceReference('');
+    setInvoiceError('');
+  };
+
+  const closeInvoiceDialog = () => {
+    if (busy === 'invoice') return;
+    setInvoiceTarget(null);
+    setInvoiceReference('');
+    setInvoiceError('');
   };
 
   const handleCycleChange = async (nextCycle: 'monthly' | 'annual') => {
@@ -107,15 +133,23 @@ export function AgentBilling() {
     }
   };
 
-  const confirmPayment = async () => {
+  const handleInvoiceSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!invoiceTarget || busy) return;
-    setBusy('pay');
+    const reference = invoiceReference.trim();
+    if (reference.length < 4 || reference.length > 64) {
+      setInvoiceError('Enter a payment reference between 4 and 64 characters.');
+      return;
+    }
+    setBusy('invoice');
+    setInvoiceError('');
     try {
-      await payInvoice(invoiceTarget.id);
-      showToast(`${invoiceTarget.id} marked paid. No money moved.`);
+      await submitInvoicePayment(invoiceTarget.id, reference);
       setInvoiceTarget(null);
+      setInvoiceReference('');
+      showToast('Payment reference submitted. A KSN admin will confirm it.');
     } catch (error) {
-      showToast(agentServicesErrorMessage(error), 'info');
+      setInvoiceError(agentServicesErrorMessage(error));
     } finally {
       setBusy(null);
     }
@@ -125,14 +159,14 @@ export function AgentBilling() {
     event.preventDefault();
     if (busy) return;
     const compact = methodReference.replace(/\s/g, '');
-    if (compact.length < 4) {
-      setMethodError('Enter at least the last 4 characters of a payment reference.');
+    if (compact.length < 4 || compact.length > 64) {
+      setMethodError('Enter between 4 and 64 characters of a payment reference.');
       return;
     }
     setBusy('method');
     try {
       await updatePaymentMethod(methodKind, compact);
-      showToast(`${paymentMethodLabel(methodKind)} set as your default payment method.`);
+      showToast(`${paymentMethodLabel(methodKind)} payment reminder saved.`);
       setPaymentOpen(false);
     } catch (error) {
       const message = agentServicesErrorMessage(error);
@@ -156,13 +190,13 @@ export function AgentBilling() {
                 Billing, <span className="italic text-on-surface-variant">plainly.</span>
               </h1>
               <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
-                Your plan, listing allowance, payment method, and invoices — saved to your
-                account. No real charges are made.
+                Your plan, listing allowance, payment reminder, and invoices — saved to your
+                account. Payments are arranged directly and confirmed by a KSN admin.
               </p>
             </div>
             <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant">
               <ShieldCheck className="size-3.5 text-primary" strokeWidth={1.9} />
-              No real charges
+              Admin-verified payments
             </span>
           </div>
         </div>
@@ -208,18 +242,50 @@ export function AgentBilling() {
         {dueInvoices.length > 0 && (
           <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-secondary/40 bg-secondary-container p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div>
-              <p className="text-label-md font-bold text-on-secondary-container">
-                {dueInvoices.length} {dueInvoices.length === 1 ? 'invoice' : 'invoices'} awaiting
-                payment · {formatPeso(amountDue)}
-              </p>
+              {awaitingInvoices.length > 0 && (
+                <p className="text-label-md font-bold text-on-secondary-container">
+                  {awaitingInvoices.length}{' '}
+                  {awaitingInvoices.length === 1 ? 'invoice' : 'invoices'} awaiting verification
+                  {' · '}
+                  {formatPeso(amountAwaiting)}
+                </p>
+              )}
+              {unpaidInvoices.length > 0 && (
+                <p
+                  className={
+                    awaitingInvoices.length > 0
+                      ? 'mt-0.5 text-label-md font-semibold text-on-secondary-container/90'
+                      : 'text-label-md font-bold text-on-secondary-container'
+                  }
+                >
+                  {unpaidInvoices.length} unpaid{' '}
+                  {unpaidInvoices.length === 1 ? 'invoice' : 'invoices'} ·{' '}
+                  {formatPeso(amountUnpaid)} due
+                </p>
+              )}
               <p className="mt-0.5 text-label-sm text-on-secondary-container/80">
-                Prototype billing — “Pay now” records the payment on your account. No money
-                moves.
+                {formatPeso(amountDue)} total due. Pay directly by GCash, bank transfer, or card,
+                then submit your payment reference — a KSN admin confirms it before the invoice is
+                marked paid.
               </p>
             </div>
-            <Button onClick={() => setInvoiceTarget(dueInvoices[0])} size="sm" variant="outline">
-              Pay {dueInvoices[0].id}
-            </Button>
+            {unpaidInvoices.length > 0 ? (
+              <Button
+                onClick={() => openInvoiceDialog(unpaidInvoices[0])}
+                size="sm"
+                variant="outline"
+              >
+                Submit payment
+              </Button>
+            ) : (
+              <Button
+                onClick={() => openInvoiceDialog(awaitingInvoices[0])}
+                size="sm"
+                variant="outline"
+              >
+                Update reference
+              </Button>
+            )}
           </div>
         )}
 
@@ -346,14 +412,23 @@ export function AgentBilling() {
                     Invoices
                   </h2>
                   <p className="mt-1 text-label-md text-on-surface-variant">
-                    Receipts saved to your account.
+                    Invoices and their payment status, saved to your account.
                   </p>
                 </div>
               </div>
 
+              {invoices.length === 0 ? (
+                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-8 text-center sm:mt-4">
+                  <p className="font-display text-title-md text-on-surface">No invoices yet.</p>
+                  <p className="mx-auto mt-1.5 max-w-sm text-label-md leading-relaxed text-on-surface-variant">
+                    Invoices appear here when you switch to a paid plan.
+                  </p>
+                </div>
+              ) : (
               <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-4">
                 {invoices.map((invoice) => {
                   const paid = invoice.status === 'paid';
+                  const awaiting = !paid && Boolean(invoice.submittedAt);
                   return (
                     <li
                       className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5"
@@ -377,36 +452,53 @@ export function AgentBilling() {
                         </p>
                         <p className="mt-0.5 text-label-md text-on-surface-variant">
                           Issued {formatDate(invoice.issuedAt)}
+                          {invoice.submittedAt
+                            ? ` · Reference submitted ${formatDate(invoice.submittedAt)}`
+                            : ''}
                         </p>
+                        {invoice.paymentReference && (
+                          <p className="mt-0.5 break-words text-label-md text-on-surface-variant">
+                            Reference:{' '}
+                            <span className="font-semibold text-on-surface">
+                              {invoice.paymentReference}
+                            </span>
+                          </p>
+                        )}
                       </div>
-                      <div className="flex items-center justify-between gap-3 sm:justify-end">
+                      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
                         <span
                           className={
                             paid
                               ? 'inline-flex items-center gap-1.5 rounded-full bg-primary-container px-2.5 py-1 text-label-sm font-semibold uppercase text-on-primary-container'
-                              : 'inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-2.5 py-1 text-label-sm font-semibold uppercase text-on-secondary-container'
+                              : awaiting
+                                ? 'inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-semibold uppercase text-on-surface-variant'
+                                : 'inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-2.5 py-1 text-label-sm font-semibold uppercase text-on-secondary-container'
                           }
                         >
-                          <span
-                            aria-hidden="true"
-                            className={
-                              paid
-                                ? 'size-1.5 rounded-full bg-primary'
-                                : 'size-1.5 rounded-full bg-secondary'
-                            }
-                          />
-                          {paid ? 'Paid' : 'Due'}
+                          {awaiting ? (
+                            <Clock3 className="size-3" strokeWidth={2} />
+                          ) : (
+                            <span
+                              aria-hidden="true"
+                              className={
+                                paid
+                                  ? 'size-1.5 rounded-full bg-primary'
+                                  : 'size-1.5 rounded-full bg-secondary'
+                              }
+                            />
+                          )}
+                          {paid ? 'Paid' : awaiting ? 'Awaiting verification' : 'Due'}
                         </span>
                         <span className="min-w-[76px] text-right text-body-md font-bold text-on-surface">
                           {formatPeso(invoice.amount)}
                         </span>
-                        {!paid && (
+                        {paid ? null : (
                           <Button
-                            onClick={() => setInvoiceTarget(invoice)}
+                            onClick={() => openInvoiceDialog(invoice)}
                             size="sm"
                             variant="outline"
                           >
-                            Pay now
+                            {awaiting ? 'Update reference' : 'Submit payment'}
                           </Button>
                         )}
                       </div>
@@ -414,6 +506,7 @@ export function AgentBilling() {
                   );
                 })}
               </ul>
+              )}
             </section>
           </div>
 
@@ -421,46 +514,71 @@ export function AgentBilling() {
             <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-label-md font-bold uppercase text-on-surface-variant">
-                  Payment method
+                  Payment reminder
                 </h2>
                 <Button onClick={openPaymentModal} size="sm" variant="ghost">
-                  Update
+                  {paymentMethod ? 'Update' : 'Add'}
                 </Button>
               </div>
-              <div className="mt-3 flex items-center gap-3 rounded-xl border border-outline-variant bg-surface p-3.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
-                  <PaymentMethodIcon kind={paymentMethod.kind} />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-body-md font-bold text-on-surface">
-                    {paymentMethod.label}
-                  </p>
-                  <p className="mt-0.5 text-label-md text-on-surface-variant">
-                    {paymentMethod.detail}
-                  </p>
+              {paymentMethod ? (
+                <div className="mt-3 flex items-center gap-3 rounded-xl border border-outline-variant bg-surface p-3.5">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container text-primary">
+                    <PaymentMethodIcon kind={paymentMethod.kind} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-body-md font-bold text-on-surface">
+                      {paymentMethod.label}
+                    </p>
+                    <p className="mt-0.5 text-label-md text-on-surface-variant">
+                      {paymentMethod.detail}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="mt-3 rounded-xl border border-dashed border-outline-variant bg-surface p-3.5">
+                  <p className="text-label-md font-semibold text-on-surface">
+                    No payment reference on file yet.
+                  </p>
+                  <p className="mt-1 text-label-sm leading-relaxed text-on-surface-variant">
+                    Add a reminder of the GCash number, card, or bank account you pay with.
+                  </p>
+                  <Button
+                    className="mt-3"
+                    onClick={openPaymentModal}
+                    size="sm"
+                    variant="outline"
+                  >
+                    Add payment reference
+                  </Button>
+                </div>
+              )}
               <p className="mt-3 text-label-sm leading-relaxed text-on-surface-variant">
-                Default for prototype renewals — never charged.
+                This is a reference reminder only — KSN does not store full account details and
+                never charges it automatically.
               </p>
             </section>
 
             <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
               <h2 className="text-label-md font-bold uppercase text-on-surface-variant">
-                Prototype billing
+                How payment confirmation works
               </h2>
               <ul className="mt-3 space-y-3 text-label-md leading-relaxed text-on-surface-variant">
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Plan changes and invoice statuses are saved to your account.
+                  Pay for an invoice directly by GCash, bank transfer, or card.
                 </li>
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Paying an invoice only updates its status — no money moves.
+                  Submit the payment reference on the invoice so a KSN admin can check it.
                 </li>
                 <li className="flex gap-2.5">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
-                  Payment methods store only the reference you type.
+                  Once confirmed, the invoice is marked paid and your renewal date is extended.
+                </li>
+                <li className="flex gap-2.5">
+                  <Check className="mt-0.5 size-3.5 shrink-0 text-primary" strokeWidth={2.2} />
+                  If a reference cannot be verified, the invoice stays due so you can submit a new
+                  one.
                 </li>
               </ul>
             </section>
@@ -485,12 +603,13 @@ export function AgentBilling() {
             <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
               {formatPeso(planPrice(planTarget, cycle))} per{' '}
               {cycle === 'annual' ? 'year' : 'month'} · up to {planTarget.listingLimit} live
-              listings. This prototype updates your workspace instantly and does not charge you.
+              listings. Paid plans are invoiced; you pay the invoice directly and a KSN admin
+              confirms your payment reference.
             </p>
             {liveCount > planTarget.listingLimit && (
               <p className="mt-3 rounded-xl border border-secondary/40 bg-secondary-container p-3 text-label-md leading-relaxed text-on-secondary-container">
                 You have {liveCount} live listings right now; {planTarget.name} includes{' '}
-                {planTarget.listingLimit}. In a full product, extra listings would need pausing.
+                {planTarget.listingLimit}. Pause extra listings to stay within the limit.
               </p>
             )}
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
@@ -508,55 +627,104 @@ export function AgentBilling() {
 
       <Modal
         className="sm:max-w-md"
-        label="Pay invoice"
-        onClose={() => setInvoiceTarget(null)}
+        label={invoiceTarget?.submittedAt ? 'Update payment reference' : 'Submit payment reference'}
+        onClose={closeInvoiceDialog}
         open={Boolean(invoiceTarget)}
       >
         {invoiceTarget && (
-          <div className="p-6 sm:p-8">
+          <form className="p-6 sm:p-8" onSubmit={handleInvoiceSubmit}>
             <div className="pr-9">
-              <p className="eyebrow text-on-surface-variant">Pay invoice</p>
+              <p className="eyebrow text-on-surface-variant">
+                {invoiceTarget.submittedAt ? 'Update reference' : 'Manual payment'}
+              </p>
               <h2 className="mt-3 font-display text-headline-md text-on-surface">
-                Pay {formatPeso(invoiceTarget.amount)}?
+                {invoiceTarget.submittedAt ? 'Update' : 'Submit'} payment for{' '}
+                {formatPeso(invoiceTarget.amount)}
               </h2>
             </div>
+            <div className="mt-3 rounded-xl border border-outline-variant bg-surface-container px-3.5 py-3 text-label-md leading-relaxed text-on-surface-variant">
+              <p className="font-semibold text-on-surface">
+                {invoiceTarget.id} · {invoiceTarget.description}
+              </p>
+              <p className="mt-0.5">
+                {formatPeso(invoiceTarget.amount)} · issued {formatDate(invoiceTarget.issuedAt)}
+              </p>
+            </div>
             <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
-              {invoiceTarget.id} · {invoiceTarget.description} · issued{' '}
-              {formatDate(invoiceTarget.issuedAt)}.
+              Payment is arranged directly with KSN by GCash, bank transfer, or card
+              {paymentMethod
+                ? ` — your saved reminder is ${paymentMethod.label} ${paymentMethod.detail}.`
+                : '.'}{' '}
+              A KSN admin confirms the reference before the invoice becomes paid.
             </p>
-            <p className="mt-3 rounded-xl border border-outline-variant bg-surface-container px-3.5 py-3 text-label-md leading-relaxed text-on-surface-variant">
-              Prototype payment with {paymentMethod.label} {paymentMethod.detail}. No money moves
-              and no real receipt is issued.
-            </p>
+            {invoiceTarget.submittedAt && invoiceTarget.paymentReference && (
+              <p className="mt-3 rounded-xl border border-outline-variant bg-surface-container px-3.5 py-3 text-label-md leading-relaxed text-on-surface-variant">
+                Currently submitted: <span className="font-semibold text-on-surface">{invoiceTarget.paymentReference}</span>{' '}
+                on {formatDate(invoiceTarget.submittedAt)}. Submitting a new reference replaces
+                it.
+              </p>
+            )}
+            <div className="mt-4">
+              <label className={labelClass} htmlFor="invoice-payment-reference">
+                Payment reference
+              </label>
+              <input
+                aria-describedby={invoiceError ? 'invoice-payment-reference-error' : undefined}
+                autoComplete="off"
+                className={fieldClass}
+                disabled={busy === 'invoice'}
+                id="invoice-payment-reference"
+                maxLength={64}
+                onChange={(event) => {
+                  setInvoiceReference(event.target.value);
+                  if (invoiceError) setInvoiceError('');
+                }}
+                placeholder="e.g. GCash ref 9021 4432 7788"
+                type="text"
+                value={invoiceReference}
+              />
+              <p className="mt-1.5 text-label-sm text-on-surface-variant">
+                Enter the reference shown on your GCash, bank, or card receipt (4–64 characters).
+              </p>
+              {invoiceError && (
+                <p
+                  className="mt-1.5 rounded-xl border border-outline-variant bg-error-container px-3.5 py-2.5 text-label-md font-semibold text-on-error-container"
+                  id="invoice-payment-reference-error"
+                  role="alert"
+                >
+                  {invoiceError}
+                </p>
+              )}
+            </div>
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-              <Button disabled={busy !== null} onClick={() => setInvoiceTarget(null)} variant="outline">
-                Not now
+              <Button disabled={busy === 'invoice'} onClick={closeInvoiceDialog} variant="outline">
+                Cancel
               </Button>
-              <Button disabled={busy !== null} onClick={() => void confirmPayment()}>
+              <Button disabled={busy === 'invoice'} type="submit">
                 <CheckCircle2 className="size-3.5" strokeWidth={1.9} />
-                {busy === 'pay' ? 'Recording...' : 'Simulate payment'}
+                {busy === 'invoice' ? 'Submitting...' : 'Submit reference'}
               </Button>
             </div>
-          </div>
+          </form>
         )}
       </Modal>
 
       <Modal
         className="sm:max-w-md"
-        label="Update payment method"
+        label="Update payment reminder"
         onClose={() => setPaymentOpen(false)}
         open={paymentOpen}
       >
         <form className="p-6 sm:p-8" onSubmit={handlePaymentSubmit}>
           <div className="pr-9">
-            <p className="eyebrow text-on-surface-variant">Payment method</p>
+            <p className="eyebrow text-on-surface-variant">Payment reminder</p>
             <h2 className="mt-3 font-display text-headline-md text-on-surface">
-              Update payment method
+              {paymentMethod ? 'Update payment reminder' : 'Add payment reference'}
             </h2>
           </div>
           <p className="mt-3 text-label-md leading-relaxed text-on-surface-variant">
-            Use a made-up reference only. Only the reference you type is saved to your account —
-            no real account or card number is needed.
+            Choose how you usually pay and enter a reference or the last 4 digits. Only the masked
+            last 4 characters are saved as a reminder — KSN never charges it automatically.
           </p>
           <fieldset className="mt-5">
             <legend className={labelClass}>Method</legend>
@@ -591,12 +759,14 @@ export function AgentBilling() {
               aria-describedby={methodError ? 'payment-reference-error' : undefined}
               autoComplete="off"
               className={fieldClass}
+              disabled={busy === 'method'}
               id="payment-reference"
+              maxLength={64}
               onChange={(event) => {
                 setMethodReference(event.target.value);
                 if (methodError) setMethodError('');
               }}
-              placeholder="e.g. 0142"
+              placeholder="e.g. GCash 0917 •••• 0142"
               type="text"
               value={methodReference}
             />
@@ -615,7 +785,7 @@ export function AgentBilling() {
               Cancel
             </Button>
             <Button disabled={busy !== null} type="submit">
-              {busy === 'method' ? 'Saving...' : 'Save method'}
+              {busy === 'method' ? 'Saving...' : 'Save reminder'}
             </Button>
           </div>
         </form>

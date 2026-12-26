@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   Bell,
   BookOpen,
@@ -13,11 +12,9 @@ import {
   CreditCard,
   FileCheck2,
   Handshake,
-  Heart,
   Inbox,
   LayoutDashboard,
   LogOut,
-  Menu,
   MessageCircle,
   Moon,
   Plus,
@@ -27,7 +24,6 @@ import {
   Sparkles,
   Sun,
   UserRound,
-  X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
@@ -66,19 +62,17 @@ export function Navbar() {
   const { user, isAdmin, signOut } = useAuth();
   const { count } = useFavorites();
   const { activeCount, agentViewings } = useViewings();
-  const { activeCount: reservationCount } = useReservations();
-  const { activeCount: offerCount } = useOffers();
+  const { activeCount: reservationCount, agentReservations } = useReservations();
+  const { activeCount: offerCount, agentOffers } = useOffers();
   const { newCount: leadCount } = useLeads();
   const { unreadCount, advisorUnreadCount } = useMessages();
   const { unreadCount: notificationCount } = useNotifications();
   const { openSellerModal } = useSellerModal();
   const { showToast } = useToast();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setMenuOpen(false);
     setAccountOpen(false);
   }, [location.pathname, location.search]);
 
@@ -102,7 +96,6 @@ export function Navbar() {
 
   const handleSignOut = async () => {
     setAccountOpen(false);
-    setMenuOpen(false);
     try {
       await signOut();
       showToast('Signed out.');
@@ -116,6 +109,10 @@ export function Navbar() {
   const isAgent = hasActiveAgentAccess(user);
   const requestedVisitCount = agentViewings.filter(
     (viewing) => viewing.status === 'requested',
+  ).length;
+  const offersAwaitingCount = agentOffers.filter((offer) => offer.status === 'submitted').length;
+  const agentActiveReservationCount = agentReservations.filter(
+    (reservation) => reservation.status !== 'cancelled' && reservation.status !== 'completed',
   ).length;
   const navLinks = user
     ? NAV_LINKS
@@ -132,6 +129,13 @@ export function Navbar() {
       ? [
           { label: 'Agent workspace', to: '/agent', icon: Briefcase },
           { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+          { label: 'Offer review', to: '/agent/offers', icon: Handshake, count: offersAwaitingCount },
+          {
+            label: 'Agent reservations',
+            to: '/agent/reservations',
+            icon: FileCheck2,
+            count: agentActiveReservationCount,
+          },
           { label: 'Inquiries', to: '/agent/messages', icon: MessageCircle, count: advisorUnreadCount },
           { label: 'Visit requests', to: '/agent/visits', icon: CalendarDays, count: requestedVisitCount },
           { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
@@ -140,7 +144,11 @@ export function Navbar() {
         ]
       : []),
     ...(isAdmin
-      ? [{ label: 'Admin review', to: '/admin/agents', icon: BadgeCheck }]
+      ? [
+          { label: 'Admin review', to: '/admin/agents', icon: BadgeCheck },
+          { label: 'Payment review', to: '/admin/payments', icon: CreditCard },
+          { label: 'Land requests', to: '/admin/requests', icon: ClipboardList },
+        ]
       : []),
     ...(user && !isAgent
       ? [
@@ -220,7 +228,7 @@ export function Navbar() {
             <span className="truncate">10 seller-advertised parcels across Dauin and Bacong</span>
           </p>
           <Link
-            className="group hidden shrink-0 items-center gap-1.5 font-semibold text-on-primary/85 transition-colors duration-tap hover:text-on-primary sm:flex"
+            className="group flex shrink-0 items-center gap-1.5 font-semibold text-on-primary/85 transition-colors duration-tap hover:text-on-primary"
             to="/listings?sort=newest"
           >
             See what&apos;s new
@@ -236,7 +244,7 @@ export function Navbar() {
         <div className="container-wide flex h-[72px] items-center justify-between gap-6">
           <Logo />
 
-          <div className="hidden items-center gap-6 lg:flex xl:gap-8">
+          <div className="flex items-center gap-6 xl:gap-8">
             {navLinks.map((link) => {
               const badge = badgeFor(link.to);
 
@@ -297,24 +305,9 @@ export function Navbar() {
               </Link>
             )}
             {themeToggle}
-            {user && (
-              <Link
-                aria-label={`Saved parcels (${count})`}
-                className="relative grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
-                to="/favorites"
-              >
-                <Heart className="size-[17px]" strokeWidth={1.7} />
-                {count > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 grid min-w-[16px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
-                    {count}
-                  </span>
-                )}
-              </Link>
-            )}
 
             {user ? (
-              <>
-                <div className="relative hidden lg:block" ref={accountRef}>
+              <div className="relative" ref={accountRef}>
                   <button
                     aria-expanded={accountOpen}
                     aria-haspopup="menu"
@@ -368,7 +361,7 @@ export function Navbar() {
  'group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface',
                               hiddenBelowXl && 'xl:hidden',
                             )}
-                            key={label}
+                            key={to}
                             onClick={() => setAccountOpen(false)}
                             role="menuitem"
                             to={to}
@@ -402,198 +395,25 @@ export function Navbar() {
                       </p>
                     </div>
                   )}
-                </div>
-
-                <Link
-                  aria-label="Your account"
-                  className="rounded-full transition-opacity duration-tap hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
-                  to="/account"
-                >
-                  <UserAvatar
-                    name={user.name}
-                    size="xs"
-                    src={avatarPublicUrl(user.avatarPath)}
-                    tone={user.avatarTone}
-                  />
-                </Link>
-              </>
+              </div>
             ) : (
-              <>
-                <Link
-                  className="hidden h-10 items-center gap-1.5 rounded-full border border-outline-variant px-3.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:inline-flex"
-                  to="/login"
-                >
-                  <UserRound className="size-3.5" strokeWidth={1.8} />
-                  Sign in
-                </Link>
-                <Link
-                  aria-label="Sign in"
-                  className="grid size-10 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
-                  to="/login"
-                >
-                  <UserRound className="size-[17px]" strokeWidth={1.7} />
-                </Link>
-              </>
+              <Link
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-outline-variant px-3.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                to="/login"
+              >
+                <UserRound className="size-3.5" strokeWidth={1.8} />
+                Sign in
+              </Link>
             )}
 
             <button
-              className={cn(buttonStyles('primary', 'md'), 'hidden sm:inline-flex')}
+              className={buttonStyles('primary', 'md')}
               onClick={openSellerModal}
               type="button"
             >
               <Plus className="size-3.5" strokeWidth={2} />
               List your land
             </button>
-            <button
-              aria-controls="mobile-menu"
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              className="grid size-10 place-items-center rounded-full text-on-surface transition-colors duration-tap ease-stitch hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:hidden"
-              onClick={() => setMenuOpen((open) => !open)}
-              type="button"
-            >
-              {menuOpen ? (
-                <X className="size-[18px]" strokeWidth={1.8} />
-              ) : (
-                <Menu className="size-[18px]" strokeWidth={1.8} />
-              )}
-            </button>
-          </div>
-        </div>
-
-        <div
-          className={cn(
- 'border-t border-outline-variant bg-surface transition-[max-height,opacity] duration-sheet ease-stitch lg:hidden',
-            menuOpen
-              ? 'max-h-[calc(100dvh-108px)] overflow-y-auto overflow-x-hidden opacity-100'
-              : 'pointer-events-none max-h-0 overflow-hidden opacity-0',
-          )}
-          id="mobile-menu"
-        >
-          <div className="container-wide py-5">
-            {user ? (
-              <div className="mb-2 flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-low p-3">
-                <UserAvatar
-                  name={user.name}
-                  size="sm"
-                  src={avatarPublicUrl(user.avatarPath)}
-                  tone={user.avatarTone}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-label-lg font-semibold text-on-surface">
-                    {user.name}
-                  </p>
-                  <p className="mt-0.5 truncate text-label-sm text-on-surface-variant">
-                    {user.email}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1.5">
-                  <Link
-                    className="inline-flex items-center gap-1 rounded-full border border-outline-variant bg-surface px-3 py-1.5 text-label-sm font-semibold text-primary transition-colors duration-tap hover:bg-primary hover:text-on-primary"
-                    onClick={() => setMenuOpen(false)}
-                    to="/account"
-                  >
-                    Profile
-                    <ArrowUpRight className="size-3" strokeWidth={2} />
-                  </Link>
-                  {isAgent ? (
-                    <Link
-                      className="inline-flex items-center gap-1 text-label-sm font-semibold uppercase text-primary/80 transition-colors duration-tap hover:text-primary"
-                      onClick={() => setMenuOpen(false)}
-                      to="/agent"
-                    >
-                      Agent workspace
-                      <ArrowUpRight className="size-2.5" strokeWidth={2.2} />
-                    </Link>
-                  ) : (
-                    <Link
-                      className="inline-flex items-center gap-1 text-label-sm font-semibold uppercase text-primary/80 transition-colors duration-tap hover:text-primary"
-                      onClick={() => setMenuOpen(false)}
-                      to="/become-agent"
-                    >
-                      {user.agentStatus === 'none' ? 'Become an agent' : 'Application status'}
-                      <ArrowUpRight className="size-2.5" strokeWidth={2.2} />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="mb-2 grid grid-cols-2 gap-2">
-                <Link
-                  className={buttonStyles('outline', 'md', 'w-full')}
-                  onClick={() => setMenuOpen(false)}
-                  to="/login"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  className={buttonStyles('primary', 'md', 'w-full')}
-                  onClick={() => setMenuOpen(false)}
-                  to="/signup"
-                >
-                  Create account
-                </Link>
-              </div>
-            )}
-
-            <div className="flex flex-col">
-              {navLinks.map((link) => {
-                const badge = badgeFor(link.to);
-
-                return (
-                  <NavLink
-                    className={({ isActive }) =>
-                      cn(
- 'flex items-center justify-between border-b border-outline-variant py-4 text-label-lg font-semibold transition-colors duration-tap',
-                        isActive ? 'text-primary' : 'text-on-surface-variant',
-                      )
-                    }
-                    end={link.end}
-                    key={link.to}
-                    onClick={() => setMenuOpen(false)}
-                    to={link.to}
-                  >
-                    {link.label}
-                    {badge ? (
-                      <span
-                        className={cn(
- 'grid min-w-[22px] place-items-center rounded-full px-1.5 py-1 text-label-sm font-semibold',
-                          badge.className,
-                        )}
-                      >
-                        {badge.count}
-                      </span>
-                    ) : (
-                      <ArrowUpRight className="size-4 opacity-35" />
-                    )}
-                  </NavLink>
-                );
-              })}
-            </div>
-            <button
-              className={cn(buttonStyles('primary', 'lg'), 'mt-5 w-full')}
-              onClick={() => {
-                setMenuOpen(false);
-                openSellerModal();
-              }}
-              type="button"
-            >
-              <Plus className="size-4" strokeWidth={2} />
-              List your land
-            </button>
-            {user && (
-              <button
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap hover:bg-surface-container hover:text-on-surface"
-                onClick={handleSignOut}
-                type="button"
-              >
-                <LogOut className="size-3.5" strokeWidth={1.8} />
-                Sign out
-              </button>
-            )}
-            <p className="mt-4 text-center text-label-md text-on-surface-variant">
-              Prototype catalogue · Negros Island
-            </p>
           </div>
         </div>
       </nav>

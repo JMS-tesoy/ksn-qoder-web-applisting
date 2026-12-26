@@ -87,7 +87,7 @@ export function OfferModal({
         },
       });
       onClose();
-      showToast(`Offer ${offer.reference} submitted and saved to your account.`);
+      showToast(`Offer ${offer.reference} sent to the listing's advisor.`);
       navigate(`/offers/${offer.reference}`);
     } catch (error) {
       showToast(offerErrorMessage(error), 'info');
@@ -110,8 +110,8 @@ export function OfferModal({
               <span className="italic text-primary ">offer on this lot.</span>
             </h2>
             <p className="mt-2 text-body-md leading-relaxed text-on-surface-variant ">
-              {existing.reference} · {formatPeso(existing.amount)} · waiting on the table. One
-              active negotiation per parcel keeps things clear.
+              {existing.reference} · {formatPeso(existing.amount)} · already with the listing&apos;s
+              advisor. One active negotiation per parcel keeps things clear.
             </p>
           </div>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -222,7 +222,8 @@ export function OfferModal({
         </div>
 
         <label className={labelClass} htmlFor="offer-message">
-          Note to the seller <span className="font-medium normal-case text-on-surface-variant">(optional)</span>
+          Note to the listing&apos;s advisor{' '}
+          <span className="font-medium normal-case text-on-surface-variant">(optional)</span>
         </label>
         <textarea
           className={cn(fieldClass, 'mt-1.5 min-h-[74px] resize-none leading-relaxed')}
@@ -281,8 +282,8 @@ export function OfferModal({
 
         <p className="mt-4 flex items-start gap-2 rounded-xl bg-surface-container px-3 py-2.5 text-label-sm leading-relaxed text-on-surface-variant ">
           <Info className="mt-0.5 size-3 shrink-0" strokeWidth={1.9} />
-          Offers are saved to your account. In this prototype, the seller&apos;s response is
-          simulated — no real seller is notified.
+          Offers are saved to your account and sent to the listing&apos;s advisor. You&apos;ll be
+          notified in KSN when they accept, counter, or decline.
         </p>
 
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

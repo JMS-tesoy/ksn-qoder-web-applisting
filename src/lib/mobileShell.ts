@@ -10,9 +10,32 @@ const SECTION_META: Record<string, { title: string; backTo?: string }> = {
   '/compare': { title: 'Compare lots' },
   '/guide': { title: 'Buying guide' },
   '/account': { title: 'Account' },
+  '/become-agent': { title: 'Agent application', backTo: '/account' },
   '/agent': { title: 'Agent workspace' },
   '/agent/leads': { title: 'Leads inbox', backTo: '/agent' },
+  '/agent/offers': { title: 'Offer review', backTo: '/agent' },
+  '/agent/reservations': { title: 'Agent reservations', backTo: '/agent' },
+  '/agent/visits': { title: 'Visit requests', backTo: '/agent' },
+  '/agent/messages': { title: 'Inquiries', backTo: '/agent' },
+  '/agent/verification': { title: 'Verification', backTo: '/agent' },
+  '/agent/billing': { title: 'Billing', backTo: '/agent' },
+  '/agent/boosts': { title: 'Boosts', backTo: '/agent' },
+  '/admin/agents': { title: 'Agent applications', backTo: '/account' },
+  '/admin/payments': { title: 'Payment review', backTo: '/account' },
+  '/admin/requests': { title: 'Land requests', backTo: '/account' },
 };
+
+const AUTH_PATHS = new Set([
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/confirm-email',
+]);
+
+export function shouldHideAppHeader(pathname: string) {
+  return AUTH_PATHS.has(pathname);
+}
 
 export function mobileHeaderMeta(pathname: string) {
   if (/^\/listings\/[^/]+$/.test(pathname)) return { title: 'Listing', backTo: '/listings' };
@@ -20,12 +43,17 @@ export function mobileHeaderMeta(pathname: string) {
     return { title: 'Reservation', backTo: '/reservations' };
   }
   if (/^\/offers\/[^/]+$/.test(pathname)) return { title: 'Offer', backTo: '/offers' };
-  return SECTION_META[pathname] ?? { title: 'KSN Property Finder' };
+  return SECTION_META[pathname] ?? { title: 'Page not found', backTo: '/' };
 }
 
 export function shouldHideTabBar(pathname: string, search = '') {
-  if (pathname === '/login' || pathname === '/signup') return true;
+  if (AUTH_PATHS.has(pathname)) return true;
   if (/^\/listings\/[^/]+$/.test(pathname)) return true;
-  if (pathname === '/messages' && new URLSearchParams(search).has('thread')) return true;
+  if (
+    (pathname === '/messages' || pathname === '/agent/messages') &&
+    new URLSearchParams(search).has('thread')
+  ) {
+    return true;
+  }
   return false;
 }

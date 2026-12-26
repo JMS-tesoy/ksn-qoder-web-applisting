@@ -12,7 +12,6 @@ import {
   Smartphone,
   Trash2,
 } from 'lucide-react';
-import { isProtectedDemoEmail } from '../../lib/demoAccounts';
 import { newPasswordError, PASSWORD_HINT, PASSWORD_MIN_LENGTH } from '../../lib/password';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -35,16 +34,11 @@ export function AccountSecurity() {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
-  const isDemoAccount = isProtectedDemoEmail(user?.email);
 
   const handlePasswordSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
 
-    if (isDemoAccount) {
-      setError('Demo account passwords are fixed so everyone can keep exploring.');
-      return;
-    }
     const problem = newPasswordError(nextPassword, { email: user?.email, name: user?.name });
     if (problem) {
       setError(problem);
@@ -132,12 +126,6 @@ export function AccountSecurity() {
           </div>
 
           <form className="p-5" onSubmit={handlePasswordSubmit}>
-            {isDemoAccount ? (
-              <p className="mb-4 rounded-xl bg-surface-container px-3.5 py-2.5 text-label-md leading-relaxed text-on-surface-variant ">
-                Demo account passwords are fixed so the shared demo login keeps working. Create
-                your own account to test password changes.
-              </p>
-            ) : null}
             <div className="space-y-4">
               <div>
                 <label className={labelClass} htmlFor="current-password">
@@ -151,7 +139,7 @@ export function AccountSecurity() {
                   <input
                     autoComplete="current-password"
                     className={iconFieldClass}
-                    disabled={isDemoAccount || busy}
+                    disabled={busy}
                     id="current-password"
                     onChange={(event) => setCurrentPassword(event.target.value)}
                     placeholder="Enter your current password"
@@ -169,7 +157,7 @@ export function AccountSecurity() {
                   <input
                     autoComplete="new-password"
                     className={fieldClass}
-                    disabled={isDemoAccount || busy}
+                    disabled={busy}
                     id="new-password"
                     minLength={PASSWORD_MIN_LENGTH}
                     onChange={(event) => setNextPassword(event.target.value)}
@@ -186,7 +174,7 @@ export function AccountSecurity() {
                   <input
                     autoComplete="new-password"
                     className={fieldClass}
-                    disabled={isDemoAccount || busy}
+                    disabled={busy}
                     id="confirm-password"
                     minLength={PASSWORD_MIN_LENGTH}
                     onChange={(event) => setConfirmPassword(event.target.value)}
@@ -216,7 +204,7 @@ export function AccountSecurity() {
                 <ShieldCheck className="size-3" strokeWidth={1.8} />
                 Changing your password signs out your other sessions.
               </p>
-              <Button disabled={isDemoAccount || busy} size="sm" type="submit">
+              <Button disabled={busy} size="sm" type="submit">
                 {busy ? 'Updating…' : 'Update password'}
                 <Check className="size-3.5" strokeWidth={2.2} />
               </Button>
@@ -266,7 +254,7 @@ export function AccountSecurity() {
                   className="shrink-0 text-label-sm font-bold text-on-surface-variant underline decoration-outline/40 underline-offset-2 transition hover:text-tertiary "
                   onClick={() => {
                     setOtherSessionActive(false);
-                    showToast('Other session signed out. This is a UI demo.');
+                    showToast('Other session signed out.');
                   }}
                   type="button"
                 >
@@ -293,23 +281,17 @@ export function AccountSecurity() {
               Permanently delete your KSN account along with your profile, saved lots, visits,
               inquiries, messages, and notifications. This cannot be undone.
             </p>
-            {isDemoAccount ? (
-              <p className="mt-4 rounded-xl bg-surface-container px-3.5 py-2.5 text-label-md leading-relaxed text-on-surface-variant ">
-                Demo accounts cannot be deleted so the prototype stays available for everyone.
-              </p>
-            ) : (
-              <button
-                className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant bg-error-container px-4 text-label-md font-semibold text-on-error-container transition hover:border-error/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                onClick={() => {
-                  setDeleteError('');
-                  setConfirmDeleteOpen(true);
-                }}
-                type="button"
-              >
-                <Trash2 className="size-3.5" strokeWidth={1.9} />
-                Delete account
-              </button>
-            )}
+            <button
+              className="mt-4 inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant bg-error-container px-4 text-label-md font-semibold text-on-error-container transition hover:border-error/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              onClick={() => {
+                setDeleteError('');
+                setConfirmDeleteOpen(true);
+              }}
+              type="button"
+            >
+              <Trash2 className="size-3.5" strokeWidth={1.9} />
+              Delete account
+            </button>
           </div>
         </section>
       </div>

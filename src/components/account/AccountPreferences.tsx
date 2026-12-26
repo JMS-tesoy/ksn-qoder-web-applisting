@@ -353,8 +353,8 @@ export function AccountPreferences({ user }: { user: UserProfile }) {
             Good to know
           </p>
           <p className="mt-2.5 text-label-md leading-relaxed text-on-surface-variant ">
-            You can change these preferences at any time. None of them trigger real emails, calls,
-            or messages in this prototype.
+            You can change these preferences at any time. They are saved to your KSN account
+            profile.
           </p>
         </section>
       </aside>

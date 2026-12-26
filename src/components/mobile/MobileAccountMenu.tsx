@@ -44,13 +44,17 @@ export function MobileAccountMenu() {
   const { unreadCount: messageCount, advisorUnreadCount } = useMessages();
   const { agentViewings } = useViewings();
   const { unreadCount: notificationCount } = useNotifications();
-  const { activeCount: reservationCount } = useReservations();
-  const { activeCount: offerCount } = useOffers();
+  const { activeCount: reservationCount, agentReservations } = useReservations();
+  const { activeCount: offerCount, agentOffers } = useOffers();
   const { newCount: leadCount } = useLeads();
   const { openSellerModal } = useSellerModal();
   const { showToast } = useToast();
   const requestedVisitCount = agentViewings.filter(
     (viewing) => viewing.status === 'requested',
+  ).length;
+  const offersAwaitingCount = agentOffers.filter((offer) => offer.status === 'submitted').length;
+  const agentActiveReservationCount = agentReservations.filter(
+    (reservation) => reservation.status !== 'cancelled' && reservation.status !== 'completed',
   ).length;
   const hasAgentAccess = hasActiveAgentAccess(user);
 
@@ -63,6 +67,13 @@ export function MobileAccountMenu() {
       ? [
           { label: 'Agent workspace', to: '/agent', icon: Briefcase },
           { label: 'Leads inbox', to: '/agent/leads', icon: Inbox, count: leadCount },
+          { label: 'Offer review', to: '/agent/offers', icon: Handshake, count: offersAwaitingCount },
+          {
+            label: 'Agent reservations',
+            to: '/agent/reservations',
+            icon: FileCheck2,
+            count: agentActiveReservationCount,
+          },
           { label: 'Inquiries', to: '/agent/messages', icon: MessageCircle, count: advisorUnreadCount },
           { label: 'Visit requests', to: '/agent/visits', icon: CalendarDays, count: requestedVisitCount },
           { label: 'Verification', to: '/agent/verification', icon: ShieldCheck },
@@ -70,7 +81,13 @@ export function MobileAccountMenu() {
           { label: 'Boosts', to: '/agent/boosts', icon: Rocket },
         ]
       : []),
-    ...(isAdmin ? [{ label: 'Admin review', to: '/admin/agents', icon: BadgeCheck }] : []),
+    ...(isAdmin
+      ? [
+          { label: 'Admin review', to: '/admin/agents', icon: BadgeCheck },
+          { label: 'Payment review', to: '/admin/payments', icon: CreditCard },
+          { label: 'Land requests', to: '/admin/requests', icon: ClipboardList },
+        ]
+      : []),
     ...(user && !hasAgentAccess
       ? [
           {
@@ -128,7 +145,7 @@ export function MobileAccountMenu() {
         </p>
         <ul className="divide-y divide-outline-variant">
           {links.map(({ label, to, icon: Icon, count: badgeCount }) => (
-            <li key={label}>
+            <li key={to}>
               <Link
                 className="flex min-h-[44px] items-center gap-3 px-4 py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface"
                 to={to}

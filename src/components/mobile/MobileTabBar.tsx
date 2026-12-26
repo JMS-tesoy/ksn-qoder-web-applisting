@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BookOpen, CalendarDays, Compass, Heart, House, UserRound } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { avatarPublicUrl } from '../../lib/avatars';
@@ -11,7 +11,9 @@ import { UserAvatar } from '../UserAvatar';
 
 const ACCOUNT_AREA = [
  '/account',
+ '/become-agent',
  '/agent',
+ '/admin',
  '/reservations',
  '/offers',
  '/messages',
@@ -88,8 +90,8 @@ export function MobileTabBar() {
 
             <NavLink
               aria-label={
-                reservationCount > 0
-                  ? `Visits, ${reservationCount} active reservation${reservationCount === 1 ? '' : 's'}`
+                visitBadge > 0
+                  ? `Visits, ${visitBadge} active reservation${visitBadge === 1 ? '' : 's'}`
                   : 'Visits'
               }
               className={({ isActive }) => tabClass(isActive)}
@@ -113,9 +115,10 @@ export function MobileTabBar() {
           </NavLink>
         )}
 
-        <NavLink
+        <Link
+          aria-current={accountActive ? 'page' : undefined}
           aria-label={user ? 'Account' : 'Account — sign in'}
-          className={({ isActive }) => tabClass(isActive || accountActive)}
+          className={tabClass(accountActive)}
           state={user ? undefined : { from: '/account' }}
           to={user ? '/account' : '/login'}
         >
@@ -135,7 +138,7 @@ export function MobileTabBar() {
             </span>
           )}
           <span className="text-label-sm font-medium">Account</span>
-        </NavLink>
+        </Link>
       </div>
     </nav>
   );

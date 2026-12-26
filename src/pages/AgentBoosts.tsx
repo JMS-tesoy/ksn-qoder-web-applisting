@@ -1,24 +1,28 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
   CalendarDays,
   Check,
+  CheckCircle2,
   Clock3,
-  Eye,
-  MousePointerClick,
+  RefreshCw,
   Rocket,
   Sparkles,
 } from 'lucide-react';
-import type { BoostPackageId, ListingBoost } from '../types';
+import type {
+  BoostPackageId,
+  BoostRequest,
+  BoostRequestStatus,
+  ListingBoost,
+} from '../types';
 import {
   BOOST_PACKAGES,
   boostPackageById,
 } from '../lib/agentServices';
 import {
   formatDate,
-  formatNumber,
   formatPeso,
   listingLocation,
 } from '../lib/utils';
@@ -33,6 +37,29 @@ import { Modal } from '../components/Modal';
 import { PropertyImage } from '../components/PropertyImage';
 import { TopographicLines } from '../components/TopographicLines';
 
+const REQUEST_STATUS_META: Record<BoostRequestStatus, { label: string; className: string }> = {
+  pending_payment: {
+    label: 'Payment pending',
+    className: 'bg-secondary-container text-on-secondary-container',
+  },
+  awaiting_verification: {
+    label: 'Awaiting verification',
+    className: 'bg-surface-container text-on-surface-variant',
+  },
+  approved: {
+    label: 'Approved',
+    className: 'bg-primary-container text-on-primary-container',
+  },
+  rejected: {
+    label: 'Payment not verified',
+    className: 'bg-error-container text-on-error-container',
+  },
+  cancelled: {
+    label: 'Cancelled',
+    className: 'bg-surface-container text-on-surface-variant',
+  },
+};
+
 function daysLeft(expiresAt: string) {
   const difference = Math.round(
     (parseDateKey(expiresAt).getTime() - parseDateKey(todayKey()).getTime()) / 86_400_000,
@@ -40,20 +67,19 @@ function daysLeft(expiresAt: string) {
   return Math.max(0, difference);
 }
 
-function clickThroughRate(boost: ListingBoost) {
-  if (!boost.impressions) return '—';
-  return `${((boost.clicks / boost.impressions) * 100).toFixed(1)}%`;
-}
-
 export function AgentBoosts() {
   usePageTitle('Boost a listing');
   const { agentListings } = useAgentListings();
   const {
     boosts,
+    boostRequests,
     activeBoostCount,
-    startBoost,
+    requestBoost,
+    submitBoostPayment,
+    cancelBoostRequest,
     endBoost,
     isListingBoosted,
+    refresh,
   } = useAgentServices();
   const { showToast } = useToast();
   const [searchParams] = useSearchParams();
@@ -72,7 +98,13 @@ export function AgentBoosts() {
   const [selectedPackageId, setSelectedPackageId] = useState<BoostPackageId>('featured');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [endTarget, setEndTarget] = useState<ListingBoost | null>(null);
-  const [busy, setBusy] = useState<'start' | 'end' | null>(null);
+  const [paymentTarget, setPaymentTarget] = useState<BoostRequest | null>(null);
+  const [paymentReference, setPaymentReference] = useState('');
+  const [paymentError, setPaymentError] = useState('');
+  const [cancelTarget, setCancelTarget] = useState<BoostRequest | null>(null);
+  const [busy, setBusy] = useState<'request' | 'end' | 'payment' | 'cancel' | 'refresh' | null>(
+    null,
+  );
 
   const resolvedListingId = liveListings.some((listing) => listing.id === selectedListingId)
     ? selectedListingId
@@ -84,23 +116,99 @@ export function AgentBoosts() {
     ? isListingBoosted(selectedListing.id)
     : false;
 
+  const openRequests = useMemo(
+    () =>
+      boostRequests.filter(
+        (request) =>
+          request.status === 'pending_payment' || request.status === 'awaiting_verification',
+      ),
+    [boostRequests],
+  );
+  const requestHistory = useMemo(
+    () =>
+      boostRequests
+        .filter((request) => request.status === 'rejected' || request.status === 'cancelled')
+        .slice(0, 10),
+    [boostRequests],
+  );
+  const selectedOpenRequest = selectedListing
+    ? openRequests.find((request) => request.listingId === selectedListing.id) ?? null
+    : null;
+  const selectedHasOpenRequest = Boolean(selectedOpenRequest);
+
   const activeBoosts = boosts.filter((boost) => boost.status === 'active');
   const endedBoosts = boosts.filter((boost) => boost.status === 'ended');
 
   const listingFor = (listingId: string) =>
     agentListings.find((listing) => listing.id === listingId);
 
-  const handleStart = async () => {
+  const openPaymentDialog = (request: BoostRequest) => {
+    setPaymentTarget(request);
+    setPaymentReference('');
+    setPaymentError('');
+  };
+
+  const closePaymentDialog = () => {
+    if (busy === 'payment') return;
+    setPaymentTarget(null);
+    setPaymentReference('');
+    setPaymentError('');
+  };
+
+  const handleRequest = async () => {
     if (!selectedListing || busy) return;
-    setBusy('start');
+    setBusy('request');
     try {
-      await startBoost(selectedListing.id, selectedPackageId);
+      const request = await requestBoost(selectedListing.id, selectedPackageId);
       setConfirmOpen(false);
       showToast(
-        `${selectedListing.title} boosted with ${selectedPackage.name} for ${selectedPackage.days} days.`,
+        `Payment request ${request.id} created for ${selectedListing.title}. Submit your payment reference to continue.`,
       );
+      openPaymentDialog(request);
     } catch (error) {
       setConfirmOpen(false);
+      showToast(agentServicesErrorMessage(error), 'info');
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleSubmitPayment = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!paymentTarget || busy) return;
+    const reference = paymentReference.trim();
+    if (reference.length < 4 || reference.length > 64) {
+      setPaymentError('Enter a payment reference between 4 and 64 characters.');
+      return;
+    }
+    setBusy('payment');
+    setPaymentError('');
+    try {
+      await submitBoostPayment(paymentTarget.id, reference);
+      setPaymentTarget(null);
+      setPaymentReference('');
+      showToast(
+        'Payment reference submitted. A KSN admin will confirm it before the boost starts.',
+      );
+    } catch (error) {
+      setPaymentError(agentServicesErrorMessage(error));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!cancelTarget || busy) return;
+    setBusy('cancel');
+    try {
+      const request = await cancelBoostRequest(cancelTarget.id);
+      const listing = listingFor(request.listingId);
+      setCancelTarget(null);
+      showToast(
+        listing ? `Payment request cancelled for ${listing.title}.` : 'Payment request cancelled.',
+      );
+    } catch (error) {
+      setCancelTarget(null);
       showToast(agentServicesErrorMessage(error), 'info');
     } finally {
       setBusy(null);
@@ -123,6 +231,18 @@ export function AgentBoosts() {
     }
   };
 
+  const handleRefresh = async () => {
+    if (busy) return;
+    setBusy('refresh');
+    try {
+      await refresh();
+    } catch {
+      showToast('Could not refresh boost requests. Please try again.', 'info');
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-outline-variant bg-surface-container">
@@ -136,8 +256,8 @@ export function AgentBoosts() {
                 More eyes, <span className="italic text-on-surface-variant">on purpose.</span>
               </h1>
               <p className="mt-3 hidden max-w-xl text-body-md leading-relaxed text-on-surface-variant sm:block">
-                Put a live parcel in front of more buyers for a few days. Boosts are saved to your
-                account; packages and performance numbers are simulated for this prototype.
+                Put a live parcel in front of more buyers for a few days. Request a package, submit
+                your payment reference, and a KSN admin confirms it before the boost goes live.
               </p>
             </div>
             <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant">
@@ -175,7 +295,8 @@ export function AgentBoosts() {
                     No boosts running right now.
                   </p>
                   <p className="mx-auto mt-1.5 max-w-sm text-label-md leading-relaxed text-on-surface-variant">
-                    Pick a live listing and a package to start a boost.
+                    Pick a live listing and a package to request a boost. It starts once a KSN
+                    admin confirms your payment.
                   </p>
                 </div>
               ) : (
@@ -228,35 +349,6 @@ export function AgentBoosts() {
                               {formatDate(boost.startedAt)} – {formatDate(boost.expiresAt)}
                             </div>
 
-                            <div className="mt-4 grid grid-cols-3 gap-2 border-t border-outline-variant pt-4">
-                              <div>
-                                <p className="flex items-center gap-1 text-label-sm font-bold uppercase text-on-surface-variant">
-                                  <Eye className="size-3" strokeWidth={1.9} />
-                                  Views
-                                </p>
-                                <p className="mt-1 text-body-md font-bold text-on-surface">
-                                  {formatNumber(boost.impressions)}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="flex items-center gap-1 text-label-sm font-bold uppercase text-on-surface-variant">
-                                  <MousePointerClick className="size-3" strokeWidth={1.9} />
-                                  Clicks
-                                </p>
-                                <p className="mt-1 text-body-md font-bold text-on-surface">
-                                  {formatNumber(boost.clicks)}
-                                </p>
-                              </div>
-                              <div>
-                                <p className="text-label-sm font-bold uppercase text-on-surface-variant">
-                                  CTR
-                                </p>
-                                <p className="mt-1 text-body-md font-bold text-on-surface">
-                                  {clickThroughRate(boost)}
-                                </p>
-                              </div>
-                            </div>
-
                             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-4">
                               {listing.publicSlug ? (
                                 <Link
@@ -289,6 +381,167 @@ export function AgentBoosts() {
               )}
             </section>
 
+            <section>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <h2 className="font-display text-headline-sm text-on-surface sm:text-headline-md">
+                    Payment requests
+                  </h2>
+                  <p className="mt-1 text-label-md text-on-surface-variant">
+                    Boost requests waiting for payment or KSN admin confirmation.
+                  </p>
+                </div>
+                <Button
+                  disabled={busy !== null}
+                  onClick={() => void handleRefresh()}
+                  size="sm"
+                  variant="outline"
+                >
+                  <RefreshCw
+                    className={busy === 'refresh' ? 'size-3.5 animate-spin' : 'size-3.5'}
+                    strokeWidth={1.9}
+                  />
+                  Refresh
+                </Button>
+              </div>
+
+              {openRequests.length === 0 ? (
+                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-8 text-center sm:mt-4">
+                  <p className="font-display text-title-md text-on-surface">
+                    No payment requests open.
+                  </p>
+                  <p className="mx-auto mt-1.5 max-w-sm text-label-md leading-relaxed text-on-surface-variant">
+                    Create a boost to start a payment request. It appears here until a KSN admin
+                    confirms your payment.
+                  </p>
+                </div>
+              ) : (
+                <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-4">
+                  {openRequests.map((request) => {
+                    const listing = listingFor(request.listingId);
+                    const pkg = boostPackageById(request.packageId);
+                    const meta = REQUEST_STATUS_META[request.status];
+                    return (
+                      <li className="flex flex-col gap-3 p-4 sm:p-5" key={request.id}>
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <div className="flex min-w-0 items-start gap-3">
+                            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-container text-on-surface-variant">
+                              <Rocket className="size-4" strokeWidth={1.8} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-label-sm font-bold uppercase text-on-surface-variant">
+                                {request.id} · {formatDate(request.createdAt)}
+                              </p>
+                              <p className="mt-0.5 break-words text-body-md font-bold text-on-surface">
+                                {listing?.title ?? request.listingId}
+                              </p>
+                              <p className="mt-0.5 text-label-md text-on-surface-variant">
+                                {pkg.name} · {pkg.days} days · {formatPeso(request.amount)}
+                              </p>
+                              {request.submittedAt && (
+                                <p className="mt-1 break-words text-label-md text-on-surface-variant">
+                                  {request.paymentReference ? (
+                                    <>
+                                      Reference:{' '}
+                                      <span className="font-semibold text-on-surface">
+                                        {request.paymentReference}
+                                      </span>{' '}
+                                      ·{' '}
+                                    </>
+                                  ) : null}
+                                  Submitted {formatDate(request.submittedAt)}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-semibold uppercase ${meta.className}`}
+                            >
+                              {request.status === 'awaiting_verification' && (
+                                <Clock3 className="size-3" strokeWidth={2} />
+                              )}
+                              {meta.label}
+                            </span>
+                            <div className="flex flex-wrap gap-2">
+                              {request.status === 'pending_payment' && (
+                                <Button
+                                  disabled={busy !== null}
+                                  onClick={() => openPaymentDialog(request)}
+                                  size="sm"
+                                >
+                                  Submit payment
+                                </Button>
+                              )}
+                              {request.status === 'awaiting_verification' && (
+                                <Button
+                                  disabled={busy !== null}
+                                  onClick={() => openPaymentDialog(request)}
+                                  size="sm"
+                                  variant="outline"
+                                >
+                                  Update reference
+                                </Button>
+                              )}
+                              <Button
+                                disabled={busy !== null}
+                                onClick={() => setCancelTarget(request)}
+                                size="sm"
+                                variant="ghost"
+                              >
+                                Cancel request
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+
+              {requestHistory.length > 0 && (
+                <div className="mt-5">
+                  <h3 className="text-label-md font-bold uppercase text-on-surface-variant">
+                    Recent request history
+                  </h3>
+                  <ul className="mt-2 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low">
+                    {requestHistory.map((request) => {
+                      const listing = listingFor(request.listingId);
+                      const pkg = boostPackageById(request.packageId);
+                      const meta = REQUEST_STATUS_META[request.status];
+                      return (
+                        <li className="flex flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:p-5" key={request.id}>
+                          <div className="min-w-0">
+                            <p className="text-label-sm font-bold uppercase text-on-surface-variant">
+                              {request.id} · {formatDate(request.createdAt)}
+                            </p>
+                            <p className="mt-0.5 break-words text-label-md font-bold text-on-surface">
+                              {listing?.title ?? request.listingId}
+                            </p>
+                            <p className="mt-0.5 text-label-md text-on-surface-variant">
+                              {pkg.name} · {formatPeso(request.amount)}
+                            </p>
+                            {request.status === 'rejected' && (
+                              <p className="mt-1.5 text-label-sm leading-relaxed text-on-surface-variant">
+                                Payment not verified — no boost was started. You can create a new
+                                request when ready.
+                              </p>
+                            )}
+                          </div>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm font-semibold uppercase ${meta.className}`}
+                          >
+                            {meta.label}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
+            </section>
+
             {endedBoosts.length > 0 && (
               <section>
                 <h2 className="font-display text-headline-sm text-on-surface sm:text-headline-md">
@@ -318,10 +571,6 @@ export function AgentBoosts() {
                             {formatDate(boost.expiresAt)}
                           </p>
                         </div>
-                        <p className="shrink-0 text-label-md text-on-surface-variant">
-                          {formatNumber(boost.impressions)} views ·{' '}
-                          {formatNumber(boost.clicks)} clicks
-                        </p>
                       </li>
                     );
                   })}
@@ -330,8 +579,8 @@ export function AgentBoosts() {
             )}
 
             <p className="max-w-2xl text-label-sm leading-relaxed text-on-surface-variant">
-              Prototype boosts — boosts and their dates are saved to your account, while
-              performance numbers are simulated and nothing changes on the public catalog.
+              Boosts activate only after a KSN admin confirms your payment. Every boost runs for
+              its package window and can be ended early from this page.
             </p>
           </div>
 
@@ -378,6 +627,15 @@ export function AgentBoosts() {
                       <p className="mt-2 rounded-xl border border-secondary/40 bg-secondary-container px-3 py-2 text-label-md leading-relaxed text-on-secondary-container">
                         This listing already has an active boost. Pick another live listing or end
                         its boost first.
+                      </p>
+                    )}
+                    {selectedListing && selectedHasOpenRequest && !selectedAlreadyBoosted && (
+                      <p className="mt-2 rounded-xl border border-secondary/40 bg-secondary-container px-3 py-2 text-label-md leading-relaxed text-on-secondary-container">
+                        This listing already has a{' '}
+                        {selectedOpenRequest?.status === 'awaiting_verification'
+                          ? 'payment request awaiting confirmation'
+                          : 'payment request waiting for your reference'}
+                        . Complete or cancel it first.
                       </p>
                     )}
                   </div>
@@ -444,15 +702,20 @@ export function AgentBoosts() {
                   </div>
                   <Button
                     className="mt-4 w-full"
-                    disabled={!selectedListing || selectedAlreadyBoosted}
+                    disabled={
+                      !selectedListing ||
+                      selectedAlreadyBoosted ||
+                      selectedHasOpenRequest ||
+                      busy !== null
+                    }
                     onClick={() => setConfirmOpen(true)}
                   >
                     <Rocket className="size-3.5" strokeWidth={1.9} />
-                    Boost listing
+                    Request boost
                   </Button>
                   <p className="mt-3 text-label-sm leading-relaxed text-on-surface-variant">
-                    Prototype checkout — no payment is taken. The boost is saved to your account;
-                    stats are simulated.
+                    Creating a request reserves the package price. Boosts go live only after a KSN
+                    admin confirms your payment reference.
                   </p>
                 </>
               )}
@@ -463,16 +726,16 @@ export function AgentBoosts() {
 
       <Modal
         className="sm:max-w-md"
-        label="Confirm boost"
+        label="Confirm boost request"
         onClose={() => setConfirmOpen(false)}
         open={confirmOpen}
       >
         {selectedListing && (
           <div className="p-6 sm:p-8">
             <div className="pr-9">
-              <p className="eyebrow text-on-surface-variant">Boost listing</p>
+              <p className="eyebrow text-on-surface-variant">Boost request</p>
               <h2 className="mt-3 font-display text-headline-md text-on-surface">
-                Boost {selectedListing.title}?
+                Request {selectedPackage.name} for {selectedListing.title}?
               </h2>
             </div>
             <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
@@ -480,18 +743,142 @@ export function AgentBoosts() {
               {formatPeso(selectedPackage.price)}. {selectedPackage.placement}.
             </p>
             <p className="mt-3 rounded-xl border border-outline-variant bg-surface-container px-3.5 py-3 text-label-md leading-relaxed text-on-surface-variant">
-              Prototype boost — no charge is made, nothing changes on the public catalog, and the
-              boost is saved to your account.
+              This creates a payment request — the boost does not start yet. Next you&apos;ll
+              submit your payment reference, and a KSN admin confirms it before the boost goes
+              live.
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
               <Button disabled={busy !== null} onClick={() => setConfirmOpen(false)} variant="outline">
                 Not now
               </Button>
-              <Button disabled={busy !== null} onClick={() => void handleStart()}>
+              <Button disabled={busy !== null} onClick={() => void handleRequest()}>
                 <Rocket className="size-3.5" strokeWidth={1.9} />
-                {busy === 'start'
-                  ? 'Starting...'
-                  : `Start ${selectedPackage.days}-day boost`}
+                {busy === 'request' ? 'Creating request...' : 'Create payment request'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        className="sm:max-w-md"
+        label="Submit boost payment"
+        onClose={closePaymentDialog}
+        open={Boolean(paymentTarget)}
+      >
+        {paymentTarget && (
+          <form className="p-6 sm:p-8" onSubmit={handleSubmitPayment}>
+            <div className="pr-9">
+              <p className="eyebrow text-on-surface-variant">
+                {paymentTarget.status === 'awaiting_verification'
+                  ? 'Update reference'
+                  : 'Manual payment'}
+              </p>
+              <h2 className="mt-3 font-display text-headline-md text-on-surface">
+                {paymentTarget.status === 'awaiting_verification' ? 'Update' : 'Submit'} payment
+                for {formatPeso(paymentTarget.amount)}
+              </h2>
+            </div>
+            <div className="mt-3 rounded-xl border border-outline-variant bg-surface-container px-3.5 py-3 text-label-md leading-relaxed text-on-surface-variant">
+              <p className="font-semibold text-on-surface">
+                {paymentTarget.id} ·{' '}
+                {listingFor(paymentTarget.listingId)?.title ?? paymentTarget.listingId}
+              </p>
+              <p className="mt-0.5">
+                {boostPackageById(paymentTarget.packageId).name} ·{' '}
+                {boostPackageById(paymentTarget.packageId).days} days ·{' '}
+                {formatPeso(paymentTarget.amount)}
+              </p>
+            </div>
+            <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
+              Pay {formatPeso(paymentTarget.amount)} directly by GCash, bank transfer, or card,
+              then enter the reference from your receipt. A KSN admin confirms it before the boost
+              goes live.
+            </p>
+            {paymentTarget.status === 'awaiting_verification' &&
+              paymentTarget.paymentReference && (
+                <p className="mt-3 rounded-xl border border-outline-variant bg-surface-container px-3.5 py-3 text-label-md leading-relaxed text-on-surface-variant">
+                  Currently submitted:{' '}
+                  <span className="font-semibold text-on-surface">
+                    {paymentTarget.paymentReference}
+                  </span>
+                  {paymentTarget.submittedAt
+                    ? ` on ${formatDate(paymentTarget.submittedAt)}`
+                    : ''}
+                  . Submitting a new reference replaces it.
+                </p>
+              )}
+            <div className="mt-4">
+              <label className="mb-1.5 block text-label-md text-on-surface-variant" htmlFor="boost-payment-reference">
+                Payment reference
+              </label>
+              <input
+                aria-describedby={paymentError ? 'boost-payment-reference-error' : undefined}
+                autoComplete="off"
+                className="h-12 w-full rounded-xl border border-outline-variant bg-surface px-4 text-body-md text-on-surface outline-none transition-colors duration-150 ease-out focus:border-primary focus:ring-2 focus:ring-primary/20"
+                disabled={busy === 'payment'}
+                id="boost-payment-reference"
+                maxLength={64}
+                onChange={(event) => {
+                  setPaymentReference(event.target.value);
+                  if (paymentError) setPaymentError('');
+                }}
+                placeholder="e.g. GCash ref 9021 4432 7788"
+                type="text"
+                value={paymentReference}
+              />
+              <p className="mt-1.5 text-label-sm text-on-surface-variant">
+                Enter the reference shown on your GCash, bank, or card receipt (4–64 characters).
+              </p>
+              {paymentError && (
+                <p
+                  className="mt-1.5 rounded-xl border border-outline-variant bg-error-container px-3.5 py-2.5 text-label-md font-semibold text-on-error-container"
+                  id="boost-payment-reference-error"
+                  role="alert"
+                >
+                  {paymentError}
+                </p>
+              )}
+            </div>
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+              <Button disabled={busy === 'payment'} onClick={closePaymentDialog} variant="outline">
+                Cancel
+              </Button>
+              <Button disabled={busy === 'payment'} type="submit">
+                <CheckCircle2 className="size-3.5" strokeWidth={1.9} />
+                {busy === 'payment' ? 'Submitting...' : 'Submit reference'}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      <Modal
+        className="sm:max-w-md"
+        label="Cancel boost request"
+        onClose={() => setCancelTarget(null)}
+        open={Boolean(cancelTarget)}
+      >
+        {cancelTarget && (
+          <div className="p-6 sm:p-8">
+            <div className="pr-9">
+              <p className="eyebrow text-tertiary">Cancel request</p>
+              <h2 className="mt-3 font-display text-headline-md text-on-surface">
+                Cancel this payment request?
+              </h2>
+            </div>
+            <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
+              {listingFor(cancelTarget.listingId)?.title ?? cancelTarget.listingId} ·{' '}
+              {boostPackageById(cancelTarget.packageId).name} ·{' '}
+              {formatPeso(cancelTarget.amount)}. No boost will be started and the request is
+              closed. You can create a new request later.
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+              <Button disabled={busy !== null} onClick={() => setCancelTarget(null)} variant="outline">
+                Keep request
+              </Button>
+              <Button disabled={busy !== null} onClick={() => void handleCancel()} variant="clay">
+                {busy === 'cancel' ? 'Cancelling...' : 'Cancel request'}
               </Button>
             </div>
           </div>

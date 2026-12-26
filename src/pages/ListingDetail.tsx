@@ -169,7 +169,7 @@ export function ListingDetail() {
     {
       icon: ShieldAlert,
       label: 'Verification',
-      value: needsVerification ? 'Needs verification' : 'Not verified here',
+      value: needsVerification ? 'Needs verification' : 'Not independently verified',
     },
     {
       icon: FileText,
@@ -228,7 +228,7 @@ export function ListingDetail() {
                 {listing.propertyType}
               </span>
               <span className="rounded-full bg-primary-container/35 px-3 py-1.5 text-label-md font-bold text-primary ">
-                {needsVerification ? 'Seller-advertised · unverified' : 'Verification not shown'}
+                {needsVerification ? 'Seller-advertised · unverified' : 'Seller-advertised'}
               </span>
               {listing.featured && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-secondary/[0.1] px-3 py-1.5 text-label-md font-bold text-tertiary ">
@@ -515,14 +515,14 @@ export function ListingDetail() {
                   <p className="text-label-md leading-relaxed text-on-surface-variant ">
                     {needsVerification
                       ? 'Seller-advertised listing. Title, ownership and boundaries have not been independently verified — confirm everything before paying.'
-                      : 'This prototype does not review title documents. No buyer fees — the asking price is what you pay.'}
+                      : 'Seller-advertised listing. KSN does not review title documents — confirm everything before paying.'}
                   </p>
                 </div>
               </div>
 
               <div className="mt-4 flex items-center justify-center gap-2 text-label-md text-on-surface-variant ">
                 <Trees className="size-3.5" strokeWidth={1.8} />
-                <span>A prototype for Negros Island land seekers</span>
+                <span>Negros Island land marketplace</span>
               </div>
             </div>
           </aside>

@@ -401,7 +401,8 @@ export function ReservationCheckout({
                 type="checkbox"
               />
               <span>
-                I understand this is a prototype — no payment is processed.
+                I understand no payment is processed here — the reservation fee is arranged with
+                the listing&apos;s advisor.
               </span>
             </label>
           </div>
@@ -439,7 +440,8 @@ export function ReservationCheckout({
         </div>
 
         <p className="mt-3 text-center text-label-sm leading-relaxed text-on-surface-variant ">
-          Prototype only — your reservation is saved to your account and no payment is processed.
+          Your reservation is saved to your account and the parcel is held for 30 days. No payment
+          is processed here.
         </p>
       </form>
     </Modal>

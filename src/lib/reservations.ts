@@ -1,4 +1,5 @@
 import type { PaymentMethod, ReservationStatus } from '../types';
+import { supabase } from './supabase';
 
 export const RESERVATION_FEE = 50_000;
 
@@ -11,17 +12,17 @@ export const RESERVATION_STAGES = [
   {
     value: 'due-diligence',
     label: 'Documents & due diligence',
-    description: 'Title, survey plan, and tax declaration are checked (illustrative in this prototype).',
+    description: 'Title, survey plan, and tax declaration are verified with your advisor.',
   },
   {
     value: 'payments',
     label: 'Payments',
-    description: 'Down payment and balance are tracked here; no real payment is processed.',
+    description: 'Down payment and balance are confirmed with your advisor.',
   },
   {
     value: 'completed',
     label: 'Turnover',
-    description: 'Documents are signed and the lot is released to you (illustrative in this prototype).',
+    description: 'Documents are signed and the lot is turned over to you.',
   },
 ] as const satisfies ReadonlyArray<{
   value: Exclude<ReservationStatus, 'cancelled'>;
@@ -59,4 +60,20 @@ export function methodLabel(method: PaymentMethod) {
 
 export function holdUntil(reservedAt: string) {
   return new Date(new Date(reservedAt).getTime() + 30 * 24 * 60 * 60 * 1000);
+}
+
+export function reservationHoldDate(reservation: {
+  reservedAt: string;
+  holdExpiresAt?: string;
+}) {
+  return reservation.holdExpiresAt ?? holdUntil(reservation.reservedAt).toISOString();
+}
+
+/** Best-effort sweep so 30-day holds past expiry flip to cancelled before lists load. */
+export async function expireStaleReservations(): Promise<void> {
+  try {
+    await supabase.rpc('expire_stale_reservations');
+  } catch {
+    // Non-fatal: lists still load if the expiry sweep cannot run.
+  }
 }

@@ -10,7 +10,10 @@ import type {
   AgentVerificationDocId,
   AppNotification,
   AvatarTone,
+  BillingCycle,
   BillingInvoice,
+  BillingPlanId,
+  BoostRequest,
   ContactPreference,
   InquiryMessage,
   InquiryThread,
@@ -422,10 +425,10 @@ export type AgentVerificationRow = {
 
 export type AgentBillingRow = {
   agent_id: string;
-  plan_id: 'starter' | 'pro' | 'brokerage';
-  billing_cycle: 'monthly' | 'annual';
-  payment_kind: PaymentMethodKind;
-  payment_detail: string;
+  plan_id: BillingPlanId;
+  billing_cycle: BillingCycle;
+  payment_kind: PaymentMethodKind | null;
+  payment_detail: string | null;
   renewal_on: string;
   updated_at: string;
 };
@@ -438,6 +441,12 @@ export type AgentBillingInvoiceRow = {
   amount: number;
   status: BillingInvoice['status'];
   paid_at: string | null;
+  payment_reference: string | null;
+  submitted_at: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  plan_id: BillingPlanId | null;
+  billing_cycle: BillingCycle | null;
   created_at: string;
 };
 
@@ -449,8 +458,20 @@ export type AgentBoostRow = {
   started_at: string;
   expires_at: string;
   status: ListingBoost['status'];
-  impressions: number;
-  clicks: number;
+  created_at: string;
+};
+
+export type AgentBoostRequestRow = {
+  id: string;
+  agent_id: string;
+  listing_id: string;
+  package_id: BoostRequest['packageId'];
+  amount: number;
+  status: BoostRequest['status'];
+  payment_reference: string | null;
+  submitted_at: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
   created_at: string;
 };
 
@@ -498,6 +519,7 @@ export function toReservation(row: ReservationRow): Reservation {
     method: row.method,
     status: row.status,
     reservedAt: row.reserved_at,
+    holdExpiresAt: row.hold_expires_at ?? undefined,
     buyer: {
       name: row.contact_name,
       email: row.contact_email,
@@ -543,10 +565,16 @@ export function toBillingInvoice(row: AgentBillingInvoiceRow): BillingInvoice {
     description: row.description,
     amount: Number(row.amount),
     status: row.status,
+    submittedAt: row.submitted_at ?? undefined,
+    paymentReference: row.payment_reference ?? undefined,
+    planId: row.plan_id ?? undefined,
+    billingCycle: row.billing_cycle ?? undefined,
+    reviewedAt: row.reviewed_at ?? undefined,
   };
 }
 
-export function toPaymentMethod(row: AgentBillingRow): SavedPaymentMethod {
+export function toPaymentMethod(row: AgentBillingRow): SavedPaymentMethod | null {
+  if (!row.payment_kind || !row.payment_detail) return null;
   const lastFour = row.payment_detail.replace(/[^0-9A-Za-z]/g, '').slice(-4) || '0000';
   return {
     id: `pm-${row.payment_kind}-${lastFour}`,
@@ -564,8 +592,20 @@ export function toListingBoost(row: AgentBoostRow): ListingBoost {
     startedAt: row.started_at,
     expiresAt: row.expires_at,
     status: row.status,
-    impressions: Number(row.impressions),
-    clicks: Number(row.clicks),
+  };
+}
+
+export function toBoostRequest(row: AgentBoostRequestRow): BoostRequest {
+  return {
+    id: row.id,
+    listingId: row.listing_id,
+    packageId: row.package_id,
+    amount: Number(row.amount),
+    status: row.status,
+    paymentReference: row.payment_reference ?? undefined,
+    submittedAt: row.submitted_at ?? undefined,
+    reviewedAt: row.reviewed_at ?? undefined,
+    createdAt: row.created_at,
   };
 }
 

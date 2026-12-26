@@ -45,6 +45,7 @@ import {
 import { cn } from '../lib/utils';
 import { avatarPublicUrl } from '../lib/avatars';
 import { Button, buttonStyles } from '../components/Button';
+import { AdminSectionTabs } from '../components/AdminSectionTabs';
 import { textareaClass } from '../components/FormStyles';
 import { TopographicLines } from '../components/TopographicLines';
 import { UserAvatar } from '../components/UserAvatar';
@@ -843,6 +844,7 @@ export function AdminAgentApplications() {
             </span>
             <span aria-current="page">Admin review</span>
           </nav>
+          <AdminSectionTabs active="agents" />
 
           <div className="mt-0 flex flex-col gap-4 sm:mt-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-3xl">

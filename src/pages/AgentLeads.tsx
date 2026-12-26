@@ -9,7 +9,6 @@ import {
   MapPin,
   Phone,
   Sparkles,
-  UserPlus,
 } from 'lucide-react';
 import type { AvatarTone, Lead, LeadSource, LeadStatus, Listing } from '../types';
 import { useListings } from '../context/ListingsContext';
@@ -56,7 +55,7 @@ const iconActionClass =
 export function AgentLeads() {
   const { listings } = useListings();
   usePageTitle('Leads inbox');
-  const { leads, statusCounts, updateLeadStatus, simulateLead } = useLeads();
+  const { leads, statusCounts, updateLeadStatus } = useLeads();
   const { showToast } = useToast();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
@@ -99,20 +98,6 @@ export function AgentLeads() {
     }
   };
 
-  const handleSimulate = async () => {
-    if (busy) return;
-    setBusy('new');
-    try {
-      const lead = await simulateLead();
-      const listing = listingById.get(lead.listingId);
-      showToast(`New lead: ${lead.name}${listing ? ` · ${listing.title}` : ''}.`);
-    } catch (error) {
-      showToast(leadErrorMessage(error), 'info');
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const resetFilters = () => {
     setStatusFilter('all');
     setSourceFilter('all');
@@ -138,10 +123,6 @@ export function AgentLeads() {
             <Inbox className="size-3.5 text-primary " strokeWidth={1.9} />
             {statusCounts.new} new
           </span>
-          <Button disabled={busy !== null} onClick={() => void handleSimulate()} variant="outline">
-            <UserPlus className="size-3.5" strokeWidth={1.9} />
-            {busy === 'new' ? 'Adding lead...' : 'Simulate new lead'}
-          </Button>
         </div>
       </div>
 
@@ -237,8 +218,8 @@ export function AgentLeads() {
       </section>
 
       <p className="mt-6 max-w-2xl text-label-sm leading-relaxed text-on-surface-variant ">
-        Leads are saved to your account — direct leads added here, plus visit requests and offers
-        on your listings. Stage changes persist when you refresh.
+        Leads are saved to your account — stored leads, plus visit requests and offers on your
+        listings. Stage changes persist when you refresh.
       </p>
     </div>
   );

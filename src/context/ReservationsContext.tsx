@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { supabase } from '../lib/supabase';
 import { errorMessage, toReservation, type ReservationRow } from '../lib/db';
+import { expireStaleReservations } from '../lib/reservations';
 import type { PaymentMethod, Reservation } from '../types';
 import { useAuth } from './AuthContext';
 
@@ -20,8 +21,11 @@ interface NewReservationInput {
 
 interface ReservationsContextValue {
   reservations: Reservation[];
+  agentReservations: Reservation[];
   activeCount: number;
   loading: boolean;
+  loadError: boolean;
+  refresh: () => Promise<void>;
   createReservation: (input: NewReservationInput) => Promise<Reservation>;
   cancelReservation: (reference: string) => Promise<Reservation>;
   advanceReservation: (reference: string) => Promise<Reservation>;
@@ -32,11 +36,20 @@ const ReservationsContext = createContext<ReservationsContextValue | null>(null)
 
 export function reservationErrorMessage(error: unknown) {
   const message = errorMessage(error, '');
-  if (/RESERVATION_ALREADY_ACTIVE/.test(message)) {
+  if (/RESERVATION_ALREADY_ACTIVE/.test(message) || /RESERVATION_ACTIVE/.test(message)) {
     return 'This parcel already has an active reservation.';
   }
   if (/CANNOT_RESERVE_OWN_LISTING/.test(message)) {
     return 'You cannot reserve your own listing.';
+  }
+  if (/LISTING_RESERVED/.test(message)) {
+    return 'This parcel is currently reserved by another buyer.';
+  }
+  if (/LISTING_UNDER_OFFER/.test(message)) {
+    return 'This parcel is under an accepted offer from another buyer.';
+  }
+  if (/ADVISOR_ONLY/.test(message)) {
+    return 'Only the listing’s advisor can advance a reservation.';
   }
   if (/INVALID_STATE/.test(message)) {
     return 'This reservation can no longer be changed.';
@@ -52,6 +65,7 @@ export function reservationErrorMessage(error: unknown) {
 }
 
 async function fetchReservations(): Promise<Reservation[]> {
+  await expireStaleReservations();
   const { data, error } = await supabase
     .from('reservations')
     .select('*')
@@ -69,12 +83,15 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
   const userId = user?.id;
   const [allReservations, setAllReservations] = useState<Reservation[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       setAllReservations(await fetchReservations());
+      setLoadError(false);
     } catch {
       // Keep the last loaded reservations if a background refresh fails.
+      setLoadError(true);
     }
   }, []);
 
@@ -82,16 +99,24 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setAllReservations([]);
       setLoading(false);
+      setLoadError(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
+    setLoadError(false);
     fetchReservations()
       .then((next) => {
-        if (!cancelled) setAllReservations(next);
+        if (!cancelled) {
+          setAllReservations(next);
+          setLoadError(false);
+        }
       })
       .catch(() => {
-        if (!cancelled) setAllReservations([]);
+        if (!cancelled) {
+          setAllReservations([]);
+          setLoadError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -136,6 +161,10 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
     () => allReservations.filter((reservation) => reservation.buyerId === userId),
     [allReservations, userId],
   );
+  const agentReservations = useMemo(
+    () => allReservations.filter((reservation) => reservation.agentId === userId),
+    [allReservations, userId],
+  );
 
   const createReservation = useCallback(
     async (input: NewReservationInput) => {
@@ -167,6 +196,7 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
     [user, syncReservation],
   );
 
+  /** Agent-only: advances a reservation one stage (the listing's advisor). */
   const advanceReservation = useCallback(
     async (reference: string) => {
       if (!user) throw new Error('Please sign in to manage reservations.');
@@ -196,8 +226,11 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       reservations,
+      agentReservations,
       activeCount,
       loading,
+      loadError,
+      refresh,
       createReservation,
       cancelReservation,
       advanceReservation,
@@ -205,8 +238,11 @@ export function ReservationsProvider({ children }: { children: ReactNode }) {
     }),
     [
       reservations,
+      agentReservations,
       activeCount,
       loading,
+      loadError,
+      refresh,
       createReservation,
       cancelReservation,
       advanceReservation,

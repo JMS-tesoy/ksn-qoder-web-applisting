@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -12,10 +13,12 @@ import {
   errorMessage,
   toAgentVerification,
   toBillingInvoice,
+  toBoostRequest,
   toListingBoost,
   toPaymentMethod,
   type AgentBillingInvoiceRow,
   type AgentBillingRow,
+  type AgentBoostRequestRow,
   type AgentBoostRow,
   type AgentVerificationRow,
 } from '../lib/db';
@@ -27,6 +30,7 @@ import type {
   BillingInvoice,
   BillingPlanId,
   BoostPackageId,
+  BoostRequest,
   ListingBoost,
   PaymentMethodKind,
   SavedPaymentMethod,
@@ -39,20 +43,27 @@ interface AgentServicesContextValue {
   verification: AgentVerification;
   missingDocCount: number;
   loading: boolean;
+  refresh: () => Promise<void>;
   toggleDocument: (id: AgentVerificationDocId) => Promise<AgentVerification>;
   submitVerification: () => Promise<AgentVerification>;
   planId: BillingPlanId;
   cycle: BillingCycle;
   renewalDate: string;
   invoices: BillingInvoice[];
-  paymentMethod: SavedPaymentMethod;
+  paymentMethod: SavedPaymentMethod | null;
   changePlan: (planId: BillingPlanId, cycle?: BillingCycle) => Promise<void>;
   changeCycle: (cycle: BillingCycle) => Promise<void>;
-  payInvoice: (invoiceId: string) => Promise<BillingInvoice>;
-  updatePaymentMethod: (kind: PaymentMethodKind, reference: string) => Promise<SavedPaymentMethod>;
+  submitInvoicePayment: (invoiceId: string, reference: string) => Promise<BillingInvoice>;
+  updatePaymentMethod: (
+    kind: PaymentMethodKind,
+    reference: string,
+  ) => Promise<SavedPaymentMethod | null>;
   boosts: ListingBoost[];
+  boostRequests: BoostRequest[];
   activeBoostCount: number;
-  startBoost: (listingId: string, packageId: BoostPackageId) => Promise<ListingBoost>;
+  requestBoost: (listingId: string, packageId: BoostPackageId) => Promise<BoostRequest>;
+  submitBoostPayment: (requestId: string, reference: string) => Promise<BoostRequest>;
+  cancelBoostRequest: (requestId: string) => Promise<BoostRequest>;
   endBoost: (boostId: string) => Promise<ListingBoost>;
   isListingBoosted: (listingId: string) => boolean;
 }
@@ -65,7 +76,7 @@ export function agentServicesErrorMessage(error: unknown) {
   if (/AGENT_ACCESS_REQUIRED/.test(message)) {
     return 'Only active KSN advisors have a services workspace.';
   }
-  if (/ADMIN_REQUIRED/.test(message)) return 'Only KSN admins can review verification.';
+  if (/ADMIN_REQUIRED/.test(message)) return 'Only KSN admins can review this.';
   if (/VERIFICATION_LOCKED/.test(message)) {
     return 'Your verification is locked while it is under review.';
   }
@@ -80,10 +91,14 @@ export function agentServicesErrorMessage(error: unknown) {
   if (/INVALID_REFERENCE/.test(message)) {
     return 'Enter a payment reference between 4 and 64 characters.';
   }
+  if (/INVALID_RESPONSE/.test(message)) return 'Choose whether to approve or reject.';
   if (/INVOICE_NOT_FOUND/.test(message)) return 'We could not find that invoice.';
   if (/INVALID_PACKAGE/.test(message)) return 'Choose a valid boost package.';
   if (/BOOST_ALREADY_ACTIVE/.test(message)) return 'This listing already has an active boost.';
-  if (/BOOST_NOT_FOUND/.test(message)) return 'We could not find that boost.';
+  if (/BOOST_REQUEST_OPEN/.test(message)) {
+    return 'This listing already has a payment request awaiting confirmation. Complete or cancel it first.';
+  }
+  if (/BOOST_NOT_FOUND/.test(message)) return 'We could not find that boost request.';
   if (/LISTING_NOT_FOUND/.test(message)) return 'Choose one of your live listings to boost.';
   return message || 'Something went wrong with agent services. Please try again.';
 }
@@ -99,8 +114,8 @@ function defaultVerification(): AgentVerification {
   };
 }
 
-function defaultPaymentMethod(): SavedPaymentMethod {
-  return { id: 'pm-gcash-0142', kind: 'gcash', label: 'GCash', detail: '•••• 0142' };
+function defaultPaymentMethod(): SavedPaymentMethod | null {
+  return null;
 }
 
 export function AgentServicesProvider({ children }: { children: ReactNode }) {
@@ -108,72 +123,107 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
   const isAgent = hasActiveAgentAccess(user);
   const userId = user?.id;
   const [verification, setVerification] = useState<AgentVerification>(defaultVerification);
-  const [planId, setPlanId] = useState<BillingPlanId>('pro');
+  const [planId, setPlanId] = useState<BillingPlanId>('starter');
   const [cycle, setCycle] = useState<BillingCycle>('monthly');
   const [renewalDate, setRenewalDate] = useState<string>(defaultRenewalDate);
   const [invoices, setInvoices] = useState<BillingInvoice[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState<SavedPaymentMethod>(defaultPaymentMethod);
+  const [paymentMethod, setPaymentMethod] = useState<SavedPaymentMethod | null>(null);
   const [boosts, setBoosts] = useState<ListingBoost[]>([]);
+  const [boostRequests, setBoostRequests] = useState<BoostRequest[]>([]);
   const [loading, setLoading] = useState(false);
+  const loadSeq = useRef(0);
+
+  const resetServices = useCallback(() => {
+    setVerification(defaultVerification());
+    setPlanId('starter');
+    setCycle('monthly');
+    setRenewalDate(defaultRenewalDate());
+    setInvoices([]);
+    setPaymentMethod(defaultPaymentMethod());
+    setBoosts([]);
+    setBoostRequests([]);
+    setLoading(false);
+  }, []);
+
+  const loadServices = useCallback(
+    async (showLoading = true) => {
+      if (!userId || !isAgent) return;
+      const seq = ++loadSeq.current;
+      if (showLoading) setLoading(true);
+      try {
+        const ensured = await supabase.rpc('ensure_agent_services');
+        if (ensured.error || loadSeq.current !== seq) {
+          if (loadSeq.current === seq) setLoading(false);
+          return;
+        }
+        const [verificationRes, billingRes, invoicesRes, boostsRes, requestsRes] = await Promise.all([
+          supabase.from('agent_verifications').select('*').maybeSingle(),
+          supabase.from('agent_billing').select('*').maybeSingle(),
+          supabase
+            .from('agent_billing_invoices')
+            .select('*')
+            .order('issued_at', { ascending: false }),
+          supabase.from('agent_boosts').select('*').order('started_at', { ascending: false }),
+          supabase
+            .from('agent_boost_requests')
+            .select('*')
+            .order('created_at', { ascending: false }),
+        ]);
+        if (loadSeq.current !== seq) return;
+        if (!verificationRes.error && verificationRes.data) {
+          setVerification(toAgentVerification(verificationRes.data as AgentVerificationRow));
+        }
+        if (!billingRes.error && billingRes.data) {
+          const billing = billingRes.data as AgentBillingRow;
+          setPlanId(billing.plan_id);
+          setCycle(billing.billing_cycle);
+          setRenewalDate(billing.renewal_on);
+          setPaymentMethod(toPaymentMethod(billing));
+        }
+        if (!invoicesRes.error) {
+          setInvoices(
+            ((invoicesRes.data ?? []) as AgentBillingInvoiceRow[]).map(toBillingInvoice),
+          );
+        }
+        if (!boostsRes.error) {
+          setBoosts(((boostsRes.data ?? []) as AgentBoostRow[]).map(toListingBoost));
+        }
+        if (!requestsRes.error) {
+          setBoostRequests(
+            ((requestsRes.data ?? []) as AgentBoostRequestRow[]).map(toBoostRequest),
+          );
+        }
+        setLoading(false);
+      } catch {
+        if (loadSeq.current === seq) setLoading(false);
+      }
+    },
+    [userId, isAgent],
+  );
 
   useEffect(() => {
     if (!userId || !isAgent) {
-      setVerification(defaultVerification());
-      setPlanId('pro');
-      setCycle('monthly');
-      setRenewalDate(defaultRenewalDate());
-      setInvoices([]);
-      setPaymentMethod(defaultPaymentMethod());
-      setBoosts([]);
-      setLoading(false);
+      loadSeq.current += 1;
+      resetServices();
       return;
     }
-    let cancelled = false;
-    setLoading(true);
-    (async () => {
-      const ensured = await supabase.rpc('ensure_agent_services');
-      if (ensured.error && !cancelled) {
-        setLoading(false);
-        return;
-      }
-      const [verificationRes, billingRes, invoicesRes, boostsRes] = await Promise.all([
-        supabase.from('agent_verifications').select('*').maybeSingle(),
-        supabase.from('agent_billing').select('*').maybeSingle(),
-        supabase
-          .from('agent_billing_invoices')
-          .select('*')
-          .order('issued_at', { ascending: false }),
-        supabase.from('agent_boosts').select('*').order('started_at', { ascending: false }),
-      ]);
-      if (cancelled) return;
-      if (!verificationRes.error && verificationRes.data) {
-        setVerification(toAgentVerification(verificationRes.data as AgentVerificationRow));
-      }
-      if (!billingRes.error && billingRes.data) {
-        const billing = billingRes.data as AgentBillingRow;
-        setPlanId(billing.plan_id);
-        setCycle(billing.billing_cycle);
-        setRenewalDate(billing.renewal_on);
-        setPaymentMethod(toPaymentMethod(billing));
-      }
-      if (!invoicesRes.error) {
-        setInvoices(
-          ((invoicesRes.data ?? []) as AgentBillingInvoiceRow[]).map(toBillingInvoice),
-        );
-      }
-      if (!boostsRes.error) {
-        setBoosts(
-          ((boostsRes.data ?? []) as AgentBoostRow[]).map(toListingBoost),
-        );
-      }
-      setLoading(false);
-    })().catch(() => {
-      if (!cancelled) setLoading(false);
-    });
-    return () => {
-      cancelled = true;
+    void loadServices(true);
+  }, [userId, isAgent, resetServices, loadServices]);
+
+  useEffect(() => {
+    if (!userId || !isAgent) return;
+    const onFocus = () => {
+      void loadServices(false);
     };
-  }, [userId, isAgent]);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [userId, isAgent, loadServices]);
+
+  const refresh = useCallback(async () => {
+    await loadServices(false);
+  }, [loadServices]);
 
   const missingDocCount = useMemo(
     () => VERIFICATION_DOCS.filter((doc) => !verification.documents[doc.id]).length,
@@ -216,8 +266,11 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
     [changePlan, planId],
   );
 
-  const payInvoice = useCallback(async (invoiceId: string) => {
-    const { data, error } = await supabase.rpc('pay_invoice', { p_invoice_id: invoiceId });
+  const submitInvoicePayment = useCallback(async (invoiceId: string, reference: string) => {
+    const { data, error } = await supabase.rpc('submit_invoice_payment', {
+      p_invoice_id: invoiceId,
+      p_reference: reference,
+    });
     if (error) throw new Error(agentServicesErrorMessage(error));
     const invoice = toBillingInvoice(data as AgentBillingInvoiceRow);
     setInvoices((current) =>
@@ -244,15 +297,43 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const startBoost = useCallback(async (listingId: string, packageId: BoostPackageId) => {
-    const { data, error } = await supabase.rpc('start_boost', {
+  const requestBoost = useCallback(async (listingId: string, packageId: BoostPackageId) => {
+    const { data, error } = await supabase.rpc('request_boost', {
       p_listing_id: listingId,
       p_package: packageId,
     });
     if (error) throw new Error(agentServicesErrorMessage(error));
-    const boost = toListingBoost(data as AgentBoostRow);
-    setBoosts((current) => [boost, ...current.filter((item) => item.id !== boost.id)]);
-    return boost;
+    const request = toBoostRequest(data as AgentBoostRequestRow);
+    setBoostRequests((current) => [
+      request,
+      ...current.filter((item) => item.id !== request.id),
+    ]);
+    return request;
+  }, []);
+
+  const submitBoostPayment = useCallback(async (requestId: string, reference: string) => {
+    const { data, error } = await supabase.rpc('submit_boost_payment', {
+      p_request_id: requestId,
+      p_reference: reference,
+    });
+    if (error) throw new Error(agentServicesErrorMessage(error));
+    const request = toBoostRequest(data as AgentBoostRequestRow);
+    setBoostRequests((current) =>
+      current.map((item) => (item.id === request.id ? request : item)),
+    );
+    return request;
+  }, []);
+
+  const cancelBoostRequest = useCallback(async (requestId: string) => {
+    const { data, error } = await supabase.rpc('cancel_boost_request', {
+      p_request_id: requestId,
+    });
+    if (error) throw new Error(agentServicesErrorMessage(error));
+    const request = toBoostRequest(data as AgentBoostRequestRow);
+    setBoostRequests((current) =>
+      current.map((item) => (item.id === request.id ? request : item)),
+    );
+    return request;
   }, []);
 
   const endBoost = useCallback(async (boostId: string) => {
@@ -287,6 +368,7 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
       verification,
       missingDocCount,
       loading,
+      refresh,
       toggleDocument,
       submitVerification,
       planId,
@@ -296,11 +378,14 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
       paymentMethod,
       changePlan,
       changeCycle,
-      payInvoice,
+      submitInvoicePayment,
       updatePaymentMethod,
       boosts,
+      boostRequests,
       activeBoostCount,
-      startBoost,
+      requestBoost,
+      submitBoostPayment,
+      cancelBoostRequest,
       endBoost,
       isListingBoosted,
     }),
@@ -308,6 +393,7 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
       verification,
       missingDocCount,
       loading,
+      refresh,
       toggleDocument,
       submitVerification,
       planId,
@@ -317,11 +403,14 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
       paymentMethod,
       changePlan,
       changeCycle,
-      payInvoice,
+      submitInvoicePayment,
       updatePaymentMethod,
       boosts,
+      boostRequests,
       activeBoostCount,
-      startBoost,
+      requestBoost,
+      submitBoostPayment,
+      cancelBoostRequest,
       endBoost,
       isListingBoosted,
     ],

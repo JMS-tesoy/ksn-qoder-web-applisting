@@ -10,16 +10,15 @@ import {
   Phone,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   CreditCard,
   X,
 } from 'lucide-react';
 import { useListings } from '../context/ListingsContext';
 import {
   downPayment,
-  holdUntil,
   methodLabel,
   RESERVATION_STAGES,
+  reservationHoldDate,
   stageIndex,
 } from '../lib/reservations';
 import { cn, formatArea, formatDate, formatPeso, listingLocation } from '../lib/utils';
@@ -39,22 +38,21 @@ const METHOD_ICONS = {
 } as const;
 
 const DOCUMENTS = [
-  { label: 'Reservation agreement', note: 'Illustrative — signed and countersigned in a real sale', from: 0 },
-  { label: 'Certificate of title', note: 'Illustrative — registry copy would be checked', from: 1 },
-  { label: 'Approved survey plan', note: 'Illustrative — boundaries would be checked', from: 1 },
-  { label: 'Tax declaration', note: 'Illustrative — assessor records would be updated', from: 2 },
-  { label: 'Deed of sale draft', note: 'Illustrative — for your review in a real sale', from: 2 },
-  { label: 'Notarized deed & transfer', note: 'Illustrative — signed at turnover in a real sale', from: 3 },
+  { label: 'Reservation agreement', note: 'Prepared and countersigned with your advisor', from: 0 },
+  { label: 'Certificate of title', note: 'Registry copy checked during due diligence', from: 1 },
+  { label: 'Approved survey plan', note: 'Boundaries verified during due diligence', from: 1 },
+  { label: 'Tax declaration', note: 'Assessor records updated for transfer', from: 2 },
+  { label: 'Deed of sale draft', note: 'Shared with you for review before closing', from: 2 },
+  { label: 'Notarized deed & transfer', note: 'Signed at turnover', from: 3 },
 ];
 
 export function ReservationDetail() {
   const { listings } = useListings();
   const { reference } = useParams();
-  const { reservationByReference, advanceReservation, cancelReservation, loading } =
-    useReservations();
+  const { reservationByReference, cancelReservation, loading } = useReservations();
   const { showToast } = useToast();
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [busy, setBusy] = useState<'advance' | 'cancel' | null>(null);
+  const [busy, setBusy] = useState<'cancel' | null>(null);
 
   const reservation = reference ? reservationByReference(reference) : undefined;
   const listing = reservation
@@ -95,7 +93,7 @@ export function ReservationDetail() {
 
   const down = listing.price === null ? null : downPayment(listing.price);
   const balance = listing.price === null || down === null ? null : listing.price - down;
-  const holdDate = formatDate(holdUntil(reservation.reservedAt).toISOString().slice(0, 10));
+  const holdDate = formatDate(reservationHoldDate(reservation).slice(0, 10));
   const MethodIcon = METHOD_ICONS[reservation.method];
 
   const stageState = (index: number): 'done' | 'current' | 'pending' | 'released' => {
@@ -108,28 +106,13 @@ export function ReservationDetail() {
 
   const documentDone = (from: number) => !cancelled && currentIndex >= from;
 
-  const handleAdvance = async () => {
-    if (busy) return;
-    setBusy('advance');
-    try {
-      const advanced = await advanceReservation(reservation.reference);
-      const label =
-        RESERVATION_STAGES.find((stage) => stage.value === advanced.status)?.label ?? 'next stage';
-      showToast(`Tracker updated — now at ${label}.`);
-    } catch (error) {
-      showToast(reservationErrorMessage(error), 'info');
-    } finally {
-      setBusy(null);
-    }
-  };
-
   const handleCancel = async () => {
     if (busy) return;
     setBusy('cancel');
     try {
       await cancelReservation(reservation.reference);
       setCancelOpen(false);
-      showToast('Reservation released. No real refund is processed.', 'info');
+      showToast('Reservation released. The parcel is back on the market.', 'info');
     } catch (error) {
       showToast(reservationErrorMessage(error), 'info');
     } finally {
@@ -178,8 +161,7 @@ export function ReservationDetail() {
                   This reservation was released.
                 </p>
                 <p className="mt-0.5 text-label-md leading-relaxed text-on-surface-variant ">
-                  The parcel is back on the market. No real payment was processed, so no refund is
-                  needed in this prototype.
+                  The parcel is back on the market. Your advisor has been notified in KSN.
                 </p>
               </div>
             </div>
@@ -323,7 +305,7 @@ export function ReservationDetail() {
                 </li>
               </ul>
               <p className="mt-4 border-t border-outline-variant pt-3 text-label-sm leading-relaxed text-on-surface-variant ">
-                Simplified illustrative schedule — no real payments are processed.
+                Your advisor confirms each payment stage as the reservation progresses.
               </p>
             </section>
 
@@ -332,8 +314,7 @@ export function ReservationDetail() {
                 Documents
               </h2>
               <p className="mt-1 text-label-sm leading-relaxed text-on-surface-variant ">
-                Illustrative checklist — no documents are prepared, signed, or verified in this
-                prototype.
+                Documents are prepared and tracked with your advisor alongside each stage.
               </p>
               <ul className="mt-3 space-y-2.5">
                 {DOCUMENTS.map((document) => {
@@ -462,30 +443,19 @@ export function ReservationDetail() {
                     <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
                   </Link>
                   {!closed && (
-                    <>
-                      <Button
-                        className="w-full"
-                        disabled={busy !== null}
-                        onClick={() => void handleAdvance()}
-                        variant="ghost"
-                      >
-                        <Sparkles className="size-3.5" strokeWidth={1.9} />
-                        {busy === 'advance' ? 'Updating...' : 'Simulate advisor update'}
-                      </Button>
-                      <Button
-                        className="w-full border-secondary/40 text-tertiary hover:bg-tertiary hover:text-on-tertiary "
-                        disabled={busy !== null}
-                        onClick={() => setCancelOpen(true)}
-                        variant="outline"
-                      >
-                        Cancel reservation
-                      </Button>
-                    </>
+                    <Button
+                      className="w-full border-secondary/40 text-tertiary hover:bg-tertiary hover:text-on-tertiary "
+                      disabled={busy !== null}
+                      onClick={() => setCancelOpen(true)}
+                      variant="outline"
+                    >
+                      Cancel reservation
+                    </Button>
                   )}
                 </div>
 
                 <p className="mt-3 text-center text-label-sm leading-relaxed text-on-surface-variant ">
-                  Prototype only — deadlines and documents are illustrative.
+                  Stage updates are made by your listing&apos;s advisor and appear here in real time.
                 </p>
               </div>
             </div>
@@ -505,8 +475,8 @@ export function ReservationDetail() {
             Cancel reservation?
           </h2>
           <p className="mt-2.5 text-body-md leading-relaxed text-on-surface-variant ">
-            {listing.title} will return to the public listings. No real payment was processed,
-            so no refund is needed in this prototype.
+            {listing.title} will return to the public listings and your advisor will be notified
+            in KSN.
           </p>
           <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
             <Button onClick={() => setCancelOpen(false)} type="button" variant="outline">

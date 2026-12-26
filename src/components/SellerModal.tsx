@@ -1,7 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, CalendarCheck2, Check, ChevronDown, MapPin, ShieldCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck2,
+  Check,
+  ChevronDown,
+  LoaderCircle,
+  MapPin,
+  ShieldCheck,
+  ShieldAlert,
+} from 'lucide-react';
 import { CITY_LIST, PROPERTY_TYPES } from '../lib/filters';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { submitSellerRequest } from '../lib/sellerRequests';
 import { Button } from './Button';
 import { fieldClass, labelClass } from './FormStyles';
 import { Modal } from './Modal';
@@ -12,19 +23,49 @@ interface SellerModalProps {
 }
 
 export function SellerModal({ open, onClose }: SellerModalProps) {
+  const { user } = useAuth();
   const { showToast } = useToast();
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [city, setCity] = useState('');
+  const [landType, setLandType] = useState('');
+  const [area, setArea] = useState('');
+  const [notes, setNotes] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (open) setSubmitted(false);
-  }, [open]);
+    if (!open) return;
+    setSubmitted(false);
+    setError('');
+    setBusy(false);
+    setName(user?.name ?? '');
+    setPhone(user?.phone ?? '');
+    setCity('');
+    setLandType('');
+    setArea('');
+    setNotes('');
+  }, [open, user]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
-    showToast('Demo request preview saved in this session. Nothing was sent.');
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await submitSellerRequest({ name, phone, city, landType, area, notes });
+      setSubmitted(true);
+      showToast('Valuation request sent. A KSN advisor will follow up.');
+    } catch (failure) {
+      setError(
+        failure instanceof Error
+          ? failure.message
+          : 'Unable to send your request. Please try again.',
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -36,13 +77,13 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
               <div className="mx-auto grid size-16 place-items-center rounded-full bg-primary-container text-primary ">
                 <CalendarCheck2 className="size-7" strokeWidth={1.6} />
               </div>
-              <p className="eyebrow mt-6 flex justify-center text-center text-on-surface-variant ">Demo preview — not sent</p>
+              <p className="eyebrow mt-6 flex justify-center text-center text-on-surface-variant ">Request sent</p>
               <h2 className="mx-auto mt-3 max-w-md font-display text-headline-lg   text-on-surface ">
-                Your land is on our radar{name ? `, ${name.split(' ')[0]}` : ''}.
+                Thank you{name ? `, ${name.trim().split(' ')[0]}` : ''}.
               </h2>
               <p className="mx-auto mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
-                This is a prototype preview of a valuation request. Nothing was sent and no advisor
-                will contact you — in the full service a local advisor would arrange a walk-through.
+                Your valuation request was sent to the KSN team. A local advisor will follow up
+                using the mobile number you provided.
               </p>
               <div className="mx-auto mt-6 flex max-w-sm items-center gap-3 rounded-2xl bg-surface-container p-4 text-left ">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-low text-primary ">
@@ -51,7 +92,7 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                 <div>
                   <p className="text-xs font-semibold text-on-surface ">{city || 'Negros Island'}</p>
                   <p className="mt-0.5 text-body-md text-on-surface-variant ">
-                    Illustrative title &amp; boundary pre-check (not performed)
+                    {landType || 'Land'} · {area || 'Area to confirm'}
                   </p>
                 </div>
               </div>
@@ -68,8 +109,8 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                   List your land with KSN.
                 </h2>
                 <p className="mt-3 max-w-md text-body-md leading-relaxed text-on-surface-variant ">
-                  Preview how a listing request would work. In the full service, KSN would handle
-                  the title check, photography, and the search for the right buyer.
+                  Tell us about your land and a local KSN advisor will follow up to discuss
+                  valuation, documents, and listing it with KSN.
                 </p>
               </div>
 
@@ -96,6 +137,7 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                     <input
                       className={fieldClass}
                       id="seller-name"
+                      maxLength={120}
                       onChange={(event) => setName(event.target.value)}
                       placeholder="Juan dela Cruz"
                       required
@@ -110,9 +152,13 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                     <input
                       className={fieldClass}
                       id="seller-phone"
+                      maxLength={24}
+                      minLength={7}
+                      onChange={(event) => setPhone(event.target.value)}
                       placeholder="+63 917 000 0000"
                       required
                       type="tel"
+                      value={phone}
                     />
                   </div>
                 </div>
@@ -145,7 +191,13 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                       Land type
                     </label>
                     <div className="relative">
-                      <select className={`${fieldClass} appearance-none pr-10`} defaultValue="" id="seller-type" required>
+                      <select
+                        className={`${fieldClass} appearance-none pr-10`}
+                        id="seller-type"
+                        onChange={(event) => setLandType(event.target.value)}
+                        required
+                        value={landType}
+                      >
                         <option disabled value="">
                           Select a type
                         </option>
@@ -165,7 +217,16 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                     <label className={labelClass} htmlFor="seller-area">
                       Approx. area
                     </label>
-                    <input className={fieldClass} id="seller-area" placeholder="e.g. 1,200 m²" required type="text" />
+                    <input
+                      className={fieldClass}
+                      id="seller-area"
+                      maxLength={60}
+                      onChange={(event) => setArea(event.target.value)}
+                      placeholder="e.g. 1,200 m²"
+                      required
+                      type="text"
+                      value={area}
+                    />
                   </div>
                   <div>
                     <label className={labelClass} htmlFor="seller-notes">
@@ -174,21 +235,42 @@ export function SellerModal({ open, onClose }: SellerModalProps) {
                     <input
                       className={fieldClass}
                       id="seller-notes"
+                      maxLength={500}
+                      onChange={(event) => setNotes(event.target.value)}
                       placeholder="Title status, access, or your plans"
                       type="text"
+                      value={notes}
                     />
                   </div>
                 </div>
 
-                <Button className="mt-1 w-full" size="lg" type="submit">
-                  Request a free valuation
-                  <ArrowRight className="size-4" strokeWidth={1.8} />
+                {error && (
+                  <p
+                    className="flex items-start gap-2 rounded-xl border border-error/30 bg-error-container px-3.5 py-2.5 text-label-md leading-relaxed text-on-error-container"
+                    role="alert"
+                  >
+                    <ShieldAlert className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.9} />
+                    {error}
+                  </p>
+                )}
+
+                <Button className="mt-1 w-full" disabled={busy} size="lg" type="submit">
+                  {busy ? (
+                    <>
+                      <LoaderCircle className="size-4 animate-spin" strokeWidth={1.8} />
+                      Sending request…
+                    </>
+                  ) : (
+                    <>
+                      Request a free valuation
+                      <ArrowRight className="size-4" strokeWidth={1.8} />
+                    </>
+                  )}
                 </Button>
 
                 <p className="flex items-center justify-center gap-1.5 text-center text-label-md leading-relaxed text-on-surface-variant ">
                   <ShieldCheck className="size-3" />
-                  Prototype only — this form stays in this browser tab. Nothing is sent and no
-                  advisor will follow up.
+                  We only use these details to follow up on your land request.
                 </p>
               </form>
             </>

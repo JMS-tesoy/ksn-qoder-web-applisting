@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { supabase } from '../lib/supabase';
 import { errorMessage, toOffer, type OfferEventRow, type OfferRow } from '../lib/db';
+import { expireStaleReservations } from '../lib/reservations';
 import type { Offer, OfferTerms } from '../types';
 import { useAuth } from './AuthContext';
 
@@ -20,14 +21,27 @@ interface NewOfferInput {
   buyer: { name: string; email: string; phone: string };
 }
 
+export type AgentOfferAction = 'accept' | 'counter' | 'decline';
+
+export interface AgentOfferResponseOptions {
+  counterAmount?: number;
+  note?: string;
+}
+
 interface OffersContextValue {
   offers: Offer[];
   agentOffers: Offer[];
   activeCount: number;
   loading: boolean;
+  loadError: boolean;
+  refresh: () => Promise<void>;
   createOffer: (input: NewOfferInput) => Promise<Offer>;
   withdrawOffer: (reference: string) => Promise<Offer>;
-  simulateAdvisorReview: (reference: string) => Promise<Offer>;
+  agentRespondToOffer: (
+    reference: string,
+    action: AgentOfferAction,
+    options?: AgentOfferResponseOptions,
+  ) => Promise<Offer>;
   respondToCounter: (reference: string, accept: boolean) => Promise<Offer>;
   offerByReference: (reference: string) => Offer | undefined;
   activeOfferForListing: (listingId: string) => Offer | undefined;
@@ -44,7 +58,7 @@ export function offerErrorMessage(error: unknown) {
   if (/CANNOT_OFFER_OWN_LISTING/.test(message)) return 'You cannot make an offer on your own listing.';
   if (/INVALID_AMOUNT/.test(message)) return 'Enter an offer of at least ₱100,000.';
   if (/INVALID_TERMS/.test(message)) return 'Choose how you plan to pay.';
-  if (/INVALID_MESSAGE/.test(message)) return 'Keep your note to the seller under 400 characters.';
+  if (/INVALID_MESSAGE/.test(message)) return 'Keep your note under 400 characters.';
   if (/INVALID_NAME/.test(message)) return 'Enter the name for this offer.';
   if (/INVALID_EMAIL/.test(message)) return 'Enter a valid email address.';
   if (/INVALID_PHONE/.test(message)) return 'Enter a valid phone number.';
@@ -56,6 +70,23 @@ export function offerErrorMessage(error: unknown) {
   }
   if (/INVALID_RESPONSE/.test(message)) return 'Choose whether to accept or decline the counteroffer.';
   if (/LISTING_NOT_FOUND/.test(message)) return 'This listing is no longer available.';
+  if (/LISTING_RESERVED/.test(message)) {
+    return 'This parcel is currently reserved by another buyer.';
+  }
+  if (/LISTING_UNDER_OFFER/.test(message)) {
+    return 'This parcel is under an accepted offer.';
+  }
+  if (/AGENT_ACCESS_REQUIRED/.test(message)) {
+    return 'Only active KSN advisors can respond to offers.';
+  }
+  if (/INVALID_ACTION/.test(message)) return 'Choose accept, counter, or decline.';
+  if (/INVALID_COUNTER/.test(message)) {
+    return 'Enter a counter of at least ₱100,000, no less than the buyer’s offer, and no more than 120% of the asking price.';
+  }
+  if (/RESERVATION_ACTIVE/.test(message)) {
+    return 'This listing has an active reservation from another buyer. Resolve it before accepting or releasing this offer.';
+  }
+  if (/INVALID_STATE/.test(message)) return 'This offer can no longer be changed.';
   if (/UNAUTHENTICATED/.test(message)) return 'Please sign in to manage offers.';
   return message || 'Something went wrong with your offer. Please try again.';
 }
@@ -63,6 +94,7 @@ export function offerErrorMessage(error: unknown) {
 type OfferWithEventsRow = OfferRow & { offer_events: OfferEventRow[] };
 
 async function fetchOffers(): Promise<Offer[]> {
+  await expireStaleReservations();
   const { data, error } = await supabase
     .from('offers')
     .select('*, offer_events(*)')
@@ -94,13 +126,16 @@ export function OffersProvider({ children }: { children: ReactNode }) {
   const userId = user?.id;
   const [allOffers, setAllOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       const next = await fetchOffers();
       setAllOffers(next);
+      setLoadError(false);
     } catch {
       // Keep the last loaded offers if a background refresh fails.
+      setLoadError(true);
     }
   }, []);
 
@@ -108,16 +143,24 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     if (!user) {
       setAllOffers([]);
       setLoading(false);
+      setLoadError(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
+    setLoadError(false);
     fetchOffers()
       .then((next) => {
-        if (!cancelled) setAllOffers(next);
+        if (!cancelled) {
+          setAllOffers(next);
+          setLoadError(false);
+        }
       })
       .catch(() => {
-        if (!cancelled) setAllOffers([]);
+        if (!cancelled) {
+          setAllOffers([]);
+          setLoadError(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -205,13 +248,22 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     [user, syncOffer],
   );
 
-  const simulateAdvisorReview = useCallback(
-    async (reference: string) => {
+  const agentRespondToOffer = useCallback(
+    async (
+      reference: string,
+      action: AgentOfferAction,
+      options?: AgentOfferResponseOptions,
+    ) => {
       if (!user) throw new Error('Please sign in to manage offers.');
-      const { data, error } = await supabase.rpc('simulate_offer_review', {
+      const note = options?.note?.trim();
+      const { data, error } = await supabase.rpc('agent_respond_to_offer', {
         p_reference: reference,
+        p_action: action,
+        p_counter_amount: action === 'counter' ? (options?.counterAmount ?? null) : null,
+        p_note: note ? note : null,
       });
       if (error) throw new Error(offerErrorMessage(error));
+      notifyNotificationsChanged();
       return syncOffer(data as OfferRow);
     },
     [user, syncOffer],
@@ -259,9 +311,11 @@ export function OffersProvider({ children }: { children: ReactNode }) {
       agentOffers,
       activeCount,
       loading,
+      loadError,
+      refresh,
       createOffer,
       withdrawOffer,
-      simulateAdvisorReview,
+      agentRespondToOffer,
       respondToCounter,
       offerByReference,
       activeOfferForListing,
@@ -271,9 +325,11 @@ export function OffersProvider({ children }: { children: ReactNode }) {
       agentOffers,
       activeCount,
       loading,
+      loadError,
+      refresh,
       createOffer,
       withdrawOffer,
-      simulateAdvisorReview,
+      agentRespondToOffer,
       respondToCounter,
       offerByReference,
       activeOfferForListing,

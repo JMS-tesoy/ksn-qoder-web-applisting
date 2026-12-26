@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -20,7 +19,7 @@ import { LEAD_STATUS_ORDER } from '../lib/leads';
 import { offerTermsLabel } from '../lib/offers';
 import { formatPeso } from '../lib/utils';
 import { formatViewingDate } from '../lib/schedule';
-import type { Lead, LeadSource, LeadStatus, Offer, Viewing } from '../types';
+import type { Lead, LeadStatus, Offer, Viewing } from '../types';
 import { useAuth } from './AuthContext';
 import { useOffers } from './OffersContext';
 import { useViewings } from './ViewingsContext';
@@ -31,7 +30,6 @@ interface LeadsContextValue {
   newCount: number;
   loading: boolean;
   updateLeadStatus: (id: string, status: LeadStatus) => Promise<void>;
-  simulateLead: () => Promise<Lead>;
 }
 
 const LeadsContext = createContext<LeadsContextValue | null>(null);
@@ -55,29 +53,6 @@ export function leadErrorMessage(error: unknown) {
   if (/LISTING_NOT_FOUND/.test(message)) return 'That listing is not one of yours.';
   return message || 'Something went wrong with that lead. Please try again.';
 }
-
-const SAMPLE_LEADS: Array<{ name: string; source: LeadSource; note: string }> = [
-  {
-    name: 'Paolo Benitez',
-    source: 'direct',
-    note: 'Asked for the survey plan and a weekend walk-through.',
-  },
-  {
-    name: 'Hannah Lim',
-    source: 'inquiry',
-    note: 'Comparing two coastal parcels — wants payment terms in writing.',
-  },
-  {
-    name: 'Miguel & Anna Sison',
-    source: 'viewing',
-    note: 'Relocating from Manila; asked about school access and road conditions.',
-  },
-  {
-    name: 'Marco Rossi',
-    source: 'direct',
-    note: 'Looking for farm land with a reliable water source.',
-  },
-];
 
 function viewingToLead(viewing: Viewing): Lead {
   const status: LeadStatus =
@@ -113,7 +88,7 @@ function offerToLead(offer: Offer): Lead {
     offer.status === 'accepted'
       ? `Offer accepted · ${formatPeso(offer.amount)} · ${offerTermsLabel(offer.terms)}`
       : offer.status === 'countered' && offer.counterAmount
-        ? `Offer ${formatPeso(offer.amount)} · ${offerTermsLabel(offer.terms)} · seller countered at ${formatPeso(offer.counterAmount)}`
+        ? `Offer ${formatPeso(offer.amount)} · ${offerTermsLabel(offer.terms)} · countered at ${formatPeso(offer.counterAmount)}`
         : offer.status === 'declined'
           ? `Offer ${formatPeso(offer.amount)} · ${offerTermsLabel(offer.terms)} · declined`
           : offer.status === 'submitted'
@@ -145,7 +120,6 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
     Record<string, { status: LeadStatus; lastTouchAt: string }>
   >({});
   const [loading, setLoading] = useState(false);
-  const simulateCounter = useRef(0);
 
   useEffect(() => {
     if (!userId || !isAgent) {
@@ -244,31 +218,6 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
     [userId, isAgent],
   );
 
-  const simulateLead = useCallback(async () => {
-    if (!userId || !isAgent) throw new Error('Only active KSN advisors can manage leads.');
-    const sample = SAMPLE_LEADS[simulateCounter.current % SAMPLE_LEADS.length];
-    simulateCounter.current += 1;
-    const { data: owned } = await supabase
-      .from('listings')
-      .select('id')
-      .eq('agent_id', userId)
-      .order('listed_at', { ascending: false })
-      .limit(1);
-    const listingId = ((owned ?? []) as Array<{ id?: string }>)[0]?.id ?? '';
-    const { data, error } = await supabase.rpc('add_agent_lead', {
-      p_listing_id: listingId,
-      p_name: sample.name,
-      p_email: `${sample.name.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`,
-      p_phone: '+63 917 555 0100',
-      p_source: sample.source,
-      p_note: sample.note,
-    });
-    if (error) throw new Error(leadErrorMessage(error));
-    const lead = toAgentLead(data as AgentLeadRow);
-    setStoredLeads((current) => [lead, ...current.filter((item) => item.id !== lead.id)]);
-    return lead;
-  }, [userId, isAgent]);
-
   const value = useMemo(
     () => ({
       leads,
@@ -276,9 +225,8 @@ export function LeadsProvider({ children }: { children: ReactNode }) {
       newCount: statusCounts.new,
       loading,
       updateLeadStatus,
-      simulateLead,
     }),
-    [leads, statusCounts, loading, updateLeadStatus, simulateLead],
+    [leads, statusCounts, loading, updateLeadStatus],
   );
 
   return <LeadsContext.Provider value={value}>{children}</LeadsContext.Provider>;

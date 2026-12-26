@@ -403,9 +403,6 @@ export function AccountProfile({ user }: { user: UserProfile }) {
     }
   };
 
-  const verificationToast = () =>
-    showToast('Verification is a UI demo. No email or SMS is sent.', 'info');
-
   return (
     <div className="space-y-5">
       <ProfilePhotoManager user={user} />
@@ -563,7 +560,7 @@ export function AccountProfile({ user }: { user: UserProfile }) {
               value={draft.bio}
             />
             <p className="mt-1.5 text-label-sm text-on-surface-variant ">
-              Shown only to your KSN advisor in this prototype.
+              Saved to your KSN account profile.
             </p>
           </div>
 
@@ -676,13 +673,7 @@ export function AccountProfile({ user }: { user: UserProfile }) {
               {user.verified ? (
                 <span className="text-label-sm font-bold text-primary ">Verified</span>
               ) : (
-                <button
-                  className="text-label-sm font-bold text-primary underline decoration-primary/30 underline-offset-2 "
-                  onClick={verificationToast}
-                  type="button"
-                >
-                  Verify
-                </button>
+                <span className="text-label-sm font-bold text-on-surface-variant ">Not verified</span>
               )}
             </div>
             <div className="flex items-center gap-3">
@@ -695,17 +686,11 @@ export function AccountProfile({ user }: { user: UserProfile }) {
                   {user.phone || 'Not added'}
                 </p>
               </div>
-              <button
-                className="text-label-sm font-bold text-primary underline decoration-primary/30 underline-offset-2 "
-                onClick={verificationToast}
-                type="button"
-              >
-                Verify
-              </button>
             </div>
             <div className="flex items-start gap-1.5 rounded-xl bg-surface-container/70 p-2.5 text-label-sm leading-relaxed text-on-surface-variant ">
               <Sparkles className="mt-0.5 size-2.5 shrink-0" strokeWidth={2} />
-              Verification controls are visual only. No messages are sent.
+              Email verification is tied to your sign-in account. Mobile numbers are saved with
+              your profile for site-visit coordination.
             </div>
           </div>
         </section>

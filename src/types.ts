@@ -152,6 +152,7 @@ export interface Reservation {
   method: PaymentMethod;
   status: ReservationStatus;
   reservedAt: string;
+  holdExpiresAt?: string;
   buyer: {
     name: string;
     email: string;
@@ -264,6 +265,11 @@ export interface BillingInvoice {
   description: string;
   amount: number;
   status: BillingInvoiceStatus;
+  submittedAt?: string;
+  paymentReference?: string;
+  planId?: BillingPlanId;
+  billingCycle?: BillingCycle;
+  reviewedAt?: string;
 }
 
 export type PaymentMethodKind = 'gcash' | 'card' | 'bank';
@@ -286,8 +292,25 @@ export interface ListingBoost {
   startedAt: string;
   expiresAt: string;
   status: BoostStatus;
-  impressions: number;
-  clicks: number;
+}
+
+export type BoostRequestStatus =
+  | 'pending_payment'
+  | 'awaiting_verification'
+  | 'approved'
+  | 'rejected'
+  | 'cancelled';
+
+export interface BoostRequest {
+  id: string;
+  listingId: string;
+  packageId: BoostPackageId;
+  amount: number;
+  status: BoostRequestStatus;
+  paymentReference?: string;
+  submittedAt?: string;
+  reviewedAt?: string;
+  createdAt: string;
 }
 
 export type LeadSource = 'viewing' | 'offer' | 'inquiry' | 'direct';

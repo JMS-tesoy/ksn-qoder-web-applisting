@@ -21,12 +21,16 @@ import { Layout } from './components/Layout';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Account } from './pages/Account';
 import { AdminAgentApplications } from './pages/AdminAgentApplications';
+import { AdminPayments } from './pages/AdminPayments';
+import { AdminRequests } from './pages/AdminRequests';
 import { AgentApplication } from './pages/AgentApplication';
 import { AgentBilling } from './pages/AgentBilling';
 import { AgentBoosts } from './pages/AgentBoosts';
 import { AgentDashboard } from './pages/AgentDashboard';
 import { AgentLeads } from './pages/AgentLeads';
 import { AgentMessages } from './pages/AgentMessages';
+import { AgentOffers } from './pages/AgentOffers';
+import { AgentReservations } from './pages/AgentReservations';
 import { AgentVerification } from './pages/AgentVerification';
 import { AgentVisits } from './pages/AgentVisits';
 import { Compare } from './pages/Compare';
@@ -96,11 +100,18 @@ export function App() {
                                         element={<AdminAgentApplications />}
                                         path="admin/agents"
                                       />
+                                      <Route element={<AdminPayments />} path="admin/payments" />
+                                      <Route element={<AdminRequests />} path="admin/requests" />
                                     </Route>
                                     <Route element={<AgentRouteGate />}>
                                       <Route element={<AgentDashboard />} path="agent" />
                                       <Route element={<AgentLeads />} path="agent/leads" />
                                       <Route element={<AgentMessages />} path="agent/messages" />
+                                      <Route element={<AgentOffers />} path="agent/offers" />
+                                      <Route
+                                        element={<AgentReservations />}
+                                        path="agent/reservations"
+                                      />
                                       <Route element={<AgentVisits />} path="agent/visits" />
                                       <Route
                                         element={<AgentVerification />}

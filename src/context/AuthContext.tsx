@@ -10,10 +10,10 @@ import {
 } from 'react';
 import type { User as AuthUser } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { Button } from '../components/Button';
 import { profileUpdatesToRow, toUserProfile, type ProfileRow } from '../lib/db';
 import { accountSwitchMessage, authErrorMessage } from '../lib/authErrors';
 import { authRedirectUrl, clearRecoverySession, markRecoverySession } from '../lib/authFlow';
-import { isProtectedDemoEmail } from '../lib/demoAccounts';
 import {
   AvatarError,
   removeAvatarObject,
@@ -87,22 +87,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [ready, setReady] = useState(false);
+  const [profileLoadFailed, setProfileLoadFailed] = useState(false);
   const sessionEpoch = useRef(0);
   const avatarOperation = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
 
+    const loadProfile = async (authUser: AuthUser, epoch: number) => {
+      try {
+        const profile = await fetchProfile(authUser);
+        if (cancelled || epoch !== sessionEpoch.current) return;
+        setUser(profile);
+        setIsAdmin(isAdminUser(authUser));
+        setProfileLoadFailed(false);
+      } catch {
+        if (cancelled || epoch !== sessionEpoch.current) return;
+        setUser(null);
+        setIsAdmin(false);
+        setProfileLoadFailed(true);
+      }
+    };
+
     const hydrate = (authUser: AuthUser) => {
-      const epoch = sessionEpoch.current;
-      setIsAdmin(isAdminUser(authUser));
-      fetchProfile(authUser)
-        .then((profile) => {
-          if (!cancelled && epoch === sessionEpoch.current) setUser(profile);
-        })
-        .catch(() => {
-          if (!cancelled && epoch === sessionEpoch.current) setUser(null);
-        });
+      void loadProfile(authUser, sessionEpoch.current);
     };
 
     supabase.auth
@@ -113,21 +121,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!authUser) {
           setUser(null);
           setIsAdmin(false);
+          setProfileLoadFailed(false);
           setReady(true);
           return;
         }
-        const epoch = sessionEpoch.current;
-        setIsAdmin(isAdminUser(authUser));
-        fetchProfile(authUser)
-          .then((profile) => {
-            if (!cancelled && epoch === sessionEpoch.current) setUser(profile);
-          })
-          .catch(() => {
-            if (!cancelled && epoch === sessionEpoch.current) setUser(null);
-          })
-          .finally(() => {
-            if (!cancelled) setReady(true);
-          });
+        void loadProfile(authUser, sessionEpoch.current).finally(() => {
+          if (!cancelled) setReady(true);
+        });
       })
       .catch(() => {
         if (!cancelled) setReady(true);
@@ -138,6 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         sessionEpoch.current += 1;
         setUser(null);
         setIsAdmin(false);
+        setProfileLoadFailed(false);
         return;
       }
       if (event === 'PASSWORD_RECOVERY') {
@@ -165,11 +166,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!authUser) {
       setUser(null);
       setIsAdmin(false);
+      setProfileLoadFailed(false);
       return;
     }
-    setIsAdmin(isAdminUser(authUser));
     const profile = await fetchProfile(authUser);
     setUser(profile);
+    setIsAdmin(isAdminUser(authUser));
+    setProfileLoadFailed(false);
+  }, []);
+
+  const retryProfile = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    const authUser = data.session?.user ?? null;
+    if (!authUser) {
+      setUser(null);
+      setIsAdmin(false);
+      setProfileLoadFailed(false);
+      return;
+    }
+    try {
+      const profile = await fetchProfile(authUser);
+      setUser(profile);
+      setIsAdmin(isAdminUser(authUser));
+      setProfileLoadFailed(false);
+    } catch {
+      setProfileLoadFailed(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -200,9 +222,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw new Error(authErrorMessage(error, 'signin'));
     if (!data.user) throw new Error('Unable to sign in. Please try again.');
-    const profile = await fetchProfile(data.user);
+    let profile: UserProfile;
+    try {
+      profile = await fetchProfile(data.user);
+    } catch {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+      throw new Error('We signed you in but could not load your profile. Please try again.');
+    }
     setUser(profile);
     setIsAdmin(isAdminUser(data.user));
+    setProfileLoadFailed(false);
     return profile;
   }, []);
 
@@ -226,9 +255,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!data.session) {
       return { status: 'confirmation-required', email };
     }
-    const profile = await fetchProfile(data.user);
+    let profile: UserProfile;
+    try {
+      profile = await fetchProfile(data.user);
+    } catch {
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+      throw new Error('Your account was created, but we could not load your profile. Please sign in.');
+    }
     setUser(profile);
     setIsAdmin(isAdminUser(data.user));
+    setProfileLoadFailed(false);
     return { status: 'signed-in', profile };
   }, []);
 
@@ -239,6 +275,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearRecoverySession();
     setUser(null);
     setIsAdmin(false);
+    setProfileLoadFailed(false);
   }, []);
 
   const deleteAccount = useCallback(async () => {
@@ -253,11 +290,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearRecoverySession();
     setUser(null);
     setIsAdmin(false);
+    setProfileLoadFailed(false);
   }, [user]);
 
   const requestPasswordReset = useCallback(async (emailInput: string) => {
     const email = emailInput.trim().toLowerCase();
-    if (isProtectedDemoEmail(email)) return;
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: authRedirectUrl('recovery'),
     });
@@ -266,7 +303,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const resendConfirmation = useCallback(async (emailInput: string) => {
     const email = emailInput.trim().toLowerCase();
-    if (isProtectedDemoEmail(email)) return;
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email,
@@ -292,6 +328,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearRecoverySession();
     setUser(null);
     setIsAdmin(false);
+    setProfileLoadFailed(false);
   }, []);
 
   const cancelPasswordReset = useCallback(async () => {
@@ -304,12 +341,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearRecoverySession();
     setUser(null);
     setIsAdmin(false);
+    setProfileLoadFailed(false);
   }, []);
 
   const changePassword = useCallback(
     async (currentPassword: string, newPassword: string) => {
       if (!user) throw new Error('You need to be signed in to change your password.');
-      if (isProtectedDemoEmail(user.email)) throw new Error('Demo account passwords are fixed.');
       const { error: reauthError } = await supabase.auth.signInWithPassword({
         email: user.email,
         password: currentPassword,
@@ -454,6 +491,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   if (!ready) return null;
+
+  if (profileLoadFailed) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-surface px-4">
+        <div className="w-full max-w-md rounded-2xl border border-outline-variant bg-surface-low p-6 text-center sm:p-8">
+          <p className="eyebrow text-on-surface-variant">Account unavailable</p>
+          <h1 className="mt-3 font-display text-headline-md text-on-surface">
+            We couldn&rsquo;t load your account.
+          </h1>
+          <p className="mt-3 text-body-md leading-relaxed text-on-surface-variant">
+            You&rsquo;re still signed in, but your profile didn&rsquo;t load. Check your
+            connection and try again.
+          </p>
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-center">
+            <Button
+              onClick={() => void signOut().catch(() => undefined)}
+              variant="outline"
+            >
+              Sign out
+            </Button>
+            <Button onClick={() => void retryProfile()}>Try again</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

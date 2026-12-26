@@ -209,7 +209,8 @@ export function AgentVerification() {
                     Required documents
                   </h2>
                   <p className="mt-1 text-label-md text-on-surface-variant">
-                    Mark each document you have ready. Files are not uploaded in this prototype.
+                    Mark each document you have ready. Files are not uploaded yet; KSN admins
+                    review your checklist before verification is granted.
                   </p>
                 </div>
                 <span className="hidden text-label-md text-on-surface-variant sm:block">
@@ -275,9 +276,9 @@ export function AgentVerification() {
             </section>
 
             <p className="max-w-2xl text-label-sm leading-relaxed text-on-surface-variant">
-              Prototype verification — "attached" is a saved flag on your account, no file is
-              uploaded yet, and KSN admins review the flagged documents before verification is
-              granted.
+              Verification is review-based — "attached" records that you have the document ready on
+              your account. No file is uploaded yet; KSN admins review your flagged documents
+              before verification is granted.
             </p>
           </div>
 

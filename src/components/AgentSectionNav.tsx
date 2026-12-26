@@ -2,6 +2,8 @@ import { NavLink } from 'react-router-dom';
 import {
   CalendarDays,
   CreditCard,
+  FileCheck2,
+  Handshake,
   Inbox,
   LayoutDashboard,
   MessageCircle,
@@ -11,6 +13,8 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useMessages } from '../context/MessagesContext';
+import { useOffers } from '../context/OffersContext';
+import { useReservations } from '../context/ReservationsContext';
 import { useViewings } from '../context/ViewingsContext';
 
 const LINKS: Array<{
@@ -21,6 +25,8 @@ const LINKS: Array<{
 }> = [
   { to: '/agent', label: 'Workspace', icon: LayoutDashboard, end: true },
   { to: '/agent/leads', label: 'Leads', icon: Inbox },
+  { to: '/agent/offers', label: 'Offers', icon: Handshake },
+  { to: '/agent/reservations', label: 'Reservations', icon: FileCheck2 },
   { to: '/agent/messages', label: 'Inquiries', icon: MessageCircle },
   { to: '/agent/visits', label: 'Visits', icon: CalendarDays },
   { to: '/agent/verification', label: 'Verification', icon: ShieldCheck },
@@ -31,10 +37,18 @@ const LINKS: Array<{
 export function AgentSectionNav({ className }: { className?: string }) {
   const { advisorUnreadCount } = useMessages();
   const { agentViewings } = useViewings();
+  const { agentOffers } = useOffers();
+  const { agentReservations } = useReservations();
   const requestedCount = agentViewings.filter((viewing) => viewing.status === 'requested').length;
+  const offersAwaitingCount = agentOffers.filter((offer) => offer.status === 'submitted').length;
+  const activeReservationCount = agentReservations.filter(
+    (reservation) => reservation.status !== 'cancelled' && reservation.status !== 'completed',
+  ).length;
   const badges: Record<string, number> = {
     '/agent/messages': advisorUnreadCount,
     '/agent/visits': requestedCount,
+    '/agent/offers': offersAwaitingCount,
+    '/agent/reservations': activeReservationCount,
   };
 
   return (

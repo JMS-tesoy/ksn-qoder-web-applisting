@@ -777,8 +777,8 @@ export function AgentApplication() {
 
             <section className="rounded-2xl border border-dashed border-outline-variant px-4 py-3.5 text-label-md leading-relaxed text-on-surface-variant">
               Submitting an application does not activate agent access or publish listings. Access
-              is only granted after approval. Listing editing, verification, billing, and boosts
-              remain prototype tools inside the workspace.
+              is only granted after approval, which unlocks the advisor workspace: listings, leads,
+              site visits, offers, billing, and boosts.
             </section>
           </aside>
         </div>

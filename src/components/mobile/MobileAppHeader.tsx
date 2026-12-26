@@ -4,7 +4,7 @@ import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationsContext';
 import { useTheme } from '../../context/ThemeContext';
-import { mobileHeaderMeta } from '../../lib/mobileShell';
+import { mobileHeaderMeta, shouldHideAppHeader } from '../../lib/mobileShell';
 import { BrandMark } from '../Logo';
 
 const iconLinkClass =
@@ -17,7 +17,7 @@ export function MobileAppHeader() {
   const { theme, toggleTheme } = useTheme();
   const meta = mobileHeaderMeta(pathname);
 
-  if (pathname === '/login' || pathname === '/signup') return null;
+  if (shouldHideAppHeader(pathname)) return null;
 
   return (
     <header className="sticky top-0 z-50 border-b border-outline-variant bg-surface pt-safe lg:hidden">

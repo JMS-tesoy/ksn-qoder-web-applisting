@@ -103,7 +103,7 @@ function OverviewPanel({ listing }: { listing: Listing }) {
           <FactRow label="Price per m²" value={formatListingRate(listing)} />
           <FactRow
             label="Verification"
-            value={needsVerification ? 'Needs verification' : 'Not verified here'}
+            value={needsVerification ? 'Needs verification' : 'Not independently verified'}
           />
           {listing.accessibility[0] && (
             <FactRow label="Access" value={listing.accessibility[0]} />
@@ -181,7 +181,7 @@ function LocationPanel({ listing }: { listing: Listing }) {
       title: 'Verification',
       copy: needsVerification
         ? 'Exact coordinates and boundaries are unconfirmed — verify on site.'
-        : 'Boundary checks are not available in this prototype — verify on site.',
+        : 'Boundaries have not been independently verified — confirm them on site.',
     },
   ];
 
@@ -349,12 +349,11 @@ function DocumentsPanel({ listing }: { listing: Listing }) {
         )}
         <div>
           <p className="text-body-md font-bold text-on-surface ">
-            {needsVerification ? 'Not independently verified' : 'Verification not available here'}
+            {needsVerification ? 'Not independently verified' : 'Seller-supplied details'}
           </p>
           <p className="mt-1 text-body-md leading-relaxed text-on-surface-variant ">
-            {needsVerification
-              ? 'The details below are advertised by the seller. KSN has not reviewed the title or supporting documents — verify each item before paying.'
-              : 'This prototype does not review titles or supporting documents. Confirm every item before paying.'}
+            The details below are advertised by the seller. KSN has not reviewed the title or
+            supporting documents — verify each item before paying.
           </p>
         </div>
       </div>
@@ -363,7 +362,7 @@ function DocumentsPanel({ listing }: { listing: Listing }) {
         <FactRow label="Property ID" value={listing.id} />
         <FactRow
           label="Verification"
-          value={needsVerification ? 'Needs verification' : 'Not verified here'}
+          value={needsVerification ? 'Needs verification' : 'Not independently verified'}
         />
         {listing.listedAt && (
           <FactRow label="Listed on" value={formatDate(listing.listedAt)} />
@@ -410,8 +409,8 @@ function DocumentsPanel({ listing }: { listing: Listing }) {
       )}
 
       <p className="mt-4 text-label-sm leading-relaxed text-on-surface-variant ">
-        This prototype shows seller-provided listing data only. No documents are downloadable or
-        legally verified here.
+        These details are supplied by the seller. Documents are not downloadable through KSN and
+        have not been legally verified.
       </p>
     </div>
   );

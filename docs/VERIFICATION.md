@@ -383,3 +383,105 @@ What was implemented:
 
 Not yet verified / remaining:
 - Production web bundle was redeployed on 2026-12-26 via `vercel deploy --prod`: https://ksn.tesoy.online serves `assets/index-CC1UWYEf.js` (HTTP 200; bundle has no `mobile-menu` string).
+
+## Mobile shell Flutter parity — Phases 1–8 (2026-12-26)
+
+Branch: `matching-the-flutter-app-screen-into-the-mobile-shell-web-app` (base `b0a9084`). Presentation-only: routes, data, RPCs, forms, auth logic and desktop (`>=1024px`) layouts unchanged; all Flutter-parity styling is `lg:hidden` mobile components or `max-lg:` variants. No push/deploy performed. Dev server `http://127.0.0.1:5173`; Playwright via system Chrome headless and Python 3.10; `pnpm` (`/d/pnpm/bin/pnpm`) for lint/build. Before/after screenshots live in gitignored `.qa-tmp/`.
+
+| Phase | Commit | Scope |
+|---|---|---|
+| 1 | `7f81431` | Flutter-aligned primitives, floating dock, header restyle, dock clearance variables |
+| 2 | `d62029e` | Flutter-aligned Home mobile sections |
+| 3 | `7967c94` | Flutter-style listings, map and filter sheet |
+| 4 | `44e1c45` | Flutter-style listing detail and sheets |
+| 5 | `09f080d` | Flutter-style account, messages and buyer pages |
+| 6 | `b5b41d3` | Flutter-style auth screens |
+| 7 | `e05461b` | Flutter-style agent workspace and admin mobile |
+| 8 | docs commit | DESIGN.md, STATUS.md, VERIFICATION.md + final regression |
+
+### Phase 1 — Primitives, floating dock, header
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm run lint` | Pass — 0 errors |
+| Web build | `pnpm run build` | Pass — existing chunk-size warning only |
+| Dock clearance / safe area | `.qa-tmp/phase1-clearance.py` on `/`, `/listings`, detail, message thread at 320/390 | Pass — nav height 64px at 16px side inset, `--mobile-dock-clearance` padding, footer clears dock, tab bar hidden on detail/thread |
+| Visual baseline | `home-shots.py`, `.qa-tmp/phase1-bottom-shots.py` | Screenshots `.qa-tmp/before/`, `.qa-tmp/after-phase1/{390,320,1024,1280}/` |
+| Desktop | 1024/1280 screenshots vs `.qa-tmp/before/` | Only hero-photo animation pixels differ |
+
+### Phase 2 — Home mobile sections
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass |
+| Home QA | `.qa-tmp/phase2-qa.py` (390/320/1024/1280; location pill sheet, category tabs, featured carousel, search submit, overflow, dark) | Pass — 28/28 checks; console errors none |
+| Saved persistence | `.qa-tmp/phase2-fav.py` (buyer heart toggle, reload, unsave) | Pass |
+| Desktop diff | 1024/1280 guest home vs `.qa-tmp/before/` | Same photo-animation region only; no layout change |
+
+Screenshots: `.qa-tmp/after-phase2/{390,320,1024,1280}/`.
+
+### Phase 3 — Listings, map & filter sheet
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass |
+| Listings/map QA | `.qa-tmp/phase3-qa.py` — 390×844, 320×700, dark, desktop 1024×800/1280×900 (filter sheet, active chips, list/grid, pins, preview, expand, MapLibre) | Pass — 75/75 checks; console errors none |
+| Desktop diff | `desktop-listings-*`, `desktop-map-*`, `desktop-map-drawer-*` at 1024/1280 | Unchanged |
+
+Screenshots: `.qa-tmp/after-phase3/` (`listings-filter-sheet.png`, `filter-sheet-320-top/bottom.png`, `listings-filtered-{390,320}.png`, `map-{390,320}.png`, `map-expanded-{390,320}.png`, `listings-dark-390.png`, `filter-sheet-dark-390.png`, `desktop-*`).
+
+### Phase 4 — Listing detail & sheets
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass |
+| Detail QA | `.qa-tmp/phase4-qa.py` — 390/320, dark, lightbox, inquiry/offer/reserve/schedule sheets, desktop 1024/1280 on listing `ksn01` | Pass — 118/118 checks (two pre-existing guest `POST /rest/v1/rpc/available_slots` 401 console errors handled by `useListingAvailability`; hook/modal untouched) |
+| Desktop diff | `desktop-detail-1024/1280.png` | Unchanged |
+
+Screenshots: `.qa-tmp/after-phase4/` (`detail-390-top/mid/bottom.png`, `detail-320-top/bottom.png`, `detail-lightbox-390.png`, `sheet-{inquiry,offer,reserve-guest,schedule}-390.png`, `detail-dark-390.png`, `desktop-detail-{1024,1280}.png`).
+
+### Phase 5 — Account, messages & buyer pages
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass |
+| Buyer pages QA | `.qa-tmp/phase5-qa.py` — account profile/menu/preferences/security, favorites, messages list/thread composer, compare, visits, offers, reservations, notifications, offer/reservation detail, guide, agent messages; 390/320, dark, desktop 1024/1280 | Pass — 158/158 checks; console errors none |
+| Desktop diff | account, messages, favorites, compare and desktop screenshots per route at 1024/1280 | Unchanged (messages list full-height card and dark avatar placeholder tones confirmed pre-existing) |
+
+Screenshots: `.qa-tmp/after-phase5/` (`account-390-top/menu/preferences.png`, `account-dark-390.png`, `account-{1024,1280}.png`, `agent-messages-390.png`, `compare-390-populated.png`, plus route screenshots, dark and desktop sets).
+
+### Phase 6 — Auth screens
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass |
+| Auth matrix QA | `.qa-tmp/phase6-qa.py` — login/signup/forgot/confirm/reset at 390×844, 320×700, dark 390, desktop 1024/1280 (segmented switch, green pill, `headline-md` mobile h1 24px, 52px CTA, focus order, JS validation alerts, wrong-password error mapping, redirect `from` state) | Pass — 144/144 checks; console errors none (intentional Supabase 400 on wrong-password test excluded) |
+| Desktop diff | Login/signup/forgot/confirm/reset at 1024/1280 vs `.qa-tmp/before-phase6/` | Identical (≤50 anti-alias pixels, threshold channel sum >30) |
+
+Screenshots: baseline `.qa-tmp/before-phase6/`; after `.qa-tmp/after-phase6/` (`login/signup/forgot/confirm/reset-{390,320}.png`, `login-error-{390,320}.png`, `login-dark-390.png`, `signup-dark-390.png`, `{login,signup,forgot,confirm,reset}-{1024,1280}.png`).
+
+### Phase 7 — Agent workspace & admin mobile
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck + build | `pnpm run lint`, `pnpm run build` | Pass — Vite 13.59 s, existing chunk warning only |
+| Agent/admin matrix QA | `.qa-tmp/phase7-qa.py` — agent `/agent`, `/agent/leads`, `/agent/messages`, `/agent/offers`, `/agent/reservations`, `/agent/visits`, `/agent/verification`, `/agent/billing`, `/agent/boosts`, `/become-agent`; admin `/admin/agents`, `/admin/payments`, `/admin/requests`; 390×844 and 320×700; dark 390; desktop 1024×800/1280×900 | Pass — 234/234 checks; console errors none (first run 219/234 exposed a 320px dashboard tool-grid min-width overflow and 44px mobile CTAs; fixed with `grid-cols-1 min-w-0` and `max-lg:h-[52px]`, then 234/234) |
+| Desktop diff | All 13 routes at 1024/1280 vs `.qa-tmp/before-phase7/` | Identical |
+
+Screenshots: baseline `.qa-tmp/before-phase7/`; after `.qa-tmp/after-phase7/` (`<route>-{390,320}.png` full-page for 10 agent + 3 admin routes, `<route>-{1024,1280}.png`, `{dashboard,billing,verification,offers}-dark-390.png`).
+
+### Phase 8 — Docs & final regression
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm run lint` | Pass — 0 errors |
+| Web build | `pnpm run build` | Pass — Vite 15.48 s, existing chunk-size warning only |
+| Mobile shell suite | `.qa-tmp/mobile-shell-verify.py` (guest/buyer/agent/admin; 390/320 + 1280 desktop regression) | Pass — 120/120 checks; console errors none (cleared 6 favorites left on the temp QA buyer by Phase 5 QA so Saved count matched the fresh-account baseline) |
+| Mobile home check | `.qa-tmp/mobile-home-check2.py` (local 390/320 + production read-only) | Pass — overflow 0 at 390/320; no console errors; pill/tabs/carousel/search interactions intact; dark mode active. "Broken" list = hidden duplicate/off-screen lazy images (height 0 or off-screen carousel slides); affected Storage URLs return HTTP 200 |
+| Auth matrix | `.qa-tmp/phase6-qa.py` | Pass — 144/144; console errors none |
+| Agent/admin matrix | `.qa-tmp/phase7-qa.py` | Pass — 234/234; console errors none |
+| Dark mode | Included in shell/auth/agent matrices at 390 (`login-dark-390`, `signup-dark-390`, `dashboard/billing/verification/offers-dark-390`) | Pass — `html.dark` active, no overflow, token-based colors |
+| Temp QA cleanup | `node .qa-tmp/mobile-shell-accounts.mjs cleanup` + `.qa-tmp/verify-qa-cleanup.mjs`, `.qa-tmp/verify-qa-rows-owner.mjs` | Pass — 3 temp accounts deleted; QA profiles 0; `qa-shell-*`/`@ksn.test` auth users 0; remaining rows belong to real accounts only |
+| Production | Not touched | No push, no deploy; live bundle remains `assets/index-CC1UWYEf.js` |
+
+Rollback: per-phase commits above on the feature branch; `git revert <sha>` restores the previous known-good state. Production was never touched by this work.

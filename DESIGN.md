@@ -315,3 +315,17 @@ Class strings live in `src/lib/ksnMobile.ts`; `src/components/mobile/MobileSheet
 ### Desktop protection
 
 All Flutter-parity styling is scoped to mobile components (`lg:hidden`) or added with `max-lg:` prefixes. Shared base classes that render at `>=1024px` must stay unchanged; verify with 1024px/1280px screenshot diffs before each commit.
+
+### Applied screens (2026-12-26)
+
+Delivered in eight commits on `matching-the-flutter-app-screen-into-the-mobile-shell-web-app`; each phase was QA'd at 390×844 and 320×700 (light + dark) and pixel-diffed at 1024/1280 against the pre-phase baseline.
+
+1. Primitives & shell (`src/lib/ksnMobile.ts`, floating `MobileTabBar`, `MobileAppHeader`, dock clearance variables, `.dark` re-maps of the semantic tokens).
+2. Home mobile sections (location pill + town sheet, category tabs, featured-lots carousel, section headers, hairline cards).
+3. Listings, map & filter sheet (sticky toolbar, `max-lg` bottom-sheet filters, active chips, map pins/preview/sheet restyle, skeletons).
+4. Listing detail & sheets (gallery/lightbox, mobile tab strip, `max-lg:bg-surface` panels, inquiry/offer/reservation/schedule sheets, `MobileBottomBar` clearance).
+5. Account, messages & buyer pages (profile header with 72px avatar, list-tile account menu, message list/thread treatment, favorites/offers/reservations/notifications/visits/offer/reservation detail/compare/guide).
+6. Auth screens (AuthShell panel `rounded-2xl` p-5, segmented Sign up/Log in switch, green location pill, `headline-md` mobile headings, filled inputs, 52px CTA; `FormStyles.ts` and auth logic untouched).
+7. Agent workspace & admin mobile (`max-lg:bg-surface` hairline cards across dashboard/leads/offers/reservations/visits/messages/verification/billing/boosts, stat notes visible on mobile, 52px mobile CTAs, agent access/reschedule primitives, admin tabs as segmented control; desktop and admin tables unchanged).
+
+Dark mode stays on the semantic tokens; light-only Flutter treatments (e.g. white hairline cards) resolve through `max-lg:bg-surface` and `.dark` variables rather than raw hex.

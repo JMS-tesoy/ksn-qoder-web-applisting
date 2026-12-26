@@ -31,7 +31,7 @@ export function ResetPassword() {
     return (
       <AuthShell>
         <p className="eyebrow text-on-surface-variant ">Password reset</p>
-        <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
+        <h1 className="mt-3 font-display text-display-lg font-normal text-on-surface max-lg:mt-2 max-lg:text-headline-md max-lg:leading-snug ">
           This reset link <span className="italic">can&apos;t be used.</span>
         </h1>
         <AuthNotice
@@ -111,10 +111,10 @@ export function ResetPassword() {
   return (
     <AuthShell>
       <p className="eyebrow text-on-surface-variant ">Password reset</p>
-      <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
+      <h1 className="mt-3 font-display text-display-lg font-normal text-on-surface max-lg:mt-2 max-lg:text-headline-md max-lg:leading-snug ">
         Choose a <span className="italic">new password.</span>
       </h1>
-      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
+      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant max-lg:mt-2">
         Setting a new password for <span className="font-semibold text-on-surface">{user?.email}</span>
         . This signs you out everywhere so you can sign back in with the new password.
       </p>

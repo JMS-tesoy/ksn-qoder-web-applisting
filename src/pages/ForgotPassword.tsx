@@ -60,10 +60,10 @@ export function ForgotPassword() {
   return (
     <AuthShell>
       <p className="eyebrow text-on-surface-variant ">Account recovery</p>
-      <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
+      <h1 className="mt-3 font-display text-display-lg font-normal text-on-surface max-lg:mt-2 max-lg:text-headline-md max-lg:leading-snug ">
         Forgot your <span className="italic">password?</span>
       </h1>
-      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
+      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant max-lg:mt-2">
         Enter the email tied to your KSN account and we&apos;ll send a link to set a new password.
       </p>
 

@@ -87,11 +87,29 @@ export function Login() {
 
   return (
     <AuthShell>
+      <nav
+        aria-label="Account access"
+        className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-surface-container p-1 lg:hidden"
+      >
+        <Link
+          className="grid h-10 place-items-center rounded-[10px] text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:text-on-surface"
+          state={{ from: nextPath }}
+          to="/signup"
+        >
+          Sign up
+        </Link>
+        <span
+          aria-current="page"
+          className="grid h-10 place-items-center rounded-[10px] border border-outline-variant bg-surface text-label-lg font-semibold text-primary"
+        >
+          Log in
+        </span>
+      </nav>
       <p className="eyebrow text-on-surface-variant ">Welcome back</p>
-      <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
+      <h1 className="mt-3 font-display text-display-lg font-normal text-on-surface max-lg:mt-2 max-lg:text-headline-md max-lg:leading-snug ">
         Sign in to your <span className="italic">island.</span>
       </h1>
-      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
+      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant max-lg:mt-2">
         Pick up your saved lots, visits, and conversations with your KSN advisor.
       </p>
 
@@ -143,7 +161,7 @@ export function Login() {
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
               <label
-                className="block text-label-md font-bold uppercase  text-on-surface-variant "
+                className="block text-label-md font-bold uppercase text-on-surface-variant max-lg:font-normal max-lg:normal-case"
                 htmlFor="login-password"
               >
                 Password

@@ -29,7 +29,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <ArrowLeft className="size-3.5" strokeWidth={2} />
         Back to home
       </Link>
-      <div className="mx-auto grid max-w-[1200px] overflow-hidden rounded-3xl border border-outline-variant bg-surface lg:grid-cols-[0.92fr_1.08fr]">
+      <div className="mx-auto grid max-w-[1200px] overflow-hidden rounded-3xl border border-outline-variant bg-surface max-lg:rounded-2xl lg:grid-cols-[0.92fr_1.08fr]">
         <aside className="relative hidden min-h-[720px] flex-col overflow-hidden bg-deep p-8 text-white lg:flex xl:p-10">
           <div className="absolute inset-0">
             <PropertyImage alt="" priority sizes="(min-width: 1024px) 50vw, 100vw" src="/images/hills-2.jpg" />
@@ -104,16 +104,16 @@ export function AuthShell({ children }: { children: ReactNode }) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-col p-6 sm:p-10 lg:p-12 xl:p-14">
-          <div className="mb-8 flex items-center justify-between lg:hidden">
+        <div className="flex min-w-0 flex-col p-5 sm:p-10 lg:p-12 xl:p-14">
+          <div className="mb-6 flex items-center justify-between gap-3 sm:mb-8 lg:hidden">
             <Logo />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container px-2.5 py-1 text-label-sm font-semibold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-container px-2.5 py-1 text-label-sm font-semibold text-on-primary-container">
               <MapPin className="size-3" strokeWidth={1.9} />
               Negros Island
             </span>
           </div>
           <div className="my-auto w-full max-w-[480px] self-center">{children}</div>
-          <p className="mt-8 text-center text-label-sm leading-relaxed text-on-surface-variant lg:hidden">
+          <p className="mt-7 text-center text-label-sm leading-relaxed text-on-surface-variant lg:hidden">
             Listings are seller-advertised and not independently verified.
           </p>
         </div>

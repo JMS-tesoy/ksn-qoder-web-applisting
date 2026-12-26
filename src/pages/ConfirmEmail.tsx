@@ -68,10 +68,10 @@ export function ConfirmEmail() {
   return (
     <AuthShell>
       <p className="eyebrow text-on-surface-variant ">Email confirmation</p>
-      <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
+      <h1 className="mt-3 font-display text-display-lg font-normal text-on-surface max-lg:mt-2 max-lg:text-headline-md max-lg:leading-snug ">
         Check your <span className="italic">inbox.</span>
       </h1>
-      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
+      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant max-lg:mt-2">
         Confirm your email address to activate your account. Open the link in the email, then sign
         in with your password.
       </p>

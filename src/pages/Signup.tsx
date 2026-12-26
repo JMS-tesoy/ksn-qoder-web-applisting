@@ -108,16 +108,34 @@ export function Signup() {
 
   return (
     <AuthShell>
+      <nav
+        aria-label="Account access"
+        className="mb-6 grid grid-cols-2 gap-1 rounded-xl bg-surface-container p-1 lg:hidden"
+      >
+        <span
+          aria-current="page"
+          className="grid h-10 place-items-center rounded-[10px] border border-outline-variant bg-surface text-label-lg font-semibold text-primary"
+        >
+          Sign up
+        </span>
+        <Link
+          className="grid h-10 place-items-center rounded-[10px] text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:text-on-surface"
+          state={{ from: nextPath }}
+          to="/login"
+        >
+          Log in
+        </Link>
+      </nav>
       <p className="eyebrow text-on-surface-variant ">Create your account</p>
-      <h1 className="mt-3 font-display text-display-lg font-normal   text-on-surface ">
+      <h1 className="mt-3 font-display text-display-lg font-normal text-on-surface max-lg:mt-2 max-lg:text-headline-md max-lg:leading-snug ">
         Begin your <span className="italic">land story.</span>
       </h1>
-      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant ">
+      <p className="mt-4 max-w-sm text-body-md leading-relaxed text-on-surface-variant max-lg:mt-2">
         Save the parcels that catch your eye and plan private walks with people who know the
         ground.
       </p>
 
-      <form className="mt-7" onSubmit={handleSubmit}>
+      <form className="mt-7 max-lg:mt-5" onSubmit={handleSubmit}>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="signup-name">

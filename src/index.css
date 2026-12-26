@@ -30,6 +30,9 @@
     --error-container: 255 218 214;
     --on-error-container: 147 0 10;
     --deep: 0 33 23;
+    --mobile-dock-clearance: 5rem;
+    --mobile-dock-stack: 5.25rem;
+    --mobile-dock-toast: 5.5rem;
   }
 
   .dark {

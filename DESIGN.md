@@ -1,6 +1,8 @@
 # KSN Property Finder — Design System
 
-Last updated: 2026-12-12
+Last updated: 2026-12-26
+
+> **Legacy note:** Sections 1–7 document the original cream/forest editorial exploration and are kept for history. The active tokens in `tailwind.config.js` and `src/index.css` match the companion Flutter app (`#1B4D3E` primary, Inter, stitch type scale). See **9. Mobile shell (Flutter-aligned)** for the current mobile system.
 
 Reference for the visual language used across the prototype. Values are mirrored from `tailwind.config.js`, `src/index.css`, and the shared component styles; if code and this document disagree, the code wins.
 
@@ -277,3 +279,39 @@ Motion is restrained: entrances and sheets, not continuous decoration. `prefers-
 5. Use Fraunces only for display, prices, and editorial emphasis; Manrope handles everything functional.
 6. Preserve the cream/forest identity in light mode and the green-black identity in dark mode. Do not introduce pure black or generic gray palettes.
 7. Reuse `container-wide`, `eyebrow`, `surface`, `text-muted`, and the shared form/button styles before writing new utility strings.
+
+## 9. Mobile shell (Flutter-aligned)
+
+The web mobile shell (below `lg`, i.e. `<1024px`) mirrors the companion Flutter app's visual language while keeping the web app's routes, data and desktop layout unchanged. Flutter reference: `lib/theme/app_theme.dart`, `lib/widgets/ksn_widgets.dart`, `lib/widgets/ksn_dock.dart`.
+
+### Token parity
+
+`src/index.css` and `tailwind.config.js` already carry the Flutter palette and type scale: primary `#1B4D3E`, primary-container `#BAEED9`, secondary-container `#F1DEB8`, surface `#FFFFFF`, surface-low `#F6F7F4`, surface-container `#EDEEEB`, outline-variant `#C0C9C3`, error `#BA1A1A`, Inter type scale (`headline-*`, `title-md`, `body-*`, `label-*`), `shadow-dock`, `shadow-sheet`, `duration-tap` (120ms), `ease-stitch`. The web app keeps its dark mode by re-mapping the same semantic CSS variables under `.dark`; new mobile components must use semantic tokens only (no raw hex, no `bg-white`/`text-white`).
+
+### Component mapping
+
+Class strings live in `src/lib/ksnMobile.ts`; `src/components/mobile/MobileSheet.tsx` wraps `Dialog`.
+
+| Flutter widget | Web equivalent | Notes |
+| --- | --- | --- |
+| `KsnCard` | `ksnCard` | 16px radius, 1px `outline-variant` border, `bg-surface`, no shadow |
+| `KsnChip` | `ksnChip(selected)` | Full-round pill; selected solid primary + white text; unselected surface + hairline |
+| `KsnPill` | `ksnPill(tone)` | Green container (default), sand, error; `label-sm` |
+| `KsnListRow` tile | `ksnListTile` | 40px rounded-xl `bg-primary-container` icon tile |
+| `KsnNotice` | `ksnNotice(tone)` | Info/success/error banner, rounded-xl |
+| `KsnSectionHeader` | `ksnSectionHeader` | `headline-sm` title + primary "See all" |
+| `KsnEmptyView` | `ksnEmptyView` | Dashed hairline container, 36px outline icon |
+| `KsnTextField` | `ksnInput` | 48px filled `bg-surface-container`, 12px radius, primary focus ring |
+| `showKsnSheet` / `KsnSheetHandle` | `MobileSheet` | 24px top radius, grab handle, hairline border, `bg-deep/60` scrim |
+| `KsnFloatingDock` | `MobileTabBar` | Floating pill dock: 16px side inset, 12px bottom + safe area, 24px radius, `shadow-dock`; active tab = primary pill with 12px radius and white icon/label; 8px error dot badges |
+
+### Layout rules
+
+- Mobile header stays 52px tall (sticky, `bg-surface` + hairline border, `pt-safe`); title is `headline-sm` truncated; icon buttons are 40px circles with 20px lucide icons.
+- The floating dock occupies `12px + 62px + env(safe-area-inset-bottom)` from the bottom. Offsets share CSS variables in `:root`: `--mobile-dock-clearance` (main bottom padding), `--mobile-dock-stack` (CompareTray), `--mobile-dock-toast` (toasts). Footer padding already clears the dock.
+- Tab destinations, labels, `aria-label`s (including counts), `aria-current`, guest/signed-in tab sets, and `MobileBottomBar` / thread-hiding rules are unchanged; only presentation changes.
+- Keep lucide-react icons (outlined, 20px, 1.8 stroke) as the web equivalents of Flutter's Material outlined icons.
+
+### Desktop protection
+
+All Flutter-parity styling is scoped to mobile components (`lg:hidden`) or added with `max-lg:` prefixes. Shared base classes that render at `>=1024px` must stay unchanged; verify with 1024px/1280px screenshot diffs before each commit.

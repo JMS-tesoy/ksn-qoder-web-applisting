@@ -18,7 +18,8 @@ export function Layout() {
       <main
         className={cn(
  'flex-1',
-          !hideTabBar && 'pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0',
+          !hideTabBar &&
+            'pb-[calc(var(--mobile-dock-clearance)+env(safe-area-inset-bottom))] lg:pb-0',
         )}
         id="main-content"
       >

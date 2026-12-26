@@ -18,7 +18,7 @@ export function CompareTray() {
   if (selected.length === 0 || pathname === '/compare') return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-5">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--mobile-dock-stack)+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-5">
       <div className="pointer-events-auto flex w-full max-w-2xl items-center gap-2.5 rounded-2xl border border-outline-variant bg-surface p-2.5 shadow-dock animate-fade-in sm:gap-3 sm:p-3">
         <div className="hidden shrink-0 -space-x-2.5 sm:flex">
           {selected.map((listing) => (

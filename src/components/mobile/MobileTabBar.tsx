@@ -10,29 +10,31 @@ import { useViewings } from '../../context/ViewingsContext';
 import { UserAvatar } from '../UserAvatar';
 
 const ACCOUNT_AREA = [
- '/account',
- '/become-agent',
- '/agent',
- '/admin',
- '/reservations',
- '/offers',
- '/messages',
- '/notifications',
- '/compare',
+  '/account',
+  '/become-agent',
+  '/agent',
+  '/admin',
+  '/reservations',
+  '/offers',
+  '/messages',
+  '/notifications',
+  '/compare',
 ];
 
 const tabClass = (isActive: boolean) =>
   cn(
- 'relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
-    isActive ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface',
+    'relative flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary',
+    isActive
+      ? 'bg-primary text-on-primary'
+      : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface',
   );
 
-function TabBadge({ count }: { count: number }) {
-  if (count <= 0) return null;
+function TabDot() {
   return (
-    <span className="absolute -right-2.5 -top-1.5 grid min-w-[15px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
-      {count}
-    </span>
+    <span
+      aria-hidden="true"
+      className="absolute -right-1.5 -top-1 size-2 rounded-full bg-error ring-2 ring-surface"
+    />
   );
 }
 
@@ -52,16 +54,16 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-[60] border-t border-outline-variant bg-surface lg:hidden"
+      className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-md rounded-[24px] border border-outline-variant bg-surface p-1 shadow-dock lg:hidden"
     >
-      <div className={cn('grid pb-safe', user ? 'grid-cols-5' : 'grid-cols-4')}>
+      <div className={cn('grid gap-0.5', user ? 'grid-cols-5' : 'grid-cols-4')}>
         <NavLink
           aria-label="Home"
           className={({ isActive }) => tabClass(isActive)}
           end
           to="/"
         >
-          <House className="size-[21px]" strokeWidth={1.8} />
+          <House className="size-5" strokeWidth={1.8} />
           <span className="text-label-sm font-medium">Home</span>
         </NavLink>
 
@@ -70,7 +72,7 @@ export function MobileTabBar() {
           className={({ isActive }) => tabClass(isActive)}
           to="/listings"
         >
-          <Compass className="size-[21px]" strokeWidth={1.8} />
+          <Compass className="size-5" strokeWidth={1.8} />
           <span className="text-label-sm font-medium">Explore</span>
         </NavLink>
 
@@ -82,8 +84,8 @@ export function MobileTabBar() {
               to="/favorites"
             >
               <span className="relative">
-                <Heart className="size-[21px]" strokeWidth={1.8} />
-                <TabBadge count={favoriteCount} />
+                <Heart className="size-5" strokeWidth={1.8} />
+                {favoriteCount > 0 && <TabDot />}
               </span>
               <span className="text-label-sm font-medium">Saved</span>
             </NavLink>
@@ -98,8 +100,8 @@ export function MobileTabBar() {
               to="/visits"
             >
               <span className="relative">
-                <CalendarDays className="size-[21px]" strokeWidth={1.8} />
-                <TabBadge count={visitBadge} />
+                <CalendarDays className="size-5" strokeWidth={1.8} />
+                {visitBadge > 0 && <TabDot />}
               </span>
               <span className="text-label-sm font-medium">Visits</span>
             </NavLink>
@@ -110,7 +112,7 @@ export function MobileTabBar() {
             className={({ isActive }) => tabClass(isActive)}
             to="/guide"
           >
-            <BookOpen className="size-[21px]" strokeWidth={1.8} />
+            <BookOpen className="size-5" strokeWidth={1.8} />
             <span className="text-label-sm font-medium">Guide</span>
           </NavLink>
         )}
@@ -123,18 +125,18 @@ export function MobileTabBar() {
           to={user ? '/account' : '/login'}
         >
           {user ? (
-            <span className="relative grid size-[22px] place-items-center">
+            <span className="relative grid size-6 place-items-center">
               <UserAvatar
                 name={user.name}
                 size="xxs"
                 src={avatarPublicUrl(user.avatarPath)}
                 tone={user.avatarTone}
               />
-              <TabBadge count={unreadCount} />
+              {unreadCount > 0 && <TabDot />}
             </span>
           ) : (
             <span className="relative">
-              <UserRound className="size-[21px]" strokeWidth={1.8} />
+              <UserRound className="size-5" strokeWidth={1.8} />
             </span>
           )}
           <span className="text-label-sm font-medium">Account</span>

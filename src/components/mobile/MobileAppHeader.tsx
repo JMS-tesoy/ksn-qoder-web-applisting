@@ -8,7 +8,7 @@ import { mobileHeaderMeta, shouldHideAppHeader } from '../../lib/mobileShell';
 import { BrandMark } from '../Logo';
 
 const iconLinkClass =
- 'relative grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+  'relative grid size-10 shrink-0 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
 export function MobileAppHeader() {
   const { pathname } = useLocation();
@@ -25,10 +25,10 @@ export function MobileAppHeader() {
         {meta.backTo ? (
           <Link
             aria-label="Go back"
-            className="grid size-10 shrink-0 -ml-1.5 place-items-center rounded-full text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={cn(iconLinkClass, '-ml-1.5')}
             to={meta.backTo}
           >
-            <ChevronLeft className="size-5" strokeWidth={1.9} />
+            <ChevronLeft className="size-5" strokeWidth={1.8} />
           </Link>
         ) : (
           <Link aria-label="KSN Property Finder home" className="shrink-0" to="/">
@@ -36,17 +36,22 @@ export function MobileAppHeader() {
           </Link>
         )}
 
-        <p className="min-w-0 flex-1 truncate text-title-md text-on-surface">
+        <p className="min-w-0 flex-1 truncate text-headline-sm text-on-surface">
           {meta.title}
         </p>
 
         {user && (
-          <Link aria-label={`Notifications (${unreadCount})`} className={iconLinkClass} to="/notifications">
-            <Bell className="size-4" strokeWidth={1.8} />
+          <Link
+            aria-label={`Notifications (${unreadCount})`}
+            className={iconLinkClass}
+            to="/notifications"
+          >
+            <Bell className="size-5" strokeWidth={1.8} />
             {unreadCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid min-w-[15px] place-items-center rounded-full bg-primary px-1 py-0.5 text-label-sm font-semibold leading-none text-on-primary">
-                {unreadCount}
-              </span>
+              <span
+                aria-hidden="true"
+                className="absolute right-1.5 top-1.5 size-2 rounded-full bg-error ring-2 ring-surface"
+              />
             )}
           </Link>
         )}
@@ -59,14 +64,14 @@ export function MobileAppHeader() {
         >
           <Sun
             className={cn(
- 'absolute size-4 transition-opacity duration-tap',
+              'absolute size-5 transition-opacity duration-tap',
               theme === 'dark' ? 'opacity-100' : 'opacity-0',
             )}
             strokeWidth={1.8}
           />
           <Moon
             className={cn(
- 'absolute size-4 transition-opacity duration-tap',
+              'absolute size-5 transition-opacity duration-tap',
               theme === 'dark' ? 'opacity-0' : 'opacity-100',
             )}
             strokeWidth={1.8}
@@ -75,7 +80,7 @@ export function MobileAppHeader() {
 
         {!user && (
           <Link aria-label="Sign in" className={iconLinkClass} to="/login">
-            <UserRound className="size-4" strokeWidth={1.8} />
+            <UserRound className="size-5" strokeWidth={1.8} />
           </Link>
         )}
       </div>

@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '../lib/utils';
-import { shouldHideTabBar } from '../lib/mobileShell';
+import { hasMobileBottomBar, shouldHideTabBar } from '../lib/mobileShell';
 import { useSellerModal } from '../context/SellerModalContext';
 import { Logo } from './Logo';
 import { TopographicLines } from './TopographicLines';
@@ -31,6 +31,7 @@ export function Footer() {
   const { pathname, search } = useLocation();
   const { openSellerModal } = useSellerModal();
   const hideTabBar = shouldHideTabBar(pathname, search);
+  const bottomBar = hasMobileBottomBar(pathname);
 
   return (
     <footer className="relative overflow-hidden bg-deep text-white">
@@ -38,9 +39,11 @@ export function Footer() {
       <div
         className={cn(
           'container-wide relative pt-12 sm:pt-16 lg:pt-20',
-          hideTabBar
-            ? 'pb-8 sm:pb-10 lg:pb-16'
-            : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16',
+          bottomBar
+            ? 'pb-[calc(9.5rem+env(safe-area-inset-bottom))] lg:pb-16'
+            : hideTabBar
+              ? 'pb-8 sm:pb-10 lg:pb-16'
+              : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-16',
         )}
       >
         <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-16">

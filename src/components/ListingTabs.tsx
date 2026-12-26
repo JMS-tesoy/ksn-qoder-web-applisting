@@ -450,7 +450,7 @@ export function ListingTabs({
     <div>
       <div
         aria-label="Listing sections"
-        className="grid grid-cols-4 gap-1 rounded-2xl border border-outline-variant bg-surface-low p-1.5 "
+        className="grid grid-cols-4 gap-1 rounded-2xl border border-outline-variant bg-surface-low p-1.5 max-lg:gap-0 max-lg:rounded-none max-lg:border-x-0 max-lg:border-t-0 max-lg:border-b max-lg:bg-transparent max-lg:p-0 "
         role="tablist"
       >
         {TABS.map((tab, index) => {
@@ -462,10 +462,10 @@ export function ListingTabs({
               aria-controls={`listing-panel-${tab.value}`}
               aria-selected={selected}
               className={cn(
- 'inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-label-md font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary  sm:text-body-md',
+ 'inline-flex items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-label-md font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary  sm:text-body-md max-lg:relative max-lg:rounded-none max-lg:bg-transparent max-lg:px-1 max-lg:py-3 max-lg:after:absolute max-lg:after:inset-x-0 max-lg:after:bottom-0 max-lg:after:h-0.5 max-lg:after:content-[""]',
                 selected
-                  ? 'bg-primary text-on-primary '
-                  : 'text-on-surface-variant hover:bg-surface-container hover:text-primary ',
+                  ? 'bg-primary text-on-primary  max-lg:bg-transparent max-lg:text-primary max-lg:after:bg-primary'
+                  : 'text-on-surface-variant hover:bg-surface-container hover:text-primary  max-lg:after:bg-transparent max-lg:hover:bg-transparent max-lg:hover:text-primary',
               )}
               id={`listing-tab-${tab.value}`}
               key={tab.value}
@@ -485,7 +485,7 @@ export function ListingTabs({
         })}
       </div>
 
-      <div className="mt-4 rounded-3xl border border-outline-variant bg-surface-low p-5    sm:p-7">
+      <div className="mt-4 rounded-3xl border border-outline-variant bg-surface-low p-5 max-lg:mt-3 max-lg:rounded-2xl max-lg:bg-surface max-lg:p-4    sm:p-7">
         <div
           aria-labelledby="listing-tab-overview"
           hidden={activeTab !== 'overview'}

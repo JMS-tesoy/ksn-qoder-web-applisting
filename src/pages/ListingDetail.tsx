@@ -43,7 +43,7 @@ import { ReservationCheckout } from '../components/ReservationCheckout';
 import { OfferModal } from '../components/OfferModal';
 import { ViewingSchedulerModal } from '../components/ViewingScheduler';
 import { EmptyState } from '../components/EmptyState';
-import { Gallery } from '../components/Gallery';
+import { Gallery, MobileGalleryHero } from '../components/Gallery';
 import { InquiryComposer } from '../components/InquiryComposer';
 import { ListingCard } from '../components/ListingCard';
 import { ListingTabs } from '../components/ListingTabs';
@@ -211,7 +211,72 @@ export function ListingDetail() {
 
   return (
     <>
-      <div className="container-wide pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 sm:pt-9 lg:pb-20">
+      <div className="container-wide pb-[calc(10rem+env(safe-area-inset-bottom))] pt-0 lg:pb-20 lg:pt-9">
+        <div className="-mx-4 sm:-mx-8 lg:hidden">
+          <MobileGalleryHero
+            images={listing.images}
+            onShare={handleShare}
+            onToggleSave={handleSave}
+            saved={saved}
+            title={listing.title}
+          />
+        </div>
+
+        <div className="mt-4 lg:hidden">
+          <p className="font-display text-headline-lg leading-none tabular-nums text-primary">
+            {formatPeso(listing.price)}
+          </p>
+          <p className="mt-1.5 text-label-md font-medium text-on-surface-variant">
+            {formatListingRate(listing)} · {formatArea(listing.areaSqm)}
+          </p>
+          <h1 className="mt-3 text-balance font-display text-headline-sm font-semibold text-on-surface">
+            {listing.title}
+          </h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-md font-medium text-on-surface-variant">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="size-4 text-primary" strokeWidth={1.9} />
+              {listingLocation(listing)}, {listing.province}
+            </span>
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-semibold text-on-surface">
+              <span className={cn('size-1.5 rounded-full', PROPERTY_DOT[listing.propertyType])} />
+              {listing.propertyType}
+            </span>
+            <span className="rounded-full bg-primary-container/35 px-2.5 py-1 text-label-sm font-semibold text-primary">
+              {needsVerification ? 'Seller-advertised · unverified' : 'Seller-advertised'}
+            </span>
+            {listing.featured && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary/[0.1] px-2.5 py-1 text-label-sm font-semibold text-tertiary">
+                <Sparkles className="size-3" strokeWidth={2} />
+                Featured
+              </span>
+            )}
+            {listing.isNew && (
+              <span className="rounded-full bg-tertiary px-2.5 py-1 text-label-sm font-bold uppercase text-on-tertiary">
+                New listing
+              </span>
+            )}
+          </div>
+          {needsVerification && (
+            <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-secondary/40 bg-secondary-container/40 px-4 py-3">
+              <ShieldAlert
+                className="mt-0.5 size-4 shrink-0 text-on-secondary-container"
+                strokeWidth={1.9}
+              />
+              <div>
+                <p className="text-label-md font-bold text-on-secondary-container">
+                  Seller-provided listing — details not independently verified
+                </p>
+                <p className="mt-0.5 text-label-sm leading-relaxed text-on-secondary-container/80">
+                  Confirm title, boundaries, price and availability before committing. Specific
+                  gaps for this parcel are listed under Documents.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
         <Link
           className="group mb-6 hidden items-center gap-2 text-body-md font-semibold text-on-surface-variant transition hover:text-primary   lg:inline-flex"
           to="/listings"
@@ -220,7 +285,7 @@ export function ListingDetail() {
           Back to listings
         </Link>
 
-        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-5 max-lg:hidden sm:flex-row sm:items-end">
           <div className="min-w-0 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3 py-1.5 text-label-md font-bold text-primary ">
@@ -302,7 +367,7 @@ export function ListingDetail() {
         </div>
 
         {needsVerification && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-secondary/40 bg-secondary-container/40 px-4 py-3 sm:mt-7">
+          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-secondary/40 bg-secondary-container/40 px-4 py-3 max-lg:hidden sm:mt-7">
             <ShieldAlert className="mt-0.5 size-4 shrink-0 text-on-secondary-container" strokeWidth={1.9} />
             <div>
               <p className="text-label-md font-bold text-on-secondary-container">
@@ -316,7 +381,7 @@ export function ListingDetail() {
           </div>
         )}
 
-        <div className="mt-5 sm:mt-7">
+        <div className="mt-5 max-lg:hidden sm:mt-7">
           <Gallery images={listing.images} title={listing.title} />
         </div>
 
@@ -324,7 +389,7 @@ export function ListingDetail() {
           <div className="min-w-0">
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-outline-variant bg-surface-container   sm:grid-cols-4">
               {highlights.map(({ icon: Icon, label, value }) => (
-                <div className="min-w-0 bg-surface-low px-4 py-4 " key={label}>
+                <div className="min-w-0 bg-surface-low px-4 py-4 max-lg:bg-surface " key={label}>
                   <Icon className="size-4 text-on-surface-variant " strokeWidth={1.7} />
                   <p className="mt-2.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                     {label}
@@ -343,8 +408,8 @@ export function ListingDetail() {
 
           <aside className="order-first lg:order-last">
             <div className="lg:sticky lg:top-[92px]">
-              <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low ">
-                <div className="p-5 sm:p-7">
+              <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low max-lg:rounded-2xl max-lg:bg-surface ">
+                <div className="p-5 max-lg:p-4 sm:p-7">
                   <div className="hidden lg:block">
                     <p className="eyebrow text-on-surface-variant ">Asking price</p>
                     <p className="mt-2.5 font-display text-headline-lg leading-none  text-primary ">
@@ -506,7 +571,7 @@ export function ListingDetail() {
                   )}
                 </div>
 
-                <div className="flex items-start gap-2.5 border-t border-outline-variant bg-surface-container px-6 py-4   sm:px-7">
+                <div className="flex items-start gap-2.5 border-t border-outline-variant bg-surface-container px-6 py-4 max-lg:px-4   sm:px-7">
                   {needsVerification ? (
                     <ShieldAlert className="mt-0.5 size-4 shrink-0 text-tertiary " strokeWidth={1.8} />
                   ) : (
@@ -558,34 +623,36 @@ export function ListingDetail() {
       </div>
 
       <MobileBottomBar
+        actions={
+          <button
+            aria-label={saved ? 'Remove from saved parcels' : 'Save this parcel'}
+            aria-pressed={saved}
+            className={cn(
+              'grid size-10 shrink-0 place-items-center rounded-full border transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+              saved
+                ? 'border-secondary/40 bg-secondary-container text-tertiary'
+                : 'border-outline-variant bg-surface-container text-on-surface-variant',
+            )}
+            onClick={handleSave}
+            type="button"
+          >
+            <Heart className={cn('size-[18px]', saved && 'fill-current')} strokeWidth={1.9} />
+          </button>
+        }
         left={
           <div>
-            <p className="font-display text-title-md leading-none  text-primary ">
+            <p className="truncate font-display text-headline-sm leading-none tabular-nums text-primary">
               {formatPeso(listing.price)}
             </p>
-            <p className="mt-1 truncate text-label-sm font-medium text-on-surface-variant ">
+            <p className="mt-1 truncate text-label-md font-medium text-on-surface-variant">
               {formatArea(listing.areaSqm)} · {formatListingRate(listing)}
             </p>
           </div>
         }
       >
-        <button
-          aria-label={saved ? 'Remove from saved parcels' : 'Save this parcel'}
-          aria-pressed={saved}
-          className={cn(
- 'grid size-11 shrink-0 place-items-center rounded-full border transition',
-            saved
-              ? 'border-secondary/40 bg-secondary-container text-tertiary'
-              : 'border-outline-variant bg-surface-low text-on-surface-variant ',
-          )}
-          onClick={handleSave}
-          type="button"
-        >
-          <Heart className={cn('size-4', saved && 'fill-current')} strokeWidth={1.9} />
-        </button>
         {activeReservation ? (
           <Link
-            className={cn(buttonStyles('clay', 'md'), 'flex-1 whitespace-nowrap')}
+            className={cn(buttonStyles('clay', 'md'), 'w-full whitespace-nowrap')}
             to={`/reservations/${activeReservation.reference}`}
           >
             <FileCheck2 className="size-4" strokeWidth={1.9} />
@@ -593,7 +660,7 @@ export function ListingDetail() {
           </Link>
         ) : (
           <Button
-            className="flex-1 whitespace-nowrap"
+            className="w-full whitespace-nowrap"
             onClick={() => setCheckoutOpen(true)}
             size="md"
             variant="clay"

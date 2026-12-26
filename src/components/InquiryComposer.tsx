@@ -110,7 +110,7 @@ export function InquiryComposer({
             Your message
           </label>
           <textarea
-            className="mt-2 w-full resize-none rounded-2xl border border-outline-variant bg-surface-low p-3.5 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15 "
+            className="mt-2 w-full resize-none rounded-2xl border border-outline-variant bg-surface-low p-3.5 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15 max-sm:border-transparent max-sm:bg-surface-container "
             id="inquiry-body"
             maxLength={600}
             onChange={(event) => setBody(event.target.value)}

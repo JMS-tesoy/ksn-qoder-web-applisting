@@ -27,6 +27,10 @@ export function Modal({ open, onClose, children, label, className }: ModalProps)
       >
         <X className="size-4" strokeWidth={1.8} />
       </IconButton>
+      <div
+        aria-hidden="true"
+        className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-outline-variant sm:hidden"
+      />
       {children}
     </Dialog>
   );

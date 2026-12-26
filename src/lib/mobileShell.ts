@@ -34,7 +34,9 @@ const AUTH_PATHS = new Set([
 ]);
 
 export function shouldHideAppHeader(pathname: string) {
-  return AUTH_PATHS.has(pathname);
+  if (AUTH_PATHS.has(pathname)) return true;
+  if (/^\/listings\/[^/]+$/.test(pathname)) return true;
+  return false;
 }
 
 export function mobileHeaderMeta(pathname: string) {
@@ -44,6 +46,10 @@ export function mobileHeaderMeta(pathname: string) {
   }
   if (/^\/offers\/[^/]+$/.test(pathname)) return { title: 'Offer', backTo: '/offers' };
   return SECTION_META[pathname] ?? { title: 'Page not found', backTo: '/' };
+}
+
+export function hasMobileBottomBar(pathname: string) {
+  return /^\/listings\/[^/]+$/.test(pathname);
 }
 
 export function shouldHideTabBar(pathname: string, search = '') {

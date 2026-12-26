@@ -209,7 +209,7 @@ export function OfferDetail() {
                     : `${Math.round(((offer.amount - listing.price) / listing.price) * 100)}%`,
                 ],
               ].map(([label, value]) => (
-                <div className="bg-surface-low px-5 py-3.5 " key={label}>
+                <div className="bg-surface-low px-5 py-3.5 max-lg:bg-surface " key={label}>
                   <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                     {label}
                   </p>
@@ -305,7 +305,7 @@ export function OfferDetail() {
           </section>
 
           <Link
-            className="group flex items-center gap-4 rounded-2xl border border-outline-variant bg-surface-low p-3.5  transition hover: "
+            className="group flex items-center gap-4 rounded-2xl border border-outline-variant bg-surface-low p-3.5 max-lg:bg-surface transition hover: "
             to={`/listings/${listing.slug}`}
           >
             <div className="relative size-16 shrink-0 overflow-hidden rounded-xl">

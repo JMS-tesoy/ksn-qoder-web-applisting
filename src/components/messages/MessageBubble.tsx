@@ -27,8 +27,8 @@ export function MessageBubble({
         className={cn(
           'max-w-[86%] px-3.5 py-2.5 text-body-md leading-relaxed',
           mine
-            ? 'rounded-2xl rounded-br-md bg-primary text-on-primary'
-            : 'rounded-2xl rounded-bl-md bg-surface-container text-on-surface-variant',
+            ? 'max-lg:rounded-br-[4px] rounded-2xl rounded-br-md bg-primary text-on-primary'
+            : 'max-lg:rounded-bl-[4px] rounded-2xl rounded-bl-md bg-surface-container text-on-surface-variant',
         )}
       >
         {message.body}

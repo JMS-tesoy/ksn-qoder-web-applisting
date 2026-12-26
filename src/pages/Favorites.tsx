@@ -113,7 +113,7 @@ export function Favorites() {
               </Link>
               {savedListings.length > 0 && (
                 <button
-                  className="inline-flex h-11 items-center gap-2 rounded-xl border border-outline-variant bg-transparent px-4 text-body-md font-semibold text-on-surface-variant transition hover:border-secondary/40 hover:text-tertiary "
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-outline-variant bg-transparent px-4 text-body-md font-semibold text-on-surface-variant transition hover:border-secondary/40 hover:text-tertiary max-lg:h-[52px] "
                   onClick={() => setClearOpen(true)}
                   type="button"
                 >
@@ -125,7 +125,7 @@ export function Favorites() {
           </div>
 
           {savedListings.length > 0 && (
-            <div className="mt-8 grid max-w-3xl grid-cols-2 overflow-hidden rounded-2xl border border-outline-variant bg-surface/70    sm:grid-cols-3">
+            <div className="mt-6 grid max-w-3xl grid-cols-2 overflow-hidden rounded-2xl border border-outline-variant bg-surface/70 max-lg:bg-surface sm:mt-8 sm:grid-cols-3">
               <div className="px-4 py-4 sm:px-5">
                 <Heart className="size-3.5 text-tertiary" strokeWidth={1.9} />
                 <p className="mt-2 font-display text-headline-md leading-none  text-on-surface ">
@@ -208,7 +208,7 @@ export function Favorites() {
               </p>
             </div>
 
-            <div className="mt-7 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 grid gap-x-6 gap-y-10 max-lg:gap-x-4 max-lg:gap-y-6 sm:mt-7 sm:grid-cols-2 xl:grid-cols-3">
               {savedListings.map((listing, index) => (
                 <Reveal delay={index * 70} key={listing.id}>
                   <ListingCard listing={listing} />
@@ -219,7 +219,7 @@ export function Favorites() {
         )}
 
         {suggestions.length > 0 && (
-          <div className="mt-16 border-t border-outline-variant pt-12  sm:mt-20">
+          <div className="mt-16 border-t border-outline-variant pt-12 max-lg:mt-10 max-lg:pt-8 sm:mt-20">
             <SectionHeading
               action={
                 <Link className={buttonStyles('outline', 'md')} to="/listings">

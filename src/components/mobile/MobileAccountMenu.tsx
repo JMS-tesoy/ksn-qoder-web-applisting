@@ -23,6 +23,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { hasActiveAgentAccess } from '../../lib/account';
+import { ksnListTile } from '../../lib/ksnMobile';
 import { avatarPublicUrl } from '../../lib/avatars';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
@@ -119,7 +120,7 @@ export function MobileAccountMenu() {
       <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface">
         {user ? (
           <Link
-            className="flex min-h-[64px] items-center gap-3 border-b border-outline-variant px-4 py-3 transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+            className="flex min-h-[64px] items-center gap-3 border-b border-outline-variant bg-surface-container/40 px-3.5 py-3 transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
             to="/account?tab=profile"
           >
             <UserAvatar
@@ -147,17 +148,19 @@ export function MobileAccountMenu() {
           {links.map(({ label, to, icon: Icon, count: badgeCount }) => (
             <li key={to}>
               <Link
-                className="flex min-h-[44px] items-center gap-3 px-4 py-2.5 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-surface-container hover:text-on-surface"
+                className="flex min-h-[56px] items-center gap-3 px-3.5 py-2 text-body-md font-semibold text-on-surface transition-colors duration-tap ease-stitch hover:bg-surface-container"
                 to={to}
               >
-                <Icon className="size-4 text-on-surface-variant" strokeWidth={1.8} />
-                <span className="flex-1">{label}</span>
+                <span className={ksnListTile}>
+                  <Icon className="size-[18px]" strokeWidth={1.8} />
+                </span>
+                <span className="flex-1 truncate">{label}</span>
                 {Boolean(badgeCount) && (
-                  <span className="grid min-w-[18px] place-items-center rounded-full bg-primary-container px-1.5 py-0.5 text-label-sm font-semibold text-on-primary-container">
+                  <span className="grid min-w-[20px] place-items-center rounded-full bg-primary-container px-1.5 py-0.5 text-label-sm font-bold text-on-primary-container">
                     {badgeCount}
                   </span>
                 )}
-                <ChevronRight className="size-3.5 text-on-surface-variant" strokeWidth={1.9} />
+                <ChevronRight className="size-4 text-on-surface-variant" strokeWidth={1.9} />
               </Link>
             </li>
           ))}
@@ -171,7 +174,7 @@ export function MobileAccountMenu() {
         </Button>
         <button
           className={cn(
- 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-outline-variant px-4 text-label-lg font-semibold text-on-surface-variant transition-colors duration-tap ease-stitch hover:bg-error-container hover:text-on-error-container',
+ 'inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl border border-outline-variant bg-surface px-4 text-body-md font-semibold text-on-surface transition-colors duration-tap ease-stitch hover:bg-error-container hover:text-on-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           )}
           onClick={handleSignOut}
           type="button"

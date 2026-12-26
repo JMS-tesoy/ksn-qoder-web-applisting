@@ -263,7 +263,7 @@ export function Guide() {
             <div className="mt-4 grid gap-3 sm:mt-5 sm:grid-cols-2">
               {TITLE_TYPES.map(({ icon: Icon, ...title }) => (
                 <div
-                  className="rounded-2xl border border-outline-variant bg-surface-low p-4 "
+                  className="rounded-2xl border border-outline-variant bg-surface-low p-4 max-lg:bg-surface "
                   key={title.name}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -301,7 +301,7 @@ export function Guide() {
               Closing costs typically add 3–6% on top of the price. Most are buyer-side by custom,
               but every line is negotiable — agree on it in writing.
             </p>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-outline-variant bg-surface-low    sm:mt-5">
+            <div className="mt-4 overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface sm:mt-5">
               <div className="hidden grid-cols-[1.3fr_0.7fr_0.7fr] gap-3 border-b border-outline-variant bg-surface-container/60 px-4 py-2.5 text-label-sm font-bold uppercase  text-on-surface-variant    sm:grid">
                 <span>Cost</span>
                 <span className="text-right">Typical rate</span>
@@ -342,7 +342,7 @@ export function Guide() {
             <ol className="mt-4 space-y-3 sm:mt-5">
               {PURCHASE_STEPS.map((step, index) => (
                 <li
-                  className="flex gap-3 rounded-2xl border border-outline-variant bg-surface-low p-4 "
+                  className="flex gap-3 rounded-2xl border border-outline-variant bg-surface-low p-4 max-lg:bg-surface "
                   key={step.title}
                 >
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-container font-display text-body-md text-primary ">
@@ -405,7 +405,7 @@ export function Guide() {
                     <ArrowRight className="size-3.5" strokeWidth={1.9} />
                   </Link>
                   <Link
-                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 px-4 text-body-md font-bold text-white/75 transition hover:border-white/30 hover:bg-surface-low/[0.06] hover:text-white"
+                    className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-white/15 px-4 text-body-md font-bold text-white/75 transition hover:border-white/30 hover:bg-surface-low/[0.06] hover:text-white max-lg:h-[52px] "
                     to="/messages"
                   >
                     <MessageCircle className="size-3.5" strokeWidth={1.9} />

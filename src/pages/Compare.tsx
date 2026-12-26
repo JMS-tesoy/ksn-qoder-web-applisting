@@ -168,12 +168,12 @@ export function Compare() {
 
             <div className="flex w-full shrink-0 flex-col gap-2 pb-1 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
               {items.length > 0 && (
-                <Button onClick={handleClear} variant="outline">
+                <Button className="max-lg:w-full" onClick={handleClear} variant="outline">
                   <X className="size-3.5" strokeWidth={1.9} />
                   Clear all
                 </Button>
               )}
-              <Link className={buttonStyles('primary', 'md')} to="/listings">
+              <Link className={buttonStyles('primary', 'md', 'max-lg:w-full')} to="/listings">
                 Browse listings
                 <ArrowRight className="size-4" strokeWidth={1.8} />
               </Link>
@@ -229,14 +229,14 @@ export function Compare() {
               Swipe the table sideways to see every parcel.
             </p>
 
-            <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low ">
+            <div className="overflow-hidden rounded-3xl border border-outline-variant bg-surface-low max-lg:rounded-2xl max-lg:bg-surface ">
               <div className="overflow-x-auto">
                 <div style={{ minWidth }}>
                   <div
-                    className="grid bg-surface-low "
+                    className="grid bg-surface-low max-lg:bg-surface "
                     style={{ gridTemplateColumns: template }}
                   >
-                    <div className="sticky left-0 z-10 flex flex-col justify-end bg-surface-container px-4 py-4 ">
+                    <div className="sticky left-0 z-10 flex flex-col justify-end bg-surface-container px-4 py-4 max-lg:bg-surface ">
                       <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                         Parcel
                       </p>
@@ -299,7 +299,7 @@ export function Compare() {
                       key={row.label}
                       style={{ gridTemplateColumns: template }}
                     >
-                      <div className="sticky left-0 z-10 bg-surface-low px-4 py-3.5 ">
+                      <div className="sticky left-0 z-10 bg-surface-low px-4 py-3.5 max-lg:bg-surface ">
                         <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                           {row.label}
                         </p>

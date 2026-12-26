@@ -119,7 +119,7 @@ export function AgentMessages() {
         ) : (
           <div
             className={cn(
-              'overflow-hidden rounded-3xl border border-outline-variant bg-surface-low lg:grid lg:grid-cols-[330px_minmax(0,1fr)]',
+              'overflow-hidden rounded-3xl border border-outline-variant bg-surface-low max-lg:rounded-2xl max-lg:bg-surface lg:grid lg:grid-cols-[330px_minmax(0,1fr)]',
               selected
                 ? 'lg:h-[calc(100dvh-18rem)] lg:min-h-[540px]'
                 : 'lg:min-h-[480px]',
@@ -148,13 +148,13 @@ export function AgentMessages() {
                     <Link
                       aria-label={`Conversation with ${threadBuyer} about ${listing.title}`}
                       className={cn(
-                        'flex w-full gap-3 px-4 py-4 text-left transition-colors',
+                        'flex w-full gap-3 px-4 py-4 text-left transition-colors max-lg:px-3.5',
                         active ? 'bg-surface-container' : 'hover:bg-surface-container/60',
                       )}
                       key={thread.id}
                       to={`/agent/messages?thread=${thread.id}`}
                     >
-                      <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary max-lg:border-outline-variant">
                         <MessageCircle className="size-4" strokeWidth={1.8} />
                       </span>
                       <div className="min-w-0 flex-1">
@@ -206,13 +206,13 @@ export function AgentMessages() {
                   <div className="flex shrink-0 items-center gap-3 border-b border-outline-variant px-4 py-3.5 sm:px-5">
                     <button
                       aria-label="Back to all inquiries"
-                      className="grid size-8 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary lg:hidden"
+                      className="grid size-10 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition-colors duration-tap hover:border-primary/30 hover:text-primary lg:hidden"
                       onClick={() => setSearchParams({})}
                       type="button"
                     >
-                      <ArrowLeft className="size-3.5" strokeWidth={2} />
+                      <ArrowLeft className="size-4" strokeWidth={2} />
                     </button>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary max-lg:border-outline-variant">
                       <MessageCircle className="size-4" strokeWidth={1.8} />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -282,7 +282,7 @@ export function AgentMessages() {
                     <div className="flex items-end gap-2">
                       <textarea
                         aria-label="Reply to buyer"
-                        className="min-h-[52px] flex-1 resize-none rounded-2xl border border-outline-variant bg-surface-container/60 px-3.5 py-3 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15"
+                        className="min-h-[52px] flex-1 resize-none rounded-2xl border border-outline-variant bg-surface-container/60 px-3.5 py-3 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15 max-lg:border-transparent max-lg:bg-surface-container"
                         maxLength={600}
                         onChange={(event) => setDraft(event.target.value)}
                         onKeyDown={(event) => {

@@ -133,7 +133,7 @@ export function Notifications() {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant ">
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant max-lg:h-[52px] max-lg:bg-surface ">
             <Bell className="size-3.5 text-tertiary" strokeWidth={1.9} />
             {unreadCount} unread
           </span>
@@ -152,10 +152,10 @@ export function Notifications() {
             <button
               aria-pressed={active}
               className={cn(
- 'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-label-md font-semibold transition-colors',
+ 'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-label-md font-semibold transition-colors max-lg:h-10',
                 active
                   ? 'border-primary bg-primary text-on-primary '
-                  : 'border-outline-variant bg-surface-low text-on-surface-variant hover:border-primary/30 hover:text-primary ',
+                  : 'border-outline-variant bg-surface-low text-on-surface-variant hover:border-primary/30 hover:text-primary max-lg:bg-surface ',
               )}
               key={value}
               onClick={() => setFilter(value)}
@@ -197,7 +197,7 @@ export function Notifications() {
             title={empty.title}
           />
         ) : (
-          <ul className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low  divide-y divide-outline-variant ">
+          <ul className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface divide-y divide-outline-variant ">
             {visible.map((notification) => {
               const meta = TYPE_META[notification.type];
               const Icon = meta.icon;
@@ -212,13 +212,13 @@ export function Notifications() {
                   key={notification.id}
                 >
                   <Link
-                    className="flex items-start gap-3.5 py-4 pl-4 pr-12 sm:pl-6 sm:pr-14"
+                    className="flex items-start gap-3.5 py-4 pl-4 pr-12 sm:pl-6 sm:pr-14 max-lg:py-3.5"
                     onClick={() => markRead(notification.id)}
                     to={href}
                   >
                     <span
                       className={cn(
- 'mt-0.5 grid size-9 shrink-0 place-items-center rounded-full',
+ 'mt-0.5 grid size-9 shrink-0 place-items-center rounded-full max-lg:size-10 max-lg:rounded-xl',
                         meta.iconClass,
                       )}
                     >
@@ -254,7 +254,7 @@ export function Notifications() {
                   </Link>
                   <button
                     aria-label={`Dismiss: ${notification.title}`}
-                    className="absolute right-2.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-surface-container hover:text-tertiary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:opacity-0 sm:group-hover:opacity-100 "
+                    className="absolute right-2.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-surface-container hover:text-tertiary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-lg:size-9 sm:opacity-0 sm:group-hover:opacity-100 "
                     onClick={() => {
                       dismissNotification(notification.id);
                       showToast('Notification dismissed.', 'info');

@@ -198,8 +198,8 @@ export function Messages() {
               className={cn(
                 'overflow-hidden bg-surface-low',
                 selected
-                  ? 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-[calc(3.25rem+env(safe-area-inset-top))] max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:border-t max-lg:border-outline-variant lg:grid lg:h-[calc(100dvh-16rem)] lg:min-h-[520px] lg:grid-cols-[330px_minmax(0,1fr)] lg:rounded-3xl lg:border lg:border-outline-variant'
-                  : 'max-lg:flex max-lg:min-h-[calc(100dvh-5.5rem)] max-lg:flex-col rounded-3xl border border-outline-variant lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]',
+                  ? 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-[calc(3.25rem+env(safe-area-inset-top))] max-lg:z-30 max-lg:flex max-lg:flex-col max-lg:border-t max-lg:border-outline-variant max-lg:bg-surface lg:grid lg:h-[calc(100dvh-16rem)] lg:min-h-[520px] lg:grid-cols-[330px_minmax(0,1fr)] lg:rounded-3xl lg:border lg:border-outline-variant'
+                  : 'max-lg:flex max-lg:min-h-[calc(100dvh-5.5rem)] max-lg:flex-col max-lg:rounded-2xl max-lg:bg-surface rounded-3xl border border-outline-variant lg:grid lg:min-h-[460px] lg:grid-cols-[330px_minmax(0,1fr)]',
               )}
             >
               <div
@@ -225,7 +225,7 @@ export function Messages() {
                       <Link
                         aria-label={`Conversation about ${listing.title}`}
                         className={cn(
- 'flex w-full gap-3 px-4 py-4 text-left transition-colors',
+ 'flex w-full gap-3 px-4 py-4 text-left transition-colors max-lg:px-3.5',
                           active
                             ? 'bg-surface-container '
                             : 'hover:bg-surface-container/60 ',
@@ -236,11 +236,11 @@ export function Messages() {
                         {listing.agent ? (
                           <img
                             alt=""
-                            className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
+                            className="size-11 shrink-0 rounded-full border-2 border-white object-cover max-lg:border-outline-variant"
                             src={listing.agent.avatar}
                           />
                         ) : (
-                          <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary ">
+                          <span className="grid size-11 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary max-lg:border-outline-variant">
                             <MessageCircle className="size-4" strokeWidth={1.8} />
                           </span>
                         )}
@@ -293,20 +293,20 @@ export function Messages() {
                     <div className="flex shrink-0 items-center gap-3 border-b border-outline-variant px-4 py-3.5 sm:px-5">
                       <button
                         aria-label="Back to all conversations"
-                        className="grid size-8 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition hover:border-primary/30 hover:text-primary     lg:hidden"
+                        className="grid size-10 shrink-0 place-items-center rounded-full border border-outline-variant text-on-surface-variant transition-colors duration-tap hover:border-primary/30 hover:text-primary lg:hidden"
                         onClick={() => setSearchParams({})}
                         type="button"
                       >
-                        <ArrowLeft className="size-3.5" strokeWidth={2} />
+                        <ArrowLeft className="size-4" strokeWidth={2} />
                       </button>
                       {selected.listing.agent ? (
                         <img
                           alt={selected.listing.agent.name}
-                          className="size-10 shrink-0 rounded-full border-2 border-white object-cover "
+                          className="size-10 shrink-0 rounded-full border-2 border-white object-cover max-lg:border-outline-variant"
                           src={selected.listing.agent.avatar}
                         />
                       ) : (
-                        <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary ">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-white bg-primary-container text-primary max-lg:border-outline-variant">
                           <MessageCircle className="size-4" strokeWidth={1.8} />
                         </span>
                       )}
@@ -380,7 +380,7 @@ export function Messages() {
                       <div className="flex items-end gap-2">
                         <textarea
                           aria-label="Your reply"
-                          className="min-h-[52px] flex-1 resize-none rounded-2xl border border-outline-variant bg-surface-container/60 px-3.5 py-3 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15 "
+                          className="min-h-[52px] flex-1 resize-none rounded-2xl border border-outline-variant bg-surface-container/60 px-3.5 py-3 text-body-md leading-relaxed text-on-surface placeholder:text-on-surface-variant focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/15 max-lg:border-transparent max-lg:bg-surface-container "
                           maxLength={600}
                           onChange={(event) => setDraft(event.target.value)}
                           onKeyDown={(event) => {

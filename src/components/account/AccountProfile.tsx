@@ -407,7 +407,7 @@ export function AccountProfile({ user }: { user: UserProfile }) {
     <div className="space-y-5">
       <ProfilePhotoManager user={user} />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.42fr)_minmax(300px,0.58fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.42fr)_minmax(300px,0.58fr)]">
       <section className="surface overflow-hidden rounded-2xl">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-outline-variant px-5 py-4 ">
           <div>

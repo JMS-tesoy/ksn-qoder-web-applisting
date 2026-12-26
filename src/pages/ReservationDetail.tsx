@@ -167,7 +167,7 @@ export function ReservationDetail() {
             </div>
           )}
 
-          <section className="rounded-2xl border border-outline-variant bg-surface-low p-5    sm:p-6">
+          <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface max-lg:p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="font-display text-headline-sm  text-on-surface ">
                 Purchase tracker
@@ -255,7 +255,7 @@ export function ReservationDetail() {
           </section>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 ">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface max-lg:p-4 ">
               <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Payment schedule
               </h2>
@@ -309,7 +309,7 @@ export function ReservationDetail() {
               </p>
             </section>
 
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 ">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface max-lg:p-4 ">
               <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Documents
               </h2>
@@ -354,14 +354,14 @@ export function ReservationDetail() {
 
         <aside className="order-first lg:order-last">
           <div className="lg:sticky lg:top-[92px]">
-            <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low ">
+            <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface ">
               <div className="relative aspect-[16/10] overflow-hidden bg-surface-container ">
                 <PropertyImage alt={listing.title} sizes="(min-width: 1024px) 380px, 100vw" src={listing.images[0]} />
                 <div className="absolute left-3 top-3 rounded-full bg-surface-low/85 p-0.5 ">
                   <ReservationStatusBadge status={reservation.status} />
                 </div>
               </div>
-              <div className="p-5 sm:p-6">
+              <div className="p-5 max-lg:p-4 sm:p-6">
                 <p className="eyebrow text-on-surface-variant ">Held parcel</p>
                 <p className="mt-2 font-display text-headline-md leading-none  text-primary ">
                   {formatPeso(listing.price)}

@@ -188,7 +188,7 @@ export function MyVisits() {
           </div>
 
           {viewings.length > 0 && (
-            <div className="mt-5 grid max-w-3xl grid-cols-3 divide-x divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface/70     sm:mt-8">
+            <div className="mt-5 grid max-w-3xl grid-cols-3 divide-x divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface/70 max-lg:bg-surface sm:mt-8">
               <div className="px-4 py-4 sm:px-5">
                 <CalendarDays className="size-3.5 text-primary " strokeWidth={1.9} />
                 <p className="mt-2 font-display text-headline-md leading-none  text-on-surface ">
@@ -261,7 +261,7 @@ export function MyVisits() {
         </div>
 
         {visible.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-14 text-center ">
+          <div className="mt-8 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-14 text-center max-lg:bg-surface max-lg:py-10 ">
             <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-container text-primary ">
               <CalendarDays className="size-5" strokeWidth={1.7} />
             </span>
@@ -362,11 +362,11 @@ function ViewingCard({
   onBookAgain: () => void;
 }) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low  transition-shadow hover: ">
+    <article className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface transition-shadow hover: ">
       <div className="grid sm:grid-cols-[220px_1fr]">
         <Link
           aria-label={`View ${listing.title}`}
-          className="group relative block h-48 overflow-hidden sm:h-full sm:min-h-[228px]"
+          className="group relative block aspect-[16/9] overflow-hidden sm:aspect-auto sm:h-full sm:min-h-[228px]"
           to={`/listings/${listing.slug}`}
         >
           <PropertyImage
@@ -405,7 +405,7 @@ function ViewingCard({
           </p>
 
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-            <div className="rounded-xl border border-outline-variant bg-surface-container/60 p-3 ">
+            <div className="rounded-xl border border-outline-variant bg-surface-container/60 p-3 max-lg:bg-surface-low ">
               <div className="flex items-center gap-1.5">
                 <CalendarDays className="size-3.5 text-on-surface-variant " strokeWidth={1.8} />
                 <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
@@ -420,7 +420,7 @@ function ViewingCard({
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5 rounded-xl border border-outline-variant bg-surface-container/60 p-3 ">
+            <div className="flex items-center gap-2.5 rounded-xl border border-outline-variant bg-surface-container/60 p-3 max-lg:bg-surface-low ">
               {listing.agent ? (
                 <>
                   <img
@@ -438,7 +438,7 @@ function ViewingCard({
                   </div>
                   <a
                     aria-label={`Call ${listing.agent.name}`}
-                    className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-low text-primary  transition hover:bg-primary hover:text-on-primary "
+                    className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-low text-primary transition hover:bg-primary hover:text-on-primary max-lg:size-10 "
                     href={`tel:${listing.agent.phone.replace(/\s/g, '')}`}
                   >
                     <Phone className="size-3.5" strokeWidth={1.8} />

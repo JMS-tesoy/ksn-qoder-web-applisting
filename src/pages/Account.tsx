@@ -14,7 +14,8 @@ import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../context/FavoritesContext';
 import { useViewings } from '../context/ViewingsContext';
 import { useListings } from '../context/ListingsContext';
-import { INTENT_LABELS, formatMemberSince } from '../lib/account';
+import { INTENT_LABELS, formatMemberSince, hasActiveAgentAccess } from '../lib/account';
+import { ksnPill } from '../lib/ksnMobile';
 import { avatarPublicUrl } from '../lib/avatars';
 import { todayKey } from '../lib/schedule';
 import { formatCompactPeso } from '../lib/utils';
@@ -83,7 +84,78 @@ export function Account() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-outline-variant bg-surface-container ">
+      <section className="border-b border-outline-variant bg-surface lg:hidden">
+        <div className="px-4 pb-4 pt-4">
+          <div className="flex flex-col items-center text-center">
+            <UserAvatar
+              className="!size-[72px]"
+              name={user.name}
+              size="xl"
+              src={avatarPublicUrl(user.avatarPath)}
+              tone={user.avatarTone}
+            />
+            <h1 className="mt-3 font-display text-headline-md leading-tight text-on-surface">
+              Good to see you, <span className="italic text-primary">{firstName}.</span>
+            </h1>
+            <p className="mt-1 max-w-[260px] truncate text-label-md text-on-surface-variant">
+              {user.email}
+            </p>
+            <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 text-label-sm text-on-surface-variant">
+              <MapPin className="size-3" strokeWidth={1.9} />
+              {user.location || 'Negros Island'}
+              <span aria-hidden="true">·</span>
+              Member since {formatMemberSince(user.memberSince)}
+            </p>
+            <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
+              {hasActiveAgentAccess(user) && <span className={ksnPill('sand')}>KSN agent</span>}
+              <span className={ksnPill('sand')}>{INTENT_LABELS[user.intent]}</span>
+              {user.verified && (
+                <span className={ksnPill('green')}>
+                  <ShieldCheck className="size-3" strokeWidth={2.2} />
+                  Verified
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="rounded-xl border border-outline-variant bg-surface-low px-2 py-2.5 text-center">
+              <p className="font-display text-headline-sm leading-none text-primary">
+                {favoriteIds.length}
+              </p>
+              <p className="mt-1.5 text-label-sm font-semibold text-on-surface-variant">Saved</p>
+            </div>
+            <div className="rounded-xl border border-outline-variant bg-surface-low px-2 py-2.5 text-center">
+              <p className="font-display text-headline-sm leading-none text-primary">
+                {activeViewings.length}
+              </p>
+              <p className="mt-1.5 text-label-sm font-semibold text-on-surface-variant">Visits ahead</p>
+            </div>
+            <div className="rounded-xl border border-outline-variant bg-surface-low px-2 py-2.5 text-center">
+              <p className="font-display text-headline-sm leading-none text-primary">
+                {shortlistValue > 0 ? formatCompactPeso(shortlistValue) : '—'}
+              </p>
+              <p className="mt-1.5 text-label-sm font-semibold text-on-surface-variant">Saved value</p>
+            </div>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Link className={buttonStyles('primary', 'md', 'w-full')} to="/listings">
+              Browse listings
+              <ArrowRight className="size-4" strokeWidth={1.8} />
+            </Link>
+            <button
+              className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl border border-outline-variant bg-surface px-4 text-body-md font-semibold text-on-surface transition-colors duration-tap ease-stitch hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              onClick={() => setTab('profile')}
+              type="button"
+            >
+              Edit profile
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden border-b border-outline-variant bg-surface-container max-lg:hidden">
         <TopographicLines className="absolute -right-56 -top-64 h-[720px] w-[720px] text-primary/[0.035] " />
         <div className="container-wide relative pb-6 pt-4 sm:pb-10 sm:pt-9">
           <nav

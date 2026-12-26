@@ -87,11 +87,11 @@ export function Reservations() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant ">
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant max-lg:h-[52px] max-lg:bg-surface ">
             <FileCheck2 className="size-3.5 text-primary " strokeWidth={1.9} />
             {active.length} active
           </span>
-          <Link className={buttonStyles('outline', 'md')} to="/listings">
+          <Link className={buttonStyles('outline', 'md', 'max-lg:flex-1')} to="/listings">
             Browse listings
             <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
           </Link>
@@ -108,7 +108,7 @@ export function Reservations() {
               {active.length} {active.length === 1 ? 'parcel' : 'parcels'} held for you
             </span>
           </div>
-          <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-4 grid gap-5 max-lg:gap-4 md:grid-cols-2 xl:grid-cols-3">
             {active.map((row, index) => (
               <Reveal delay={index * 70} key={row.reservation.id}>
                 <ReservationCard row={row} />
@@ -123,7 +123,7 @@ export function Reservations() {
           <h2 className="text-body-md font-bold uppercase  text-on-surface-variant ">
             History
           </h2>
-          <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-4 grid gap-5 max-lg:gap-4 md:grid-cols-2 xl:grid-cols-3">
             {history.map((row, index) => (
               <Reveal delay={index * 70} key={row.reservation.id}>
                 <ReservationCard row={row} />
@@ -145,7 +145,7 @@ function ReservationCard({ row }: { row: ReservationRow }) {
 
   return (
     <Link
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-low  transition duration-tap  hover: "
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface transition duration-tap hover: "
       to={`/reservations/${reservation.reference}`}
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-surface-container ">
@@ -154,7 +154,7 @@ function ReservationCard({ row }: { row: ReservationRow }) {
           <ReservationStatusBadge status={reservation.status} />
         </div>
       </div>
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-5 max-lg:p-4">
         <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
           {reservation.reference}
         </p>

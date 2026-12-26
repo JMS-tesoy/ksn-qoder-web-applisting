@@ -18,10 +18,10 @@ function OfferCard({ offer, listing }: { offer: Offer; listing: Listing }) {
 
   return (
     <Link
-      className="group block overflow-hidden rounded-2xl border border-outline-variant bg-surface-low  transition  hover: "
+      className="group block overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface transition hover: "
       to={`/offers/${offer.reference}`}
     >
-      <div className="relative h-36 overflow-hidden">
+      <div className="relative h-36 overflow-hidden max-lg:h-auto max-lg:aspect-[16/9]">
         <PropertyImage alt={listing.title} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 50vw" src={listing.images[0]} />
         <div className="absolute inset-0 bg-deep/40" />
         <OfferStatusBadge className="absolute left-3 top-3 bg-surface/90 " status={offer.status} />
@@ -40,7 +40,7 @@ function OfferCard({ offer, listing }: { offer: Offer; listing: Listing }) {
 
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-outline-variant pt-3 ">
           <div>
-            <p className="font-display text-headline-sm leading-none  text-on-surface ">
+            <p className="font-display text-headline-sm leading-none text-on-surface max-lg:text-primary ">
               {formatPeso(offer.amount)}
             </p>
             <p className="mt-1.5 text-label-sm font-semibold uppercase  text-on-surface-variant ">
@@ -112,11 +112,11 @@ export function Offers() {
           </p>
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant ">
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant max-lg:h-[52px] max-lg:bg-surface ">
             <Handshake className="size-3.5 text-primary " strokeWidth={1.9} />
             {active.length} active
           </span>
-          <Link className={buttonStyles('outline', 'md')} to="/listings">
+          <Link className={buttonStyles('outline', 'md', 'max-lg:flex-1')} to="/listings">
             Browse listings
             <ArrowUpRight className="size-3.5" strokeWidth={1.9} />
           </Link>
@@ -152,7 +152,7 @@ export function Offers() {
                   {active.length} {pluralize(active.length, 'parcel')} with a live figure
                 </span>
               </div>
-              <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-4 grid gap-5 max-lg:gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {active.map(({ offer, listing }) => (
                   <OfferCard key={offer.reference} listing={listing} offer={offer} />
                 ))}
@@ -165,7 +165,7 @@ export function Offers() {
               <h2 className="text-body-md font-bold uppercase  text-on-surface-variant ">
                 Settled
               </h2>
-              <div className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <div className="mt-4 grid gap-5 max-lg:gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {closed.map(({ offer, listing }) => (
                   <OfferCard key={offer.reference} listing={listing} offer={offer} />
                 ))}

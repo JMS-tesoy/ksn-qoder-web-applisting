@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Check, ChevronDown, MapPin, X } from 'lucide-react';
 import { locations } from '../../data';
 import { useListings } from '../../context/ListingsContext';
-import { cn } from '../../lib/utils';
+import { cn, pluralize } from '../../lib/utils';
 import { ksnListTile } from '../../lib/ksnMobile';
 import { IconButton } from '../IconButton';
 import { MobileSheet } from './MobileSheet';
@@ -13,7 +13,7 @@ interface HomeLocationPillProps {
 }
 
 export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
-  const { cityCounts } = useListings();
+  const { cityCounts, listings } = useListings();
   const [open, setOpen] = useState(false);
   const titleId = useId();
 
@@ -27,13 +27,13 @@ export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface py-2 pl-3 pr-2.5 text-label-md font-semibold text-on-surface transition-colors duration-tap ease-stitch hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container py-2 pl-3 pr-2.5 text-label-md font-semibold text-on-secondary-container transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onClick={() => setOpen(true)}
         type="button"
       >
-        <MapPin className="size-4 text-primary" strokeWidth={1.9} />
-        {city ? city.replace(' City', '') : 'Negros Island'}
-        <ChevronDown className="size-4 text-on-surface-variant" strokeWidth={1.9} />
+        <MapPin className="size-4" strokeWidth={1.9} />
+        {city ? city.replace(' City', '') : 'Negros Oriental'}
+        <ChevronDown className="size-4" strokeWidth={1.9} />
       </button>
 
       <MobileSheet
@@ -44,20 +44,12 @@ export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
       >
         <div className="flex items-start justify-between gap-3 pb-3 pt-1">
           <div>
-            <p className="eyebrow text-primary">
-              Browse location
-            </p>
-            <h2
-              className="mt-1 text-headline-sm text-on-surface"
-              id={titleId}
-            >
+            <p className="eyebrow text-primary">Browse location</p>
+            <h2 className="mt-1 text-headline-sm text-on-surface" id={titleId}>
               Where on Negros?
             </h2>
           </div>
-          <IconButton
-            label="Close location picker"
-            onClick={() => setOpen(false)}
-          >
+          <IconButton label="Close location picker" onClick={() => setOpen(false)}>
             <X className="size-4" strokeWidth={1.9} />
           </IconButton>
         </div>
@@ -65,8 +57,8 @@ export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
         <div className="space-y-1.5">
           <LocationRow
             active={!city}
-            label="Anywhere on Negros"
-            meta={`${locations.length} cities · 28 parcels`}
+            label="Negros Oriental"
+            meta={`${locations.length} ${pluralize(locations.length, 'city', 'cities')} · ${listings.length} ${pluralize(listings.length, 'parcel')}`}
             onClick={() => select('')}
           />
           {locations.map((location) => (
@@ -74,7 +66,7 @@ export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
               active={city === location.city}
               key={location.city}
               label={location.city}
-              meta={`${cityCounts[location.city]} ${cityCounts[location.city] === 1 ? 'parcel' : 'parcels'}`}
+              meta={`${cityCounts[location.city] ?? 0} ${pluralize(cityCounts[location.city] ?? 0, 'parcel')}`}
               onClick={() => select(location.city)}
             />
           ))}

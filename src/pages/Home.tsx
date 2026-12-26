@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -15,11 +15,9 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { PropertyType } from '../types';
 import { locations } from '../data';
 import { useListings } from '../context/ListingsContext';
 import { cn, formatArea, formatNumber, formatPeso, listingLocation } from '../lib/utils';
-import { ksnChip, ksnEmptyView, ksnSectionHeader } from '../lib/ksnMobile';
 import { usePageTitle } from '../lib/usePageTitle';
 import { buttonStyles } from '../components/Button';
 import { ListingCard } from '../components/ListingCard';
@@ -27,8 +25,7 @@ import { PropertyImage } from '../components/PropertyImage';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SectionHeading';
 import { TopographicLines } from '../components/TopographicLines';
-import { HomeFeaturedCard } from '../components/mobile/HomeFeaturedCard';
-import { HomeLocationPill } from '../components/mobile/HomeLocationPill';
+import { HomeMobile } from '../components/mobile/HomeMobile';
 import { useSellerModal } from '../context/SellerModalContext';
 
 const STANDARDS = [
@@ -50,14 +47,6 @@ const STANDARDS = [
   },
 ];
 
-const HOME_CATEGORIES: Array<{ id: string; label: string; types: PropertyType[] }> = [
-  { id: 'all', label: 'All lots', types: [] },
-  { id: 'residential', label: 'Residential', types: ['Residential Lot'] },
-  { id: 'farm', label: 'Farm & land', types: ['Agricultural Land', 'Vacant Land'] },
-  { id: 'coastal', label: 'Coastal', types: ['Coastal Land'] },
-  { id: 'commercial', label: 'Commercial', types: ['Commercial Lot'] },
-];
-
 export function Home() {
   usePageTitle('Land for sale on Negros Island');
   const navigate = useNavigate();
@@ -75,7 +64,6 @@ export function Home() {
   const [city, setCity] = useState('');
   const [type, setType] = useState('');
   const [budget, setBudget] = useState('');
-  const [homeCategory, setHomeCategory] = useState('all');
 
   const showcase = listings[0];
   const showcaseNeedsVerification = showcase?.verificationStatus === 'needs_verification';
@@ -111,40 +99,6 @@ export function Home() {
       icon: MapPin,
     },
   ];
-
-  const activeCategory = HOME_CATEGORIES.find((category) => category.id === homeCategory) ?? HOME_CATEGORIES[0];
-  const shortCity = city ? city.replace(' City', '') : '';
-
-  const mobileListings = useMemo(
-    () =>
-      listings
-        .filter(
-          (listing) =>
-            (!city || listing.city === city) &&
-            (!activeCategory.types.length || activeCategory.types.includes(listing.propertyType)),
-        )
-        .sort(
-          (a, b) =>
-            Number(b.featured) - Number(a.featured) || Number(b.isNew) - Number(a.isNew),
-        )
-        .slice(0, 8),
-    [activeCategory, city, listings],
-  );
-
-  const mobileHeading = activeCategory.types.length
-    ? shortCity
-      ? `${activeCategory.label} in ${shortCity}`
-      : `${activeCategory.label} lots`
-    : shortCity
-      ? `Lots in ${shortCity}`
-      : 'Featured lots';
-
-  const seeAllHref = useMemo(() => {
-    const params = new URLSearchParams();
-    if (city) params.set('city', city);
-    if (activeCategory.types.length) params.set('type', activeCategory.types.join(','));
-    return `/listings${params.size ? `?${params.toString()}` : ''}`;
-  }, [activeCategory, city]);
 
   if (status !== 'ready' || !showcase) {
     return (
@@ -188,8 +142,11 @@ export function Home() {
   };
 
   return (
-    <div className="overflow-hidden">
-      <section className="relative bg-surface-container ">
+    <>
+      <HomeMobile />
+
+      <div className="hidden overflow-hidden lg:block">
+        <section className="relative bg-surface-container ">
         <TopographicLines className="absolute -left-48 -top-24 h-[760px] w-[760px] text-primary/[0.055] " />
 
         <div className="container-wide relative pb-8 pt-6 sm:pt-16 lg:pb-20 lg:pt-20">
@@ -204,10 +161,6 @@ export function Home() {
                 <span className="font-medium text-primary ">
                   {locations.length} towns · {listings.length} parcels
                 </span>
-              </div>
-
-              <div className="lg:hidden">
-                <HomeLocationPill city={city} onChange={setCity} />
               </div>
 
               <h1 className="mt-5 font-display text-headline-lg font-normal   text-on-surface  sm:mt-6 sm:text-display-lg">
@@ -437,76 +390,6 @@ export function Home() {
 
       <section className="py-10 sm:py-20 lg:py-24">
         <div className="container-wide">
-          <div className="lg:hidden">
-            <div
-              aria-label="Browse land by category"
-              className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 no-scrollbar"
-              role="tablist"
-            >
-              {HOME_CATEGORIES.map((category) => (
-                <button
-                  aria-selected={homeCategory === category.id}
-                  className={ksnChip(homeCategory === category.id, 'shrink-0')}
-                  key={category.id}
-                  onClick={() => setHomeCategory(category.id)}
-                  role="tab"
-                  type="button"
-                >
-                  {category.label}
-                </button>
-              ))}
-            </div>
-
-            <div className={cn(ksnSectionHeader, 'mt-5')}>
-              <div className="min-w-0">
-                <p className="text-label-sm font-semibold uppercase text-on-surface-variant">
-                  Featured parcels
-                </p>
-                <h2 className="mt-1 truncate text-headline-sm text-on-surface">
-                  {mobileHeading}
-                </h2>
-              </div>
-              <Link
-                className="inline-flex shrink-0 items-center gap-1 pb-0.5 text-label-md font-semibold text-primary "
-                to={seeAllHref}
-              >
-                See all
-                <ArrowUpRight className="size-3.5" strokeWidth={2} />
-              </Link>
-            </div>
-
-            {mobileListings.length ? (
-              <div
-                aria-label="Featured lots"
-                className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar"
-                role="list"
-              >
-                {mobileListings.map((listing) => (
-                  <div key={listing.id} role="listitem">
-                    <HomeFeaturedCard listing={listing} />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className={cn(ksnEmptyView, 'mt-4')}>
-                <LandPlot className="size-9 text-outline" strokeWidth={1.5} />
-                <p className="text-body-md font-semibold text-on-surface ">
-                  No parcels match this combination yet.
-                </p>
-                <p className="text-body-md leading-relaxed text-on-surface-variant ">
-                  Try another category, or browse every {shortCity ? `${shortCity} ` : ''}listing.
-                </p>
-                <Link
-                  className="mt-1 inline-flex items-center gap-1 text-label-md font-semibold text-primary "
-                  to={seeAllHref}
-                >
-                  Browse listings
-                  <ArrowUpRight className="size-3.5" strokeWidth={2} />
-                </Link>
-              </div>
-            )}
-          </div>
-
           <div className="hidden lg:block">
             <SectionHeading
               action={
@@ -773,6 +656,7 @@ export function Home() {
         </div>
       </section>
     </div>
+    </>
   );
 }
 

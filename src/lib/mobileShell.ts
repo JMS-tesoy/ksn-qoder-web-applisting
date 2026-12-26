@@ -35,6 +35,7 @@ const AUTH_PATHS = new Set([
 
 export function shouldHideAppHeader(pathname: string) {
   if (AUTH_PATHS.has(pathname)) return true;
+  if (pathname === '/') return true;
   if (/^\/listings\/[^/]+$/.test(pathname)) return true;
   return false;
 }

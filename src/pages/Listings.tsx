@@ -38,7 +38,7 @@ export function Listings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { listings, averagePricePerSqm, status, error, retry } = useListings();
   const loading = status === 'loading';
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(() => searchParams.get('filters') === '1');
 
   const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
   const sort = parseSort(searchParams.get('sort'));
@@ -59,6 +59,11 @@ export function Listings() {
     const next = new URLSearchParams(searchParams);
     mutate(next);
     setSearchParams(next, { replace: true });
+  };
+
+  const closeFilters = () => {
+    setFiltersOpen(false);
+    if (searchParams.has('filters')) updateParams((params) => params.delete('filters'));
   };
 
   const commitFilters = (next: Filters) => {
@@ -486,7 +491,7 @@ export function Listings() {
 
       <Dialog
         ariaLabel="Property filters"
-        onClose={() => setFiltersOpen(false)}
+        onClose={closeFilters}
         open={filtersOpen}
         overlayClassName={cn('z-[80]', view === 'map' ? '' : 'lg:hidden')}
         panelClassName="absolute inset-y-0 right-0 w-[92%] max-w-[390px] overflow-y-auto bg-surface-container no-scrollbar max-lg:inset-x-0 max-lg:top-auto max-lg:bottom-0 max-lg:max-h-[92dvh] max-lg:w-full max-lg:max-w-none max-lg:rounded-t-3xl max-lg:border-t max-lg:border-outline-variant max-lg:bg-surface max-lg:shadow-sheet max-lg:animate-sheet-up lg:animate-slide-in-right"
@@ -494,9 +499,9 @@ export function Listings() {
         <FilterSidebar
           filters={filters}
           mobile
-          onApply={() => setFiltersOpen(false)}
+          onApply={closeFilters}
           onChange={commitFilters}
-          onClose={() => setFiltersOpen(false)}
+          onClose={closeFilters}
           onReset={resetFilters}
           resultCount={results.length}
         />

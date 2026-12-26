@@ -19,6 +19,7 @@ import type { PropertyType } from '../types';
 import { locations } from '../data';
 import { useListings } from '../context/ListingsContext';
 import { cn, formatArea, formatNumber, formatPeso, listingLocation } from '../lib/utils';
+import { ksnChip, ksnEmptyView, ksnSectionHeader } from '../lib/ksnMobile';
 import { usePageTitle } from '../lib/usePageTitle';
 import { buttonStyles } from '../components/Button';
 import { ListingCard } from '../components/ListingCard';
@@ -237,7 +238,7 @@ export function Home() {
               </p>
 
               <form className="mt-5 max-w-[620px] sm:mt-8" onSubmit={handleSearch}>
-                <div className="rounded-2xl border border-outline-variant bg-surface-low p-2 ">
+                <div className="rounded-2xl border border-outline-variant bg-surface-low p-2 max-lg:bg-surface">
                   <div className="divide-y divide-outline-variant sm:grid sm:grid-cols-3 sm:divide-x sm:divide-y-0 ">
                     <SearchField
                       icon={MapPin}
@@ -405,10 +406,10 @@ export function Home() {
       <section className="relative z-10 pb-6 sm:pb-10">
         <div className="container-wide">
           <Reveal>
-            <div className="grid divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low/75      sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="grid divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low/75 max-lg:bg-surface      sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
               {marketStats.map(({ label, value, note, icon: Icon }) => (
                 <div className="flex items-center gap-4 px-5 py-5 sm:px-6 lg:px-7 lg:py-6" key={label}>
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-primary ">
+                  <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-primary ', 'max-lg:text-on-primary-container')}>
                     <Icon className="size-[18px]" strokeWidth={1.6} />
                   </span>
                   <div className="min-w-0">
@@ -445,12 +446,7 @@ export function Home() {
               {HOME_CATEGORIES.map((category) => (
                 <button
                   aria-selected={homeCategory === category.id}
-                  className={cn(
- 'shrink-0 rounded-full px-3.5 py-2 text-body-md font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ',
-                    homeCategory === category.id
-                      ? 'bg-primary text-on-primary '
-                      : 'border border-outline-variant bg-surface-low/60 text-on-surface-variant hover:text-on-surface ',
-                  )}
+                  className={ksnChip(homeCategory === category.id, 'shrink-0')}
                   key={category.id}
                   onClick={() => setHomeCategory(category.id)}
                   role="tab"
@@ -461,17 +457,17 @@ export function Home() {
               ))}
             </div>
 
-            <div className="mt-5 flex items-end justify-between gap-3">
+            <div className={cn(ksnSectionHeader, 'mt-5')}>
               <div className="min-w-0">
-                <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
+                <p className="text-label-sm font-semibold uppercase text-on-surface-variant">
                   Featured parcels
                 </p>
-                <h2 className="mt-1 truncate font-display text-headline-md leading-none  text-on-surface ">
+                <h2 className="mt-1 truncate text-headline-sm text-on-surface">
                   {mobileHeading}
                 </h2>
               </div>
               <Link
-                className="inline-flex shrink-0 items-center gap-1 pb-0.5 text-body-md font-semibold text-primary "
+                className="inline-flex shrink-0 items-center gap-1 pb-0.5 text-label-md font-semibold text-primary "
                 to={seeAllHref}
               >
                 See all
@@ -482,7 +478,7 @@ export function Home() {
             {mobileListings.length ? (
               <div
                 aria-label="Featured lots"
-                className="-mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar"
+                className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar"
                 role="list"
               >
                 {mobileListings.map((listing) => (
@@ -492,15 +488,16 @@ export function Home() {
                 ))}
               </div>
             ) : (
-              <div className="mt-4 rounded-2xl border border-dashed border-outline-variant px-5 py-8 text-center ">
+              <div className={cn(ksnEmptyView, 'mt-4')}>
+                <LandPlot className="size-9 text-outline" strokeWidth={1.5} />
                 <p className="text-body-md font-semibold text-on-surface ">
                   No parcels match this combination yet.
                 </p>
-                <p className="mt-1 text-body-md leading-relaxed text-on-surface-variant ">
+                <p className="text-body-md leading-relaxed text-on-surface-variant ">
                   Try another category, or browse every {shortCity ? `${shortCity} ` : ''}listing.
                 </p>
                 <Link
-                  className="mt-3 inline-flex items-center gap-1 text-body-md font-semibold text-primary "
+                  className="mt-1 inline-flex items-center gap-1 text-label-md font-semibold text-primary "
                   to={seeAllHref}
                 >
                   Browse listings
@@ -677,7 +674,7 @@ export function Home() {
               <div className="mt-8 divide-y divide-outline-variant border-y border-outline-variant ">
                 {STANDARDS.map(({ title, description, icon: Icon }, index) => (
                   <div className="group flex gap-4 py-5" key={title}>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-container text-primary transition-colors duration-tap group-hover:bg-primary group-hover:text-on-primary ">
+                    <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-surface-container text-primary transition-colors duration-tap group-hover:bg-primary group-hover:text-on-primary ', 'max-lg:bg-primary-container max-lg:text-on-primary-container max-lg:group-hover:bg-primary max-lg:group-hover:text-on-primary')}>
                       <Icon className="size-[18px]" strokeWidth={1.6} />
                     </span>
                     <div>
@@ -796,7 +793,7 @@ function SearchField({
 }) {
   return (
     <div className="relative flex items-center gap-3 px-3 py-3 sm:px-3.5">
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-container text-primary ">
+      <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg bg-primary-container text-primary ', 'max-lg:size-10 max-lg:rounded-xl max-lg:text-on-primary-container')}>
         <Icon className="size-3.5" strokeWidth={1.8} />
       </span>
       <div className="relative min-w-0 flex-1">

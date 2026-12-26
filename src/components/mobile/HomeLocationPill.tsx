@@ -3,8 +3,9 @@ import { Check, ChevronDown, MapPin, X } from 'lucide-react';
 import { locations } from '../../data';
 import { useListings } from '../../context/ListingsContext';
 import { cn } from '../../lib/utils';
-import { Dialog } from '../Dialog';
+import { ksnListTile } from '../../lib/ksnMobile';
 import { IconButton } from '../IconButton';
+import { MobileSheet } from './MobileSheet';
 
 interface HomeLocationPillProps {
   city: string;
@@ -26,30 +27,28 @@ export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container py-2 pl-3 pr-2.5 text-label-md font-semibold text-on-surface transition-colors duration-tap ease-stitch hover:bg-surface-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface py-2 pl-3 pr-2.5 text-label-md font-semibold text-on-surface transition-colors duration-tap ease-stitch hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         onClick={() => setOpen(true)}
         type="button"
       >
-        <MapPin className="size-3.5" strokeWidth={2} />
+        <MapPin className="size-4 text-primary" strokeWidth={1.9} />
         {city ? city.replace(' City', '') : 'Negros Island'}
-        <ChevronDown className="size-3.5 text-on-surface-variant" strokeWidth={2} />
+        <ChevronDown className="size-4 text-on-surface-variant" strokeWidth={1.9} />
       </button>
 
-      <Dialog
+      <MobileSheet
         labelledBy={titleId}
         onClose={() => setOpen(false)}
         open={open}
-        overlayClassName="z-[70] lg:hidden sm:p-0"
-        panelClassName="max-h-[78vh] w-full overflow-y-auto rounded-t-3xl border-t border-outline-variant bg-surface px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-sheet animate-sheet-up"
+        panelClassName="max-h-[78vh] px-4 pt-1"
       >
-        <div className="mx-auto h-1 w-10 rounded-full bg-outline-variant" />
-        <div className="flex items-start justify-between gap-3 pb-3 pt-3">
+        <div className="flex items-start justify-between gap-3 pb-3 pt-1">
           <div>
             <p className="eyebrow text-primary">
               Browse location
             </p>
             <h2
-              className="mt-1 font-display text-headline-sm text-on-surface"
+              className="mt-1 text-headline-sm text-on-surface"
               id={titleId}
             >
               Where on Negros?
@@ -80,7 +79,7 @@ export function HomeLocationPill({ city, onChange }: HomeLocationPillProps) {
             />
           ))}
         </div>
-      </Dialog>
+      </MobileSheet>
     </>
   );
 }
@@ -100,24 +99,24 @@ function LocationRow({
     <button
       aria-pressed={active}
       className={cn(
- 'flex w-full items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+        'flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-colors duration-tap ease-stitch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         active
-          ? 'border-primary bg-primary-container'
+          ? 'border-primary/30 bg-primary-container'
           : 'border-outline-variant bg-surface',
       )}
       onClick={onClick}
       type="button"
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-container text-primary">
-        <MapPin className="size-4" strokeWidth={1.8} />
+      <span className={cn(ksnListTile, active && 'bg-primary text-on-primary')}>
+        <MapPin className="size-[18px]" strokeWidth={1.8} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-label-lg font-semibold text-on-surface">{label}</span>
-        <span className="mt-0.5 block text-label-sm text-on-surface-variant">{meta}</span>
+        <span className="block truncate text-title-md text-on-surface">{label}</span>
+        <span className="mt-0.5 block text-label-md text-on-surface-variant">{meta}</span>
       </span>
       <span
         className={cn(
- 'grid size-5 shrink-0 place-items-center rounded-full border',
+          'grid size-5 shrink-0 place-items-center rounded-full border',
           active
             ? 'border-primary bg-primary text-on-primary'
             : 'border-outline-variant text-transparent',

@@ -86,7 +86,7 @@ export function AgentAccessRequired() {
     <div className="container-wide pb-12 pt-4 sm:pb-20 sm:pt-9">
       <section
         aria-labelledby="agent-access-title"
-        className="relative mx-auto mt-6 max-w-2xl overflow-hidden rounded-3xl border border-outline-variant bg-surface-low px-6 py-12 text-center sm:px-12 sm:py-16"
+        className="relative mx-auto mt-6 max-w-2xl overflow-hidden rounded-3xl border border-outline-variant bg-surface-low max-lg:rounded-2xl max-lg:bg-surface px-6 py-12 text-center sm:px-12 sm:py-16"
       >
         <TopographicLines className="absolute -right-48 -top-52 h-[520px] w-[520px] text-primary/[0.045]" />
         <div className="relative mx-auto flex max-w-md flex-col items-center">

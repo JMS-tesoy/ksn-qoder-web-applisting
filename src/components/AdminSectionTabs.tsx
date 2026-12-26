@@ -13,7 +13,7 @@ export function AdminSectionTabs({ active }: { active: AdminSectionTab }) {
   return (
     <nav
       aria-label="Admin sections"
-      className="mt-4 inline-flex w-fit rounded-full border border-outline-variant bg-surface-low p-1"
+      className="mt-4 inline-flex w-fit rounded-full border border-outline-variant bg-surface-low p-1 max-lg:rounded-xl max-lg:bg-surface-container"
     >
       {TABS.map((tab) => {
         const current = tab.id === active;

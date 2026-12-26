@@ -93,7 +93,7 @@ export function RescheduleVisitModal({
           </h2>
         </div>
 
-        <div className="mt-5 flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-low p-2.5">
+        <div className="mt-5 flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-low p-2.5 max-lg:bg-surface">
           <div className="h-[58px] w-[76px] shrink-0 overflow-hidden rounded-lg">
             <PropertyImage alt="" sizes="76px" src={listing.images[0]} />
           </div>
@@ -160,7 +160,7 @@ export function RescheduleVisitModal({
                             selected
                               ? 'border-primary bg-primary text-on-primary'
                               : available
-                                ? 'border-outline-variant bg-surface-low text-on-surface hover:border-primary/35 hover:bg-primary-container'
+                                ? 'border-outline-variant bg-surface-low text-on-surface hover:border-primary/35 hover:bg-primary-container max-lg:bg-surface'
                                 : 'border-outline-variant bg-surface-container text-on-surface-variant',
                           )}
                           disabled={!available}

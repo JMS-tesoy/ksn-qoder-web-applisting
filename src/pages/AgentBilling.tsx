@@ -194,7 +194,7 @@ export function AgentBilling() {
                 account. Payments are arranged directly and confirmed by a KSN admin.
               </p>
             </div>
-            <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant">
+            <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant max-lg:bg-surface">
               <ShieldCheck className="size-3.5 text-primary" strokeWidth={1.9} />
               Admin-verified payments
             </span>
@@ -204,7 +204,7 @@ export function AgentBilling() {
 
       <div className="container-wide pb-12 pt-6 sm:pb-20 sm:pt-9">
         <div className="grid gap-2 sm:grid-cols-3 sm:gap-3">
-          <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 sm:p-5">
+          <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 max-lg:bg-surface sm:p-5">
             <p className="text-label-sm font-bold uppercase text-on-surface-variant">
               Current plan
             </p>
@@ -215,7 +215,7 @@ export function AgentBilling() {
               {formatPeso(planPrice(plan, cycle))} · {billingCycleLabel(cycle)}
             </p>
           </div>
-          <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 sm:p-5">
+          <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 max-lg:bg-surface sm:p-5">
             <p className="text-label-sm font-bold uppercase text-on-surface-variant">
               Next renewal
             </p>
@@ -226,7 +226,7 @@ export function AgentBilling() {
               {formatPeso(planPrice(plan, cycle))} · {cycle === 'annual' ? 'yearly' : 'monthly'}
             </p>
           </div>
-          <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 sm:p-5">
+          <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 max-lg:bg-surface sm:p-5">
             <p className="text-label-sm font-bold uppercase text-on-surface-variant">
               Live listings
             </p>
@@ -334,8 +334,8 @@ export function AgentBilling() {
                     <article
                       className={
                         current
-                          ? 'flex flex-col rounded-2xl border-2 border-primary bg-surface-low p-4 sm:p-5'
-                          : 'flex flex-col rounded-2xl border border-outline-variant bg-surface-low p-4 sm:p-5'
+                          ? 'flex flex-col rounded-2xl border-2 border-primary bg-surface-low p-4 max-lg:bg-surface sm:p-5'
+                          : 'flex flex-col rounded-2xl border border-outline-variant bg-surface-low p-4 max-lg:bg-surface sm:p-5'
                       }
                       key={option.id}
                     >
@@ -418,14 +418,14 @@ export function AgentBilling() {
               </div>
 
               {invoices.length === 0 ? (
-                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-8 text-center sm:mt-4">
+                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-8 max-lg:bg-surface text-center sm:mt-4">
                   <p className="font-display text-title-md text-on-surface">No invoices yet.</p>
                   <p className="mx-auto mt-1.5 max-w-sm text-label-md leading-relaxed text-on-surface-variant">
                     Invoices appear here when you switch to a paid plan.
                   </p>
                 </div>
               ) : (
-              <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-4">
+              <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface sm:mt-4">
                 {invoices.map((invoice) => {
                   const paid = invoice.status === 'paid';
                   const awaiting = !paid && Boolean(invoice.submittedAt);
@@ -511,7 +511,7 @@ export function AgentBilling() {
           </div>
 
           <aside className="space-y-4">
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-label-md font-bold uppercase text-on-surface-variant">
                   Payment reminder
@@ -543,7 +543,7 @@ export function AgentBilling() {
                     Add a reminder of the GCash number, card, or bank account you pay with.
                   </p>
                   <Button
-                    className="mt-3"
+                    className="mt-3 max-lg:h-[52px]"
                     onClick={openPaymentModal}
                     size="sm"
                     variant="outline"
@@ -558,7 +558,7 @@ export function AgentBilling() {
               </p>
             </section>
 
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface">
               <h2 className="text-label-md font-bold uppercase text-on-surface-variant">
                 How payment confirmation works
               </h2>
@@ -737,7 +737,7 @@ export function AgentBilling() {
                     className={
                       active
                         ? 'inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-primary bg-primary px-2 text-label-md font-bold text-on-primary transition'
-                        : 'inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-outline-variant bg-surface-low px-2 text-label-md font-bold text-on-surface-variant transition hover:border-primary/30 hover:text-primary'
+                        : 'inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-outline-variant bg-surface-low px-2 text-label-md font-bold text-on-surface-variant max-lg:bg-surface transition hover:border-primary/30 hover:text-primary'
                     }
                     key={option.value}
                     onClick={() => setMethodKind(option.value)}

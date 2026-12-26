@@ -221,14 +221,14 @@ export function AgentOffers() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant">
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant max-lg:bg-surface">
             <Handshake className="size-3.5 text-primary" strokeWidth={1.9} />
             {counts.submitted} awaiting review
           </span>
         </div>
       </div>
 
-      <div className="mt-5 grid max-w-3xl grid-cols-3 divide-x divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-7">
+      <div className="mt-5 grid max-w-3xl grid-cols-3 divide-x divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface sm:mt-7">
         <div className="px-4 py-4 sm:px-5">
           <Clock3 className="size-3.5 text-tertiary" strokeWidth={1.9} />
           <p className="mt-2 font-display text-headline-md leading-none text-on-surface">
@@ -333,7 +333,7 @@ export function AgentOffers() {
             />
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low">
+          <ul className="mt-4 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface">
             {visible.map((offer) => (
               <OfferRow
                 activeReservationReference={activeReservationByListing.get(offer.listingId)}

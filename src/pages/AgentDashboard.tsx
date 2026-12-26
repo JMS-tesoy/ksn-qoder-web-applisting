@@ -382,7 +382,7 @@ export function AgentDashboard() {
             },
           ].map(({ icon: Icon, value, label, note }) => (
             <div
-              className="rounded-2xl border border-outline-variant bg-surface-low p-3    sm:p-5"
+              className="rounded-2xl border border-outline-variant bg-surface-low p-3 max-lg:bg-surface sm:p-5"
               key={label}
             >
               <Icon className="size-3.5 text-on-surface-variant " strokeWidth={1.9} />
@@ -392,15 +392,15 @@ export function AgentDashboard() {
               <p className="mt-1.5 text-label-sm font-bold uppercase  text-on-surface-variant ">
                 {label}
               </p>
-              <p className="mt-1 hidden text-label-sm text-on-surface-variant  sm:block">{note}</p>
+              <p className="mt-1 text-label-sm text-on-surface-variant">{note}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
           {tools.map(({ to, icon: Icon, label, value, note }) => (
             <Link
-              className="group flex items-center gap-3 rounded-2xl border border-outline-variant bg-surface-low p-4 transition hover:border-primary/40 hover:bg-surface-container/60"
+              className="group flex min-w-0 items-center gap-3 rounded-2xl border border-outline-variant bg-surface-low p-4 transition max-lg:bg-surface hover:border-primary/40 hover:bg-surface-container/60"
               key={to}
               to={to}
             >
@@ -522,7 +522,7 @@ export function AgentDashboard() {
                 />
               </div>
             ) : (
-              <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low     sm:mt-5">
+              <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface sm:mt-5">
                 {visible.map((listing) => (
                   <li
                     className="flex flex-col gap-3 p-3 transition hover:bg-surface-container/60  sm:flex-row sm:items-center sm:gap-5 sm:p-5"
@@ -672,7 +672,7 @@ export function AgentDashboard() {
           </section>
 
           <aside className="space-y-4">
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 ">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface ">
               <h2 className="text-label-md font-bold uppercase  text-on-surface-variant ">
                 Top performers
               </h2>

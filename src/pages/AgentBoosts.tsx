@@ -260,7 +260,7 @@ export function AgentBoosts() {
                 your payment reference, and a KSN admin confirms it before the boost goes live.
               </p>
             </div>
-            <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant">
+            <span className="inline-flex h-10 w-fit items-center gap-2 rounded-full border border-outline-variant bg-surface-low px-4 text-label-md font-bold text-on-surface-variant max-lg:bg-surface">
               <Rocket className="size-3.5 text-primary" strokeWidth={1.9} />
               {activeBoostCount} active {activeBoostCount === 1 ? 'boost' : 'boosts'}
             </span>
@@ -287,7 +287,7 @@ export function AgentBoosts() {
               </div>
 
               {activeBoosts.length === 0 ? (
-                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-10 text-center sm:mt-4">
+                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-10 max-lg:bg-surface text-center sm:mt-4">
                   <span className="mx-auto grid size-11 place-items-center rounded-full bg-primary-container text-primary">
                     <Rocket className="size-4" strokeWidth={1.8} />
                   </span>
@@ -308,7 +308,7 @@ export function AgentBoosts() {
                     const remaining = daysLeft(boost.expiresAt);
                     return (
                       <li
-                        className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low"
+                        className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface"
                         key={boost.id}
                       >
                         <div className="grid sm:grid-cols-[132px_1fr]">
@@ -406,7 +406,7 @@ export function AgentBoosts() {
               </div>
 
               {openRequests.length === 0 ? (
-                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-8 text-center sm:mt-4">
+                <div className="mt-3 rounded-2xl border border-dashed border-outline-variant bg-surface-low/50 px-6 py-8 max-lg:bg-surface text-center sm:mt-4">
                   <p className="font-display text-title-md text-on-surface">
                     No payment requests open.
                   </p>
@@ -416,7 +416,7 @@ export function AgentBoosts() {
                   </p>
                 </div>
               ) : (
-                <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-4">
+                <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface sm:mt-4">
                   {openRequests.map((request) => {
                     const listing = listingFor(request.listingId);
                     const pkg = boostPackageById(request.packageId);
@@ -505,7 +505,7 @@ export function AgentBoosts() {
                   <h3 className="text-label-md font-bold uppercase text-on-surface-variant">
                     Recent request history
                   </h3>
-                  <ul className="mt-2 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low">
+                  <ul className="mt-2 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface">
                     {requestHistory.map((request) => {
                       const listing = listingFor(request.listingId);
                       const pkg = boostPackageById(request.packageId);
@@ -550,7 +550,7 @@ export function AgentBoosts() {
                 <p className="mt-1 text-label-md text-on-surface-variant">
                   Finished placements, kept for reference.
                 </p>
-                <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-4">
+                <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface sm:mt-4">
                   {endedBoosts.map((boost) => {
                     const listing = listingFor(boost.listingId);
                     const pkg = boostPackageById(boost.packageId);
@@ -585,7 +585,7 @@ export function AgentBoosts() {
           </div>
 
           <aside className="lg:sticky lg:top-28">
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-3.5 text-primary" strokeWidth={1.9} />
                 <h2 className="font-display text-title-md text-on-surface">Create a boost</h2>
@@ -597,7 +597,7 @@ export function AgentBoosts() {
                     You have no live listings to boost right now. Publish one in the workspace
                     first.
                   </p>
-                  <Link className={buttonStyles('outline', 'sm', 'mt-4 w-full')} to="/agent">
+                  <Link className={buttonStyles('outline', 'sm', 'mt-4 w-full max-lg:h-[52px]')} to="/agent">
                     Go to workspace
                     <ArrowRight className="size-3.5" strokeWidth={1.9} />
                   </Link>

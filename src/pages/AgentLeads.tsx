@@ -119,7 +119,7 @@ export function AgentLeads() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant ">
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant max-lg:bg-surface ">
             <Inbox className="size-3.5 text-primary " strokeWidth={1.9} />
             {statusCounts.new} new
           </span>
@@ -165,7 +165,7 @@ export function AgentLeads() {
           Source
           <select
             aria-label="Filter by source"
-            className="h-9 rounded-full border border-outline-variant bg-surface-low px-3 text-label-md font-semibold normal-case tracking-normal text-on-surface-variant  outline-none transition focus-visible:ring-2 focus-visible:ring-primary "
+            className="h-9 rounded-full border border-outline-variant bg-surface-low px-3 text-label-md max-lg:bg-surface font-semibold normal-case tracking-normal text-on-surface-variant  outline-none transition focus-visible:ring-2 focus-visible:ring-primary "
             onChange={(event) => setSourceFilter(event.target.value as SourceFilter)}
             value={sourceFilter}
           >
@@ -202,7 +202,7 @@ export function AgentLeads() {
             />
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low ">
+          <ul className="mt-4 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface ">
             {visible.map((lead, index) => (
               <LeadRow
                 busy={busy === lead.id}

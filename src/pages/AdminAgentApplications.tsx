@@ -1146,7 +1146,7 @@ export function AdminAgentApplications() {
                       </div>
                     ) : null}
 
-                    <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 sm:p-5">
+                    <div className="rounded-2xl border border-outline-variant bg-surface-low p-4 max-lg:bg-surface sm:p-5">
                       <p className="eyebrow text-on-surface-variant">Review decision</p>
                       <h3 className="mt-1.5 font-display text-headline-sm leading-tight text-on-surface">
                         {isOwnApplication

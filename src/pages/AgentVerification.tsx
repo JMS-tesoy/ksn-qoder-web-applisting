@@ -98,7 +98,7 @@ export function AgentVerification() {
                 'rounded-3xl border p-5 sm:p-6',
                 verification.status === 'verified'
                   ? 'border-primary/30 bg-primary-container/60'
-                  : 'border-outline-variant bg-surface-low',
+                  : 'border-outline-variant bg-surface-low max-lg:bg-surface',
               )}
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -218,7 +218,7 @@ export function AgentVerification() {
                 </span>
               </div>
 
-              <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low sm:mt-4">
+              <ul className="mt-3 divide-y divide-outline-variant overflow-hidden rounded-2xl border border-outline-variant bg-surface-low max-lg:bg-surface sm:mt-4">
                 {VERIFICATION_DOCS.map((doc) => {
                   const attached = verification.documents[doc.id];
                   const locked = verification.status !== 'action_required';
@@ -283,7 +283,7 @@ export function AgentVerification() {
           </div>
 
           <aside className="space-y-4">
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface">
               <div className="flex items-center gap-3">
                 <UserAvatar
                   name={user.name}
@@ -324,7 +324,7 @@ export function AgentVerification() {
               </dl>
             </section>
 
-            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5">
+            <section className="rounded-2xl border border-outline-variant bg-surface-low p-5 max-lg:bg-surface">
               <h2 className="text-label-md font-bold uppercase text-on-surface-variant">
                 How it fits together
               </h2>

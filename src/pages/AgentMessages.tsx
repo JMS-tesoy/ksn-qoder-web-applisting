@@ -100,7 +100,7 @@ export function AgentMessages() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low px-3.5 text-body-md font-bold text-on-surface-variant">
+          <span className="inline-flex h-11 items-center gap-1.5 rounded-full border border-outline-variant bg-surface-low max-lg:bg-surface px-3.5 text-body-md font-bold text-on-surface-variant">
             <Inbox className="size-3.5 text-primary" strokeWidth={1.9} />
             {advisorUnreadCount > 0
               ? `${advisorUnreadCount} unread`

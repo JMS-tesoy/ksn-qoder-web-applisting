@@ -485,3 +485,15 @@ Screenshots: baseline `.qa-tmp/before-phase7/`; after `.qa-tmp/after-phase7/` (`
 | Production | Not touched | No push, no deploy; live bundle remains `assets/index-CC1UWYEf.js` |
 
 Rollback: per-phase commits above on the feature branch; `git revert <sha>` restores the previous known-good state. Production was never touched by this work.
+
+### Post-phase — Mobile home Flutter layout rebuild (2026-12-26)
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm run lint` | Pass — 0 errors |
+| Web build | `pnpm run build` | Pass — Vite 16.08 s, existing chunk-size warning only |
+| Mobile home QA | `.qa-tmp/home-flutter-qa.py` — 390×844 and 320×700 light + dark: top row pill/search/filter/theme/sign-in, header hidden on `/`, category tabs (Beachside/Farmland), city chip filter, barangay link `/listings?q=Bunga`, location sheet select/reset, search submit `/listings?q=Bacong`, filter button opens sheet at `/listings?filters=1` and clears param on close, dark mode tokens, overflow, lazy images, bottom dock | Pass — overflow 0 (`sw == vw`) at 390/320; zero console/page errors (React Router v7 future-flag warnings only); featured rail first card aligns 16px (`scroll-pl-4`); lazy slides/desktop duplicates not loaded until visible (Storage URLs HTTP 200) |
+| Desktop diff | `.qa-tmp/home-flutter/desktop-{1024,1280}-top.png` vs `.qa-tmp/after-phase2/{1024,1280}/guest-home.png` | Identical — 0 changed pixels at 1024×900 and 1280×900 |
+| Interactions verified | Beachside (1 featured + 1 more, `See all` → `?type=Coastal+Land%2CBeachfront`), Farmland (1), Dauin chip (9, pill updates, See all → `?city=Dauin`), Bacong sheet (1, More hidden), agency card shows 10 active listings | Pass |
+
+Screenshots: `.qa-tmp/home-flutter/` (`390-light-top/full`, `390-dark-top/full`, `390-beachside`, `390-dauin`, `390-bacong`, `390-location-sheet`, `390-filter-sheet`, `320-top/full`, `desktop-{1024,1280}-top/full`).

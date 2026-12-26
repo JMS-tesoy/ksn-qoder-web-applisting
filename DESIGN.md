@@ -318,7 +318,7 @@ All Flutter-parity styling is scoped to mobile components (`lg:hidden`) or added
 
 ### Applied screens (2026-12-26)
 
-Delivered in eight commits on `matching-the-flutter-app-screen-into-the-mobile-shell-web-app`; each phase was QA'd at 390×844 and 320×700 (light + dark) and pixel-diffed at 1024/1280 against the pre-phase baseline.
+Delivered in eight commits on `matching-the-flutter-app-screen-into-the-mobile-shell-web-app`, followed by a home layout rebuild; each phase was QA'd at 390×844 and 320×700 (light + dark) and pixel-diffed at 1024/1280 against the pre-phase baseline.
 
 1. Primitives & shell (`src/lib/ksnMobile.ts`, floating `MobileTabBar`, `MobileAppHeader`, dock clearance variables, `.dark` re-maps of the semantic tokens).
 2. Home mobile sections (location pill + town sheet, category tabs, featured-lots carousel, section headers, hairline cards).
@@ -327,5 +327,6 @@ Delivered in eight commits on `matching-the-flutter-app-screen-into-the-mobile-s
 5. Account, messages & buyer pages (profile header with 72px avatar, list-tile account menu, message list/thread treatment, favorites/offers/reservations/notifications/visits/offer/reservation detail/compare/guide).
 6. Auth screens (AuthShell panel `rounded-2xl` p-5, segmented Sign up/Log in switch, green location pill, `headline-md` mobile headings, filled inputs, 52px CTA; `FormStyles.ts` and auth logic untouched).
 7. Agent workspace & admin mobile (`max-lg:bg-surface` hairline cards across dashboard/leads/offers/reservations/visits/messages/verification/billing/boosts, stat notes visible on mobile, 52px mobile CTAs, agent access/reschedule primitives, admin tabs as segmented control; desktop and admin tables unchanged).
+8. Home layout rebuild (post-phase, 2026-12-26): new `src/components/mobile/HomeMobile.tsx` (`lg:hidden`) mirrors the newer Flutter home — top row (sand "Negros Oriental" location pill + theme toggle + notifications bell / sign-in), filled search bar + filter button, category tabs (All Land / Beachside / Farmland / Commercial), "Featured KSN lots" snap carousel (`HomeFeaturedCard`, verification/title-status pill + heart), "Browse by area" city chips (filter in place) + barangay links, "More KSN listings" compact rows with price + property pill, and the "Verified listing agency" card. The mobile app header is hidden on `/`; the filter button links to `/listings?filters=1`, which opens the existing filter sheet and clears the param on close. Desktop Home is wrapped in `hidden lg:block` and stays pixel-identical.
 
 Dark mode stays on the semantic tokens; light-only Flutter treatments (e.g. white hairline cards) resolve through `max-lg:bg-surface` and `.dark` variables rather than raw hex.

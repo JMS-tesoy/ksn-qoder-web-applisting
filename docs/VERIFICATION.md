@@ -603,3 +603,27 @@ Warnings / environment notes:
 - This machine's network intermittently resets/throttles Vercel asset downloads (curl truncation, Chrome `ERR_CONNECTION_RESET`); Chrome needed `--disable-quic` for reliable live loads and the smoke script retries transient resets. Retried requests always returned the byte-identical bundle and routes were 200 throughout — network-side, not site-side.
 - No QA accounts created; guest flows only (hosted DB already QA'd on 2026-12-29).
 - Rollback: promote the previous production deployment (`assets/index-CC1UWYEf.js`) in Vercel, or `git revert` per phase.
+
+## Flutter Phase 5 leftovers — chips, .ics, compare, agent inbox (2026-12-29)
+
+Branch `importing-content` in the Flutter repo (`KSN_stitch_design_12_06_2026`), four commits after `a20f5b4`, not pushed. No web app code, migration, or deploy changes.
+
+| Item | Commit | What landed |
+|---|---|---|
+| 1. Notification type chips | `e57ad06` | Type filter chips (Visits, Listings, Messages, System) alongside All/Unread in `lib/screens/buyer/buyer_discovery.dart`; `test/agent_flow_test.dart` coverage |
+| 2. Site-visit `.ics` | `7d6700d` | `share_plus` dependency, `lib/data/visit_invite.dart` generating ICS in the web invite format, Share-sheet calendar action on booking confirmation and active visit cards (`buyer_account.dart`, `property_screens.dart`); `test/visit_invite_test.dart` + widget tests |
+| 3. Real Compare up to 4 | `d5175a5` | `lib/state/compare_providers.dart`, `lib/widgets/ksn_compare.dart`, compare tray in `ksn_dock.dart`, compare entry points on cards/detail/account, `/compare-lots` route (`app_router.dart`, `navigation.dart`); `test/compare_test.dart`, widget and route-matrix tests |
+| 4. Dedicated agent inbox | `fab61ef` | New `lib/screens/agent/agent_inbox_screen.dart` at `/agent/inbox` (advisor thread list, conversation pane, listing strip, 600-char reply composer, mark-read), shared `agentThreadsProvider`/`advisorUnreadMessagesProvider` in `messages_providers.dart`, `InquiryThread.copyWith(advisorUnread)`, dashboard/dock wiring, legacy `/agent/messages` → `/agent/inbox` redirects; `test/agent_inbox_test.dart` + updated route/navigation tests |
+
+| Check | Command | Result |
+|---|---|---|
+| Server RPCs | `supabase/migrations/20261220090000_agent_onboarding_workflow.sql` (`private.mark_thread_read`, `private.send_message`) | Confirmed the existing RPCs already branch on the advisor side (active-agent check) — no migration needed for the inbox |
+| Flutter analyze | `flutter analyze` | Pass — `No issues found!` |
+| Flutter full suite | `flutter test` | Pass — 369/369 tests (baseline 334 before Item 1; 345 after `.ics`, 359 after Compare, 369 after the inbox) |
+| Route matrix | `test/route_matrix_test.dart` | `/compare-lots` and `/agent/inbox` guards covered (signed-out → login, buyer → buyer home for `/agent/inbox`, active agent stays); legacy `/agent/messages?thread=` redirects checked for all roles |
+| Advisor unread state | `test/agent_inbox_test.dart` | Unit test verifies `agentThreadsProvider` filters to the agent's threads and `markRead(threadId, advisor: true)` clears only `advisorUnread`, leaving buyer `unread` intact |
+| Docs | `docs/FEATURE_PARITY.md`, `STATUS.md` | Rows 17, 18, 21, 22, 28 and remaining lists updated |
+
+Not verified / pending:
+- Live device QA: Android share sheet for `.ics`, compare tray and `/compare-lots` on device, agent inbox (open/mark-read/reply) against the hosted backend — all covered by widget/unit tests and fake repositories only so far.
+- Optional Item 5 (verification file uploads + admin review UI) was deferred and is not implemented.

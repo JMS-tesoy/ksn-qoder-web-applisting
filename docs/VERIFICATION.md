@@ -579,3 +579,27 @@ What was implemented:
 | Fix | `lib/screens/agent/agent_leads_screen.dart` | Timestamp wrapped in `ConstrainedBox(maxWidth: MediaQuery.sizeOf(context).width * 0.4)` with `maxLines: 1` and `TextOverflow.ellipsis` |
 | Flutter analyze | `flutter analyze` | Pass — `No issues found!` |
 | Flutter full suite | `flutter test` | Pass — 334/334 tests |
+
+## Production deploy — mobile shell Flutter parity (2026-12-29)
+
+Branch `matching-the-flutter-app-screen-into-the-mobile-shell-web-app` @ `f4f1e6c` (11 commits after `b0a9084`, already pushed to `origin`) deployed to Vercel production `ksn-property-finder` (no Git link; manual CLI deploy from a clean tree). Hosted migrations `20261228000000` and `20261229000000` were already applied, so the deploy brings the live client in sync with the live DB.
+
+| Check | Command | Result |
+|---|---|---|
+| Pre-flight | `git status --short`, `git fetch origin`, rev-parse | Pass — clean tree; HEAD == origin branch == `f4f1e6c` |
+| Lint | `pnpm lint` | Pass |
+| Build | `pnpm build` | Pass — local bundle `assets/index-CD5ISolz.js` (existing chunk-size warning only) |
+| Vercel link | `vercel project inspect ksn-property-finder` | No Git repository section — manual CLI deploy |
+| Deploy | `vercel deploy --prod --yes` | Pass — production `https://ksn-property-finder-7pp8s6i4b-fxjoel237-5946s-projects.vercel.app`, aliased `https://ksn.tesoy.online`; remote build emitted the same `assets/index-CD5ISolz.js` |
+| Live bundle match | `curl -s https://ksn.tesoy.online/`, `curl -s --compressed .../assets/index-CD5ISolz.js`, `sha256sum` | Pass — HTML references `assets/index-CD5ISolz.js`; live file SHA-256 `dc52d769a0ca554939b31a682a102781e8ceabde0ba424a66ba67e321618f2e7` == local `dist` build |
+| Live markers | grep served bundle | Pass — `Explore land` ×2 (single Explore tab), `Pick one of the available visit times.` ×1 (`INVALID_SLOT` mapping) |
+| Routes | `curl -o /dev/null -w '%{http_code}'` for `/`, `/listings`, `/guide`, `/login` | Pass — all 200 (SPA rewrite) |
+| Mobile smoke (guest, 390×844) | `.qa-tmp/ship-smoke2.py` (Playwright, system Chrome) | Pass — Flutter-layout home, dock has a single Explore tab (no Home), search bar, "Browse by area", no horizontal overflow, filter sheet opens from home, `/listings` redirects to `/`, zero app console errors |
+| Mobile dark | same script with `prefers-color-scheme: dark` | Pass — `html.dark` applies, zero console errors; screenshot `.qa-tmp/ship-smoke-home-390-dark.png` |
+| Desktop smoke (1280×900) | same script | Pass — Home + `/listings` render, `/listings` stays on `/listings`, zero app console errors; screenshots `.qa-tmp/ship-smoke-home-1280.png`, `.qa-tmp/ship-smoke-listings-1280.png` |
+| Release record | `git commit`, push parity branch, fast-forward `Web-app-mobile-shell` + push | See branch state below |
+
+Warnings / environment notes:
+- This machine's network intermittently resets/throttles Vercel asset downloads (curl truncation, Chrome `ERR_CONNECTION_RESET`); Chrome needed `--disable-quic` for reliable live loads and the smoke script retries transient resets. Retried requests always returned the byte-identical bundle and routes were 200 throughout — network-side, not site-side.
+- No QA accounts created; guest flows only (hosted DB already QA'd on 2026-12-29).
+- Rollback: promote the previous production deployment (`assets/index-CC1UWYEf.js`) in Vercel, or `git revert` per phase.

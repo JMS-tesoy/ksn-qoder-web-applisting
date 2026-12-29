@@ -18,6 +18,7 @@ import { AdminRouteGate } from './components/AdminRouteGate';
 import { AgentRouteGate } from './components/AgentRouteGate';
 import { AuthLandingGate } from './components/AuthLandingGate';
 import { Layout } from './components/Layout';
+import { ListingsRoute } from './components/ListingsRoute';
 import { ScrollToTop } from './components/ScrollToTop';
 import { Account } from './pages/Account';
 import { AdminAgentApplications } from './pages/AdminAgentApplications';
@@ -40,7 +41,6 @@ import { ForgotPassword } from './pages/ForgotPassword';
 import { Guide } from './pages/Guide';
 import { Home } from './pages/Home';
 import { ListingDetail } from './pages/ListingDetail';
-import { Listings } from './pages/Listings';
 import { Login } from './pages/Login';
 import { MyVisits } from './pages/MyVisits';
 import { Messages } from './pages/Messages';
@@ -76,7 +76,7 @@ export function App() {
                                 <Routes>
                                   <Route element={<Layout />}>
                                     <Route element={<Home />} index />
-                                    <Route element={<Listings />} path="listings" />
+                                    <Route element={<ListingsRoute />} path="listings" />
                                     <Route element={<ListingDetail />} path="listings/:slug" />
                                     <Route element={<Favorites />} path="favorites" />
                                     <Route element={<Compare />} path="compare" />

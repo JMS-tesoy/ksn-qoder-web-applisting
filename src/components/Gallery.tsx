@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Images, Share2, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { ksnPill } from '../lib/ksnMobile';
@@ -257,8 +257,15 @@ export function MobileGalleryHero({
   onToggleSave: () => void;
   onShare: () => void;
 }) {
+  const navigate = useNavigate();
   const [lightboxIndex, setLightboxIndex] = useLightbox(images.length);
   const activeIndex = lightboxIndex ?? 0;
+
+  const goBack = () => {
+    const historyState = window.history.state as { idx?: number } | null;
+    if ((historyState?.idx ?? 0) > 0) navigate(-1);
+    else navigate('/');
+  };
 
   return (
     <>
@@ -287,9 +294,9 @@ export function MobileGalleryHero({
         />
 
         <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8">
-          <Link aria-label="Go back" className={heroIconClass} to="/listings">
+          <button aria-label="Go back" className={heroIconClass} onClick={goBack} type="button">
             <ArrowLeft className="size-[18px]" strokeWidth={1.9} />
-          </Link>
+          </button>
           <div className="flex items-center gap-2">
             <button
               aria-label="Share listing"

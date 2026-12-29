@@ -497,3 +497,85 @@ Rollback: per-phase commits above on the feature branch; `git revert <sha>` rest
 | Interactions verified | Beachside (1 featured + 1 more, `See all` → `?type=Coastal+Land%2CBeachfront`), Farmland (1), Dauin chip (9, pill updates, See all → `?city=Dauin`), Bacong sheet (1, More hidden), agency card shows 10 active listings | Pass |
 
 Screenshots: `.qa-tmp/home-flutter/` (`390-light-top/full`, `390-dark-top/full`, `390-beachside`, `390-dauin`, `390-bacong`, `390-location-sheet`, `390-filter-sheet`, `320-top/full`, `desktop-{1024,1280}-top/full`).
+
+### Post-phase — Mobile Explore consolidation (2026-12-26)
+
+Mobile Home and Explore were merged into one Explore screen: single Explore dock tab, inline search/category/city/barangay/filter-sheet on `/`, and `/listings` removed on mobile (redirects to `/` with filter params carried).
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm run lint` | Pass — 0 errors |
+| Web build | `pnpm run build` | Pass — Vite 15.55 s, existing chunk-size warning only |
+| Mobile Explore QA | `.qa-tmp/explore-consolidation/mobile-qa.py` — 390×844 and 320×700: dock tabs (guest: Explore/Guide/Account; no Home, no `/listings`), inline search (`?q=`), category chips (`?type=`, active state), filter sheet live count + apply + badge + reset + close, location pill (`?city=` then clear), browse-by-area city and barangay toggles, empty state + reset, agency card reset, no See all/View all, `/listings` redirects (`?type=`, `?city=`, `?q=`, stripped `filters/view/sort`), footer "Coastal Properties" → `/?type=Coastal+Land`, card → detail → back with filters preserved, dock hidden on detail, dark mode, overflow, console errors | Pass — 91/91 checks; zero console errors; no horizontal overflow |
+| Signed-in dock | `.qa-tmp/explore-consolidation/signed-in-check.py` with temp QA buyer at 390/320 (`node .qa-tmp/mobile-shell-accounts.mjs create` / `cleanup`) | Pass — Explore / Saved / Visits / Account tabs, not clipped (86px/68px each), no overflow, no console errors; 3 temp accounts deleted and QA profiles 0 |
+| Desktop diff | `home-{1024,1280}.png`, `listings-{1024,1280}.png` vs pre-change baseline (`before2` vs `after5`) | Unchanged — Home 1280 pixel-identical, Home 1024 and Listings 1024/1280 differ only in lazy-loaded card image state; desktop Listings renders "Land across Negros." with sidebar, desktop Home unchanged |
+| Production | Not touched | No push, no deploy |
+
+Screenshots: `.qa-tmp/explore-consolidation/mobile/` (`explore-390-01-explore.png`, `02-beachside`, `03-sheet`, `04-empty`, `05-dark`, `signedin-390.png`) and desktop captures in `.qa-tmp/explore-consolidation/`.
+
+### Post-phase — Mobile Edit profile fixes (2026-12-26)
+
+| Check | Command | Result |
+|---|---|---|
+| Web typecheck | `pnpm run lint` | Pass — 0 errors |
+| Web build | `pnpm run build` | Pass — Vite 14.95 s, existing chunk-size warning only |
+| Mobile Edit profile QA | `.qa-tmp/explore-consolidation/edit-profile-verify.py` — 390×844 (mobile buyer/agent/admin) + 1280×900: plain `/account` stays at top; hero Edit profile button, Account menu row link and direct `/account?tab=profile` all land on the Profile tab bar (`top` 68px under header); tapping a visible tab does not jump; preview card shows Buyer / Agent / Admin; Remove-photo modal overlay computed z-index 130 above the toast; desktop Edit profile keeps scroll position 0 | Pass — 13/13 checks, zero console errors |
+| Photo flow | `.qa-tmp/explore-consolidation/edit-profile-photo.py` + `edit-profile-flow.py` — 390 and 320: upload JPEG → preview → Save photo → Remove photo modal (Keep photo / Remove photo) → removed back to initials; phone validation alert; save persists after reload; Reset changes; intent grid fits at 320; dark mode tokens | Pass — no overflow, no console errors; modal not covered by toast after fix |
+| Desktop | Account at 1280: Edit profile switches tab without scrolling; profile form renders | Unchanged |
+| Temp QA cleanup | `node .qa-tmp/mobile-shell-accounts.mjs cleanup` | Pass — QA profiles 0 |
+| Production | Not touched | No push, no deploy |
+
+Screenshots: `.qa-tmp/explore-consolidation/edit-profile/` (`390-profile-full.png`, `320-form-top.png`, `320-form-dark.png`, `fixed-390-after-edit-click.png`, `fixed-390-remove-modal.png`, `agent-390-aside.png`).
+
+## Hosted migration — workflow race-condition hardening (2026-12-29)
+
+| Check | Command | Result |
+|---|---|---|
+| Checksum | `sha256sum supabase/migrations/20261228000000_fix_workflow_race_conditions.sql` | Pass — `39b920a766b5c643b38c01d3b4b7893dff77dff60a3dcd29cfc3c398d3ee261e` |
+| Migration list before | `pnpm dlx supabase@latest migration list --linked` | Pass — 17 applied on both sides; only `20261228000000` local-only |
+| Dry run | `pnpm dlx supabase@latest db push --dry-run --remote` | Pass — listed only `20261228000000_fix_workflow_race_conditions.sql` |
+| Migration apply | `pnpm dlx supabase@latest db push --remote --yes` | Pass — `20261228000000_fix_workflow_race_conditions.sql` applied |
+| Migration list after | `pnpm dlx supabase@latest migration list --linked` | Pass — 18/18 applied on hosted |
+| Tracking row | `pnpm dlx supabase@latest db query --remote --read-only "select version from supabase_migrations.schema_migrations where version = '20261228000000';"` | Pass — returned `20261228000000` |
+| Live function definitions | `pg_get_functiondef` query for `private` `submit_offer`, `respond_to_offer`, `agent_respond_to_offer`, `create_reservation`, `request_viewing`, `upsert_my_listing` | Pass — `for update` locks on submit/reservation/agent-response/offer-response (2 each); `LISTING_RESERVED` in `submit_offer` and `respond_to_offer`; `LISTING_UNDER_OFFER` and idempotent buyer returns present; `request_viewing` slot guard; `upsert_my_listing` slug base and suffix retry markers present |
+
+What was implemented:
+- Migration `20261228000000_fix_workflow_race_conditions.sql`: listing-level `FOR UPDATE` locks in `submit_offer`, `create_reservation`, `agent_respond_to_offer`, and `respond_to_offer`; idempotent duplicate submits for offers/reservations/viewings; missing `LISTING_RESERVED` guard in `respond_to_offer`; slug retry on `unique_violation` in `upsert_my_listing`.
+- `supabase/config.toml`: replaced unsupported `[inbucket]` with `[local_smtp]` for current Supabase CLI compatibility.
+
+Warnings:
+- `--linked` is deprecated; the CLI recommends `--remote`.
+- Deprecated Auth config warnings remain for `auth.email.enable_signup` and `auth.sms.enable_signup`.
+- No schema reload notification was reported by the CLI output.
+
+## Hosted migration — reservation precedence (2026-12-29)
+
+| Check | Command | Result |
+|---|---|---|
+| Checksum | `sha256sum supabase/migrations/20261229000000_reservation_precedence.sql` | Pass — `af43af6e6c3cec4852b74e50bc1a6d21411302e279ea43bf7ee0e69adb009203` |
+| Migration apply | `pnpm dlx supabase@latest db push --remote --yes` | Pass — `20261229000000_reservation_precedence.sql` applied |
+| Remote tracking | `migration list --linked` / `supabase_migrations.schema_migrations` query | Pass — version `20261229000000` present on hosted `ksn-property-finder` (`vfbhmxbzjevfpsugvtfc`) |
+| Live function definitions | `pg_get_functiondef` checks on `private.create_reservation` and `private.close_competing_pending_offers` | Pass — both present; `create_reservation` calls the closure helper |
+| Live race matrix | `node .qa-tmp/race-matrix-qa.mjs` | Pass — 26/26, including competing-offer closure, same-buyer offer staying active, offer-submit vs reservation, and concurrent accept/counter-accept vs reservation; cleanup reported 0 remaining QA users and 0 listings |
+
+What was implemented:
+- Migration `20261229000000_reservation_precedence.sql`: adds `private.close_competing_pending_offers(p_listing_id, p_reservation_buyer)` and updates `private.create_reservation` to call it after inserting a reservation. Competing buyers' `submitted`/`countered` offers move to `declined`, write an `offer_events` entry labelled `Offer closed - listing reserved`, and notify the buyer (`/offers/<reference>`); the same buyer's pending offer remains active. Existing overlapping reservations are backfilled and the schema cache is reloaded.
+- Race matrix updated for reservation-precedence behavior; the four earlier assertions that expected `RESERVATION_ACTIVE` / `LISTING_RESERVED` now verify `OFFER_NOT_SUBMITTED` / `OFFER_NOT_COUNTERED` plus the offer's `declined` state, closure event, and notification (or the `LISTING_UNDER_OFFER` outcome when the accept wins the race).
+
+## Client error mappings — workflow codes (2026-12-29)
+
+| Check | Command | Result |
+|---|---|---|
+| Web mappings | `src/context/AgentListingsContext.tsx`, `src/context/ViewingsContext.tsx` | Added `LISTING_CREATE_CONFLICT` (listing create), `INVALID_SLOT` and `LISTING_NOT_FOUND` (viewing); existing offer/reservation workflow mappings retained |
+| Flutter mappings | `lib/data/repositories/repo_errors.dart`, `test/agent_visits_test.dart`, `test/agent_services_test.dart` | Added `LISTING_CREATE_CONFLICT` to `_agentListingCodes` and `INVALID_SLOT` / `LISTING_NOT_FOUND` to `_viewingCodes`, with test expectations |
+| Web checks | `pnpm lint`, `pnpm build` | Pass — 0 lint errors; build passes with existing chunk-size warning only |
+| Flutter targeted checks | `flutter test test/negotiation_test.dart test/agent_visits_test.dart test/agent_services_test.dart` | Pass — all targeted tests green (`agent_services_test.dart` 30/30) |
+
+## Flutter overflow fix — AgentLeadsScreen (2026-12-29)
+
+| Check | Command | Result |
+|---|---|---|
+| Failure | `flutter test` (`test/agent_flow_test.dart`) | Before fix: `RenderFlex overflowed by 3.6 pixels on the right` in `lib/screens/agent/agent_leads_screen.dart:443` (lead name + relative timestamp row at narrow width / 1.3 text scale) |
+| Fix | `lib/screens/agent/agent_leads_screen.dart` | Timestamp wrapped in `ConstrainedBox(maxWidth: MediaQuery.sizeOf(context).width * 0.4)` with `maxLines: 1` and `TextOverflow.ellipsis` |
+| Flutter analyze | `flutter analyze` | Pass — `No issues found!` |
+| Flutter full suite | `flutter test` | Pass — 334/334 tests |

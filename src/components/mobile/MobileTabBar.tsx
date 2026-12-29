@@ -1,5 +1,5 @@
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BookOpen, CalendarDays, Compass, Heart, House, UserRound } from 'lucide-react';
+import { BookOpen, CalendarDays, Compass, Heart, UserRound } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { avatarPublicUrl } from '../../lib/avatars';
 import { useAuth } from '../../context/AuthContext';
@@ -56,21 +56,12 @@ export function MobileTabBar() {
       aria-label="Primary"
       className="fixed inset-x-4 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-md rounded-[24px] border border-outline-variant bg-surface p-1 shadow-dock lg:hidden"
     >
-      <div className={cn('grid gap-0.5', user ? 'grid-cols-5' : 'grid-cols-4')}>
-        <NavLink
-          aria-label="Home"
-          className={({ isActive }) => tabClass(isActive)}
-          end
-          to="/"
-        >
-          <House className="size-5" strokeWidth={1.8} />
-          <span className="text-label-sm font-medium">Home</span>
-        </NavLink>
-
+      <div className={cn('grid gap-0.5', user ? 'grid-cols-4' : 'grid-cols-3')}>
         <NavLink
           aria-label="Explore land"
           className={({ isActive }) => tabClass(isActive)}
-          to="/listings"
+          end
+          to="/"
         >
           <Compass className="size-5" strokeWidth={1.8} />
           <span className="text-label-sm font-medium">Explore</span>

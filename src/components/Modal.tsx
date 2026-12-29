@@ -17,7 +17,7 @@ export function Modal({ open, onClose, children, label, className }: ModalProps)
       ariaLabel={label}
       onClose={onClose}
       open={open}
-      overlayClassName="sm:items-center sm:p-6"
+      overlayClassName="z-[130] sm:items-center sm:p-6"
       panelClassName={`relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-outline-variant bg-surface pb-[env(safe-area-inset-bottom)] shadow-sheet animate-sheet-up sm:max-w-lg sm:rounded-3xl sm:pb-0 sm:animate-fade-in ${className ?? ''}`}
     >
       <IconButton

@@ -1,4 +1,5 @@
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarDays,
@@ -51,9 +52,25 @@ export function Account() {
   const { favoriteIds } = useFavorites();
   const { viewings } = useViewings();
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const lastLocationKey = useRef(location.key);
 
   const requestedTab = searchParams.get('tab');
   const activeTab: TabValue = isTab(requestedTab) ? requestedTab : 'overview';
+
+  useEffect(() => {
+    const changed = lastLocationKey.current !== location.key;
+    lastLocationKey.current = location.key;
+    if (!changed && !isTab(requestedTab)) return;
+    if (!window.matchMedia('(max-width: 1023px)').matches) return;
+    const target = tabsRef.current;
+    if (!target) return;
+    const top = target.getBoundingClientRect().top;
+    if (top <= window.innerHeight * 0.5 && top >= 0) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }, [location.key, requestedTab]);
 
   if (!user) {
     return <Navigate replace state={{ from: '/account' }} to="/login" />;
@@ -271,7 +288,10 @@ export function Account() {
         <div className="lg:hidden">
           <MobileAccountMenu />
         </div>
-        <div className="mt-5 flex items-end justify-between gap-4 border-b border-outline-variant  sm:mt-0">
+        <div
+          className="mt-5 flex scroll-mt-[68px] items-end justify-between gap-4 border-b border-outline-variant sm:mt-0"
+          ref={tabsRef}
+        >
           <div
             aria-label="Account sections"
             className="no-scrollbar -mb-px flex w-full gap-1 overflow-x-auto sm:w-auto"

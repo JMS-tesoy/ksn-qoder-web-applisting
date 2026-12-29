@@ -60,6 +60,9 @@ export function agentListingErrorMessage(error: unknown) {
   if (/INVALID_STATUS_TRANSITION/.test(message)) return 'That status change is not allowed.';
   if (/INVALID_STATUS/.test(message)) return 'That status is not allowed.';
   if (/LISTING_NOT_FOUND/.test(message)) return 'We could not find that listing.';
+  if (/LISTING_CREATE_CONFLICT/.test(message)) {
+    return 'We could not create your listing because of a title conflict. Please try again.';
+  }
   if (/LISTING_NOT_DRAFT/.test(message)) {
     return 'Only drafts can be deleted. Pause or mark the listing sold instead.';
   }

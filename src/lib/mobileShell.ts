@@ -1,6 +1,5 @@
 const SECTION_META: Record<string, { title: string; backTo?: string }> = {
   '/': { title: '' },
-  '/listings': { title: 'Explore land' },
   '/favorites': { title: 'Saved parcels' },
   '/visits': { title: 'My visits' },
   '/reservations': { title: 'Reservations' },
@@ -41,7 +40,7 @@ export function shouldHideAppHeader(pathname: string) {
 }
 
 export function mobileHeaderMeta(pathname: string) {
-  if (/^\/listings\/[^/]+$/.test(pathname)) return { title: 'Listing', backTo: '/listings' };
+  if (/^\/listings\/[^/]+$/.test(pathname)) return { title: 'Listing', backTo: '/' };
   if (/^\/reservations\/[^/]+$/.test(pathname)) {
     return { title: 'Reservation', backTo: '/reservations' };
   }

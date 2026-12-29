@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, ChevronLeft, Moon, Sun, UserRound } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
@@ -12,6 +12,7 @@ const iconLinkClass =
 
 export function MobileAppHeader() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { unreadCount } = useNotifications();
   const { theme, toggleTheme } = useTheme();
@@ -19,17 +20,24 @@ export function MobileAppHeader() {
 
   if (shouldHideAppHeader(pathname)) return null;
 
+  const goBack = () => {
+    const historyState = window.history.state as { idx?: number } | null;
+    if ((historyState?.idx ?? 0) > 0) navigate(-1);
+    else navigate(meta.backTo ?? '/');
+  };
+
   return (
     <header className="sticky top-0 z-50 border-b border-outline-variant bg-surface pt-safe lg:hidden">
       <div className="container-wide flex h-[52px] items-center gap-3">
         {meta.backTo ? (
-          <Link
+          <button
             aria-label="Go back"
             className={cn(iconLinkClass, '-ml-1.5')}
-            to={meta.backTo}
+            onClick={goBack}
+            type="button"
           >
             <ChevronLeft className="size-5" strokeWidth={1.8} />
-          </Link>
+          </button>
         ) : (
           <Link aria-label="KSN Property Finder home" className="shrink-0" to="/">
             <BrandMark />

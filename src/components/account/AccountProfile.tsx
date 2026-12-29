@@ -19,6 +19,7 @@ import {
   INTENT_OPTIONS,
   formatMemberSince,
   getProfileCompletion,
+  hasActiveAgentAccess,
 } from '../../lib/account';
 import {
   AVATAR_ACCEPT,
@@ -360,8 +361,9 @@ function ProfilePhotoManager({ user }: { user: UserProfile }) {
 }
 
 export function AccountProfile({ user }: { user: UserProfile }) {
-  const { updateProfile } = useAuth();
+  const { updateProfile, isAdmin } = useAuth();
   const { showToast } = useToast();
+  const accountLabel = isAdmin ? 'Admin' : hasActiveAgentAccess(user) ? 'Agent' : 'Buyer';
   const [draft, setDraft] = useState<ProfileDraft>(() => toDraft(user));
   const [phoneProblem, setPhoneProblem] = useState('');
 
@@ -613,7 +615,7 @@ export function AccountProfile({ user }: { user: UserProfile }) {
               <p className="text-label-sm font-bold uppercase  text-on-surface-variant ">
                 Account
               </p>
-              <p className="mt-1 text-label-sm font-semibold text-on-surface-variant ">Buyer</p>
+              <p className="mt-1 text-label-sm font-semibold text-on-surface-variant ">{accountLabel}</p>
             </div>
           </div>
         </section>

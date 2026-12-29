@@ -50,8 +50,10 @@ function notifyNotificationsChanged() {
 export function viewingErrorMessage(error: unknown) {
   const message = errorMessage(error, '');
   if (/SLOT_TAKEN/.test(message)) return 'That time was just taken. Please pick another slot.';
+  if (/INVALID_SLOT/.test(message)) return 'Pick one of the available visit times.';
   if (/DATE_OUT_OF_WINDOW/.test(message)) return 'Pick a date within the next 75 days.';
   if (/DATE_CLOSED/.test(message)) return 'Advisors do not hold visits on Sundays.';
+  if (/LISTING_NOT_FOUND/.test(message)) return 'This listing is no longer available.';
   if (/INVALID_STATE/.test(message)) return 'This visit can no longer be changed.';
   if (/VIEWING_NOT_FOUND/.test(message)) return 'We could not find that visit.';
   if (/NAME_REQUIRED/.test(message)) return 'Please enter your name.';

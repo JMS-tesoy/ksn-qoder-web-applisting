@@ -420,6 +420,16 @@ export type AgentVerificationRow = {
   doc_authority: boolean;
   submitted_at: string | null;
   reviewed_at: string | null;
+  review_note?: string | null;
+  updated_at: string;
+};
+
+export type AgentVerificationDocRow = {
+  agent_id: string;
+  doc: AgentVerificationDocId;
+  storage_path: string;
+  original_name: string;
+  uploaded_at: string;
   updated_at: string;
 };
 
@@ -544,17 +554,32 @@ export function toAgentLead(row: AgentLeadRow): Lead {
   };
 }
 
-export function toAgentVerification(row: AgentVerificationRow): AgentVerification {
+export function toAgentVerification(
+  row: AgentVerificationRow,
+  docs: AgentVerificationDocRow[] = [],
+): AgentVerification {
   const documents: Record<AgentVerificationDocId, boolean> = {
     identity: row.doc_identity,
     license: row.doc_license,
     authority: row.doc_authority,
   };
+  const files: AgentVerification['files'] = {};
+  for (const doc of docs) {
+    if (doc.doc === 'identity' || doc.doc === 'license' || doc.doc === 'authority') {
+      files[doc.doc] = {
+        name: doc.original_name || 'Uploaded document',
+        path: doc.storage_path,
+        uploadedAt: doc.uploaded_at,
+      };
+    }
+  }
   return {
     status: row.status,
     documents,
+    files,
     submittedAt: row.submitted_at ?? undefined,
     reviewedAt: row.reviewed_at ?? undefined,
+    reviewNote: row.review_note?.trim() ? row.review_note : undefined,
   };
 }
 

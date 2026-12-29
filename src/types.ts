@@ -246,11 +246,19 @@ export type AgentVerificationStatus = 'action_required' | 'in_review' | 'verifie
 
 export type AgentVerificationDocId = 'identity' | 'license' | 'authority';
 
+export interface AgentVerificationFile {
+  name: string;
+  path: string;
+  uploadedAt?: string;
+}
+
 export interface AgentVerification {
   status: AgentVerificationStatus;
   documents: Record<AgentVerificationDocId, boolean>;
+  files: Partial<Record<AgentVerificationDocId, AgentVerificationFile>>;
   submittedAt?: string;
   reviewedAt?: string;
+  reviewNote?: string;
 }
 
 export type BillingPlanId = 'starter' | 'pro' | 'brokerage';

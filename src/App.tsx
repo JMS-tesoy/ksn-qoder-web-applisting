@@ -24,6 +24,7 @@ import { Account } from './pages/Account';
 import { AdminAgentApplications } from './pages/AdminAgentApplications';
 import { AdminPayments } from './pages/AdminPayments';
 import { AdminRequests } from './pages/AdminRequests';
+import { AdminVerifications } from './pages/AdminVerifications';
 import { AgentApplication } from './pages/AgentApplication';
 import { AgentBilling } from './pages/AgentBilling';
 import { AgentBoosts } from './pages/AgentBoosts';
@@ -101,6 +102,10 @@ export function App() {
                                         path="admin/agents"
                                       />
                                       <Route element={<AdminPayments />} path="admin/payments" />
+                                      <Route
+                                        element={<AdminVerifications />}
+                                        path="admin/verifications"
+                                      />
                                       <Route element={<AdminRequests />} path="admin/requests" />
                                     </Route>
                                     <Route element={<AgentRouteGate />}>

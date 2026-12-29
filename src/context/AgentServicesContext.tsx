@@ -20,6 +20,7 @@ import {
   type AgentBillingRow,
   type AgentBoostRequestRow,
   type AgentBoostRow,
+  type AgentVerificationDocRow,
   type AgentVerificationRow,
 } from '../lib/db';
 import { hasActiveAgentAccess } from '../lib/account';
@@ -36,6 +37,11 @@ import type {
   SavedPaymentMethod,
 } from '../types';
 import { VERIFICATION_DOCS } from '../lib/agentServices';
+import {
+  removeVerificationDocument,
+  removeVerificationObject,
+  uploadVerificationDocument,
+} from '../lib/verificationDocs';
 import { addDays, toDateKey } from '../lib/schedule';
 import { useAuth } from './AuthContext';
 
@@ -44,7 +50,8 @@ interface AgentServicesContextValue {
   missingDocCount: number;
   loading: boolean;
   refresh: () => Promise<void>;
-  toggleDocument: (id: AgentVerificationDocId) => Promise<AgentVerification>;
+  uploadDocument: (id: AgentVerificationDocId, file: File) => Promise<AgentVerification>;
+  removeDocument: (id: AgentVerificationDocId) => Promise<AgentVerification>;
   submitVerification: () => Promise<AgentVerification>;
   planId: BillingPlanId;
   cycle: BillingCycle;
@@ -77,13 +84,17 @@ export function agentServicesErrorMessage(error: unknown) {
     return 'Only active KSN advisors have a services workspace.';
   }
   if (/ADMIN_REQUIRED/.test(message)) return 'Only KSN admins can review this.';
+  if (/VERIFICATION_INCOMPLETE/.test(message)) {
+    return 'Upload all three documents before submitting for review.';
+  }
   if (/VERIFICATION_LOCKED/.test(message)) {
     return 'Your verification is locked while it is under review.';
   }
-  if (/VERIFICATION_INCOMPLETE/.test(message)) {
-    return 'Mark all three documents as attached before submitting.';
+  if (/VERIFICATION_PATH_NOT_OWNED|VERIFICATION_OBJECT_NOT_FOUND|VERIFICATION_OBJECT_INVALID/.test(message)) {
+    return 'We could not attach that document. Upload it again from your account.';
   }
   if (/INVALID_DOCUMENT/.test(message)) return 'That document type is not recognised.';
+  if (/INVALID_NOTE/.test(message)) return 'Keep the review note under 500 characters.';
   if (/INVALID_STATE/.test(message)) return 'This item can no longer be changed in its current state.';
   if (/INVALID_PLAN/.test(message)) return 'Choose a valid plan.';
   if (/INVALID_CYCLE/.test(message)) return 'Choose monthly or annual billing.';
@@ -111,6 +122,7 @@ function defaultVerification(): AgentVerification {
   return {
     status: 'action_required',
     documents: { identity: false, license: false, authority: false },
+    files: {},
   };
 }
 
@@ -156,22 +168,29 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
           if (loadSeq.current === seq) setLoading(false);
           return;
         }
-        const [verificationRes, billingRes, invoicesRes, boostsRes, requestsRes] = await Promise.all([
-          supabase.from('agent_verifications').select('*').maybeSingle(),
-          supabase.from('agent_billing').select('*').maybeSingle(),
-          supabase
-            .from('agent_billing_invoices')
-            .select('*')
-            .order('issued_at', { ascending: false }),
-          supabase.from('agent_boosts').select('*').order('started_at', { ascending: false }),
-          supabase
-            .from('agent_boost_requests')
-            .select('*')
-            .order('created_at', { ascending: false }),
-        ]);
+        const [verificationRes, verificationDocsRes, billingRes, invoicesRes, boostsRes, requestsRes] =
+          await Promise.all([
+            supabase.from('agent_verifications').select('*').maybeSingle(),
+            supabase.from('agent_verification_docs').select('*'),
+            supabase.from('agent_billing').select('*').maybeSingle(),
+            supabase
+              .from('agent_billing_invoices')
+              .select('*')
+              .order('issued_at', { ascending: false }),
+            supabase.from('agent_boosts').select('*').order('started_at', { ascending: false }),
+            supabase
+              .from('agent_boost_requests')
+              .select('*')
+              .order('created_at', { ascending: false }),
+          ]);
         if (loadSeq.current !== seq) return;
         if (!verificationRes.error && verificationRes.data) {
-          setVerification(toAgentVerification(verificationRes.data as AgentVerificationRow));
+          const docRows = verificationDocsRes.error
+            ? []
+            : ((verificationDocsRes.data ?? []) as AgentVerificationDocRow[]);
+          setVerification(
+            toAgentVerification(verificationRes.data as AgentVerificationRow, docRows),
+          );
         }
         if (!billingRes.error && billingRes.data) {
           const billing = billingRes.data as AgentBillingRow;
@@ -226,23 +245,61 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
   }, [loadServices]);
 
   const missingDocCount = useMemo(
-    () => VERIFICATION_DOCS.filter((doc) => !verification.documents[doc.id]).length,
-    [verification.documents],
+    () => VERIFICATION_DOCS.filter((doc) => !verification.files[doc.id]).length,
+    [verification.files],
   );
 
-  const toggleDocument = useCallback(async (id: AgentVerificationDocId) => {
-    const { data, error } = await supabase.rpc('toggle_verification_doc', { p_doc: id });
-    if (error) throw new Error(agentServicesErrorMessage(error));
-    const next = toAgentVerification(data as AgentVerificationRow);
-    setVerification(next);
-    return next;
-  }, []);
+  const uploadDocument = useCallback(
+    async (id: AgentVerificationDocId, file: File) => {
+      if (!userId) throw new Error(agentServicesErrorMessage('UNAUTHENTICATED'));
+      try {
+        const { row, storagePath, name } = await uploadVerificationDocument(userId, id, file);
+        const previousPath = verification.files[id]?.path;
+        const files: AgentVerification['files'] = {
+          ...verification.files,
+          [id]: {
+            name: name || 'Uploaded document',
+            path: storagePath,
+            uploadedAt: new Date().toISOString(),
+          },
+        };
+        const next: AgentVerification = { ...toAgentVerification(row), files };
+        setVerification(next);
+        if (previousPath && previousPath !== storagePath) {
+          await removeVerificationObject(userId, previousPath);
+        }
+        return next;
+      } catch (error) {
+        throw new Error(agentServicesErrorMessage(error));
+      }
+    },
+    [userId, verification.files],
+  );
+
+  const removeDocument = useCallback(
+    async (id: AgentVerificationDocId) => {
+      if (!userId) throw new Error(agentServicesErrorMessage('UNAUTHENTICATED'));
+      try {
+        const previousPath = verification.files[id]?.path;
+        const row = await removeVerificationDocument(id);
+        const files: AgentVerification['files'] = { ...verification.files };
+        delete files[id];
+        const next: AgentVerification = { ...toAgentVerification(row), files };
+        setVerification(next);
+        await removeVerificationObject(userId, previousPath);
+        return next;
+      } catch (error) {
+        throw new Error(agentServicesErrorMessage(error));
+      }
+    },
+    [userId, verification.files],
+  );
 
   const submitVerification = useCallback(async () => {
     const { data, error } = await supabase.rpc('submit_verification');
     if (error) throw new Error(agentServicesErrorMessage(error));
-    const next = toAgentVerification(data as AgentVerificationRow);
-    setVerification(next);
+    const next = toAgentVerification(data as AgentVerificationRow, []);
+    setVerification((current) => ({ ...next, files: current.files }));
     return next;
   }, []);
 
@@ -369,7 +426,8 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
       missingDocCount,
       loading,
       refresh,
-      toggleDocument,
+      uploadDocument,
+      removeDocument,
       submitVerification,
       planId,
       cycle,
@@ -394,7 +452,8 @@ export function AgentServicesProvider({ children }: { children: ReactNode }) {
       missingDocCount,
       loading,
       refresh,
-      toggleDocument,
+      uploadDocument,
+      removeDocument,
       submitVerification,
       planId,
       cycle,

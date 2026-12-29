@@ -4,6 +4,7 @@ import { cn } from '../lib/utils';
 const TABS = [
   { id: 'agents', label: 'Agent applications', to: '/admin/agents' },
   { id: 'payments', label: 'Payment review', to: '/admin/payments' },
+  { id: 'verifications', label: 'Verification review', to: '/admin/verifications' },
   { id: 'requests', label: 'Land requests', to: '/admin/requests' },
 ] as const;
 

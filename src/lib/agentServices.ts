@@ -93,12 +93,12 @@ export const VERIFICATION_STATUS_META: Record<
 > = {
   action_required: {
     label: 'Action needed',
-    note: 'Mark the remaining documents as attached, then submit for KSN review.',
+    note: 'Upload the remaining documents, then submit for KSN review.',
     className: 'bg-secondary-container text-on-secondary-container',
   },
   in_review: {
     label: 'In review',
-    note: 'Your submission is saved to your account and is waiting for a KSN admin to review it.',
+    note: 'Your documents are submitted and waiting for a KSN admin to review them.',
     className: 'bg-primary-container text-on-primary-container',
   },
   verified: {

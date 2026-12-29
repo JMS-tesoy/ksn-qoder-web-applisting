@@ -21,6 +21,7 @@ const SECTION_META: Record<string, { title: string; backTo?: string }> = {
   '/agent/boosts': { title: 'Boosts', backTo: '/agent' },
   '/admin/agents': { title: 'Agent applications', backTo: '/account' },
   '/admin/payments': { title: 'Payment review', backTo: '/account' },
+  '/admin/verifications': { title: 'Verification review', backTo: '/account' },
   '/admin/requests': { title: 'Land requests', backTo: '/account' },
 };
 

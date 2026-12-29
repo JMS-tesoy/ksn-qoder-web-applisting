@@ -86,6 +86,7 @@ export function MobileAccountMenu() {
       ? [
           { label: 'Admin review', to: '/admin/agents', icon: BadgeCheck },
           { label: 'Payment review', to: '/admin/payments', icon: CreditCard },
+          { label: 'Verification review', to: '/admin/verifications', icon: ShieldCheck },
           { label: 'Land requests', to: '/admin/requests', icon: ClipboardList },
         ]
       : []),
